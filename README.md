@@ -185,6 +185,11 @@ kano-mcp-server/
 │       ├── auth/                 # Authentication & authorization
 │       ├── api/                  # API client classes
 │       │   └── generated/        # Generated OpenAPI client (auto-generated)
+│       ├── tools/                # MCP tool implementations
+│       │   ├── admin/           # Admin-only tools
+│       │   ├── manager/         # Manager tools
+│       │   ├── partner/         # Partner tools
+│       │   └── customer/        # Customer tools
 │       └── utils/                # Utility functions
 ├── openapi/                      # OpenAPI specifications
 │   ├── kanoparty-mobile-api.yaml  # KanoParty Mobile API spec
@@ -194,8 +199,18 @@ kano-mcp-server/
 │   └── generate-client.sh        # Generate Python client
 ├── tests/                        # Test suite
 ├── docs/                         # Documentation
+│   ├── user-guides/             # User documentation
+│   │   ├── admin.md             # Admin user guide
+│   │   ├── manager.md           # Manager user guide
+│   │   ├── partner.md           # Partner user guide
+│   │   └── customer.md          # Customer user guide
+│   ├── developer/               # Developer documentation
+│   │   ├── architecture.md      # System architecture
+│   │   ├── authentication.md    # Auth & permissions guide
+│   │   └── adding-tools.md      # How to add new tools
+│   ├── api-reference.md         # Complete API reference
 │   ├── docker-setup.md          # Docker setup guide
-│   ├── architecture.md          # Architecture documentation
+│   ├── openapi-client.md        # OpenAPI client guide
 │   └── kanoparty-mcp-server-ticket.md  # Product & technical plan
 ├── Dockerfile                    # Docker image definition
 ├── docker-compose.yml            # Docker Compose configuration
@@ -205,11 +220,29 @@ kano-mcp-server/
 └── README.md                     # This file
 ```
 
-## Related Documentation
+## Documentation
 
-- [Docker Setup Guide](docs/docker-setup.md) - Detailed Docker setup and usage
-- [Architecture Documentation](docs/architecture.md) - System architecture overview
-- [OpenAPI Documentation](openapi/README.md) - OpenAPI spec and client generation
-- [OpenAPI Client Guide](docs/openapi-client.md) - Comprehensive guide to working with OpenAPI specs and generated clients
-- [Product & Technical Plan](docs/kanoparty-mcp-server-ticket.md) - Full product and technical implementation plan
+### User Guides
+
+- [Admin Guide](docs/user-guides/admin.md) - Platform administration tools
+- [Manager Guide](docs/user-guides/manager.md) - Venue management tools
+- [Partner Guide](docs/user-guides/partner.md) - Service provider tools
+- [Customer Guide](docs/user-guides/customer.md) - Customer-facing tools
+
+### Developer Documentation
+
+- [Architecture Overview](docs/developer/architecture.md) - System architecture and design
+- [Authentication Guide](docs/developer/authentication.md) - JWT auth and role-based access control
+- [Adding New Tools](docs/developer/adding-tools.md) - How to create new MCP tools
+- [API Reference](docs/api-reference.md) - Complete tool reference
+
+### Setup & Configuration
+
+- [Docker Setup Guide](docs/docker-setup.md) - Docker Compose setup and usage
+- [OpenAPI Client Guide](docs/openapi-client.md) - Working with OpenAPI specs and generated clients
+- [OpenAPI Documentation](openapi/README.md) - OpenAPI spec management
+
+### Project Resources
+
+- [Product & Technical Plan](docs/kanoparty-mcp-server-ticket.md) - Full product and implementation plan
 - [Epic #1](https://github.com/albetaco/kano-mcp-server/issues/1) - Main Epic issue
