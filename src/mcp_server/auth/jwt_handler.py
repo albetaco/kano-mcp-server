@@ -1,6 +1,8 @@
 """JWT token handling."""
 
 import logging
+import os
+import time
 from typing import Dict, Optional
 
 import jwt
@@ -49,8 +51,6 @@ class JWTHandler:
 
         if not token:
             # Fallback to environment variable
-            import os
-
             token = os.getenv("KANOPARTY_ACCESS_TOKEN")
 
         return token
@@ -117,8 +117,6 @@ class JWTHandler:
             )
             exp = decoded.get("exp")
             if exp:
-                import time
-
                 return time.time() >= exp
             return False
         except Exception:

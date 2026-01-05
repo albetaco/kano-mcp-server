@@ -6,6 +6,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from mcp_server.api.client import APIError, BaseAPIClient
 from mcp_server.auth.jwt_handler import JWTHandler
+from mcp_server.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -95,8 +96,6 @@ def require_role(allowed_roles: List[str]):
                 raise PermissionError("No authentication token provided")
 
             # Create API client with token
-            from mcp_server.config import settings
-
             api_client = BaseAPIClient(access_token=token)
 
             try:
@@ -164,8 +163,6 @@ def require_venue_access(venue_slug_param: str = "venue_slug"):
                 raise ValueError(f"Venue slug parameter '{venue_slug_param}' is required")
 
             # Create API client
-            from mcp_server.config import settings
-
             api_client = BaseAPIClient(access_token=token)
 
             try:
