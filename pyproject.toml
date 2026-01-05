@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "KanoParty MCP Server using FastMCP"
 authors = ["KanoParty Team"]
 readme = "README.md"
+packages = [{include = "mcp_server", from = "src"}]
 
 [tool.poetry.dependencies]
 python = "^3.12"
