@@ -89,7 +89,9 @@ async def check_availability(
         PermissionError: If user doesn't have access to the venue
     """
     try:
-        params = {"date": parse_date_param(date) or date}
+        # Parse the date first - use parsed date for both API call and comparison
+        parsed_date = parse_date_param(date) or date
+        params = {"date": parsed_date}
         if space_id:
             params["space_id"] = space_id
 
@@ -106,7 +108,8 @@ async def check_availability(
         )
         closures = closures_response.data.get("results", [])
 
-        return format_availability(venue_slug, date, events, closures)
+        # Pass the parsed date to ensure proper date comparison
+        return format_availability(venue_slug, parsed_date, events, closures)
     except APIError as e:
         return handle_api_error(e, "availability check", logger)
     except Exception as e:
@@ -254,14 +257,28 @@ def format_availability(
     events: List[Dict[str, Any]],
     closures: List[Dict[str, Any]],
 ) -> str:
-    """Format availability information."""
+    """Format availability information.
+
+    Args:
+        venue_slug: Venue identifier
+        date: Date to check (expected in ISO format YYYY-MM-DD or with time component)
+        events: List of calendar events
+        closures: List of venue closures
+
+    Note:
+        Date comparison assumes ISO format (YYYY-MM-DD) which sorts lexicographically.
+        Natural language dates should be parsed before calling this function.
+    """
     lines = [f"**Availability for {venue_slug} on {date}:**"]
+
+    # Extract date portion for comparison (handles both date-only and datetime strings)
+    check_date = date[:10] if len(date) >= 10 else date
 
     # Check for closures
     for closure in closures:
-        closure_start = closure.get("start_date", "")
-        closure_end = closure.get("end_date", "")
-        if closure_start <= date <= closure_end:
+        closure_start = closure.get("start_date", "")[:10] if closure.get("start_date") else ""
+        closure_end = closure.get("end_date", "")[:10] if closure.get("end_date") else ""
+        if closure_start and closure_end and closure_start <= check_date <= closure_end:
             lines.append(f"\n⚠️ **Venue is closed:** {closure.get('reason', 'No reason')}")
             return "\n".join(lines)
 

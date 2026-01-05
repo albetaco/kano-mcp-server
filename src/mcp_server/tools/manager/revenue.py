@@ -274,7 +274,15 @@ def format_venue_performance(
             avg = float(total_revenue) / float(total_bookings)
             lines.append(f"  💵 Average Booking Value: €{avg:.2f}")
         except (ValueError, ZeroDivisionError):
-            pass
+            # Safely ignore calculation errors (e.g., zero bookings or non-numeric values)
+            # and omit average booking value from the report
+            logger.debug(
+                "Unable to compute average booking value for venue '%s' "
+                "with total_revenue=%r, total_bookings=%r",
+                venue_slug,
+                total_revenue,
+                total_bookings,
+            )
 
     # Trends
     lines.append("\n**Trends:**")

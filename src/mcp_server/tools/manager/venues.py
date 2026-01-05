@@ -8,7 +8,7 @@ from fastmcp import Context
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role, require_venue_access
 from mcp_server.utils.error_handlers import handle_api_error
-from mcp_server.utils.formatters import format_statistics, format_venue, format_venue_list
+from mcp_server.utils.formatters import format_statistics, format_venue_list
 
 logger = logging.getLogger(__name__)
 
