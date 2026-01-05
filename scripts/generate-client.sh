@@ -24,11 +24,12 @@ if [ -d "$CLIENT_DIR" ]; then
 fi
 
 # Generate client using openapi-python-client
-openapi-python-client generate \
+# Use poetry run to ensure we're using the installed version
+poetry run openapi-python-client generate \
     --path "$SPEC_FILE" \
     --output-path "$CLIENT_DIR" \
     --meta none \
-    --name kanoparty-mobile-api
+    --overwrite
 
 echo "✓ Client generated to $CLIENT_DIR"
 
