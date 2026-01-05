@@ -159,6 +159,7 @@ make update-openapi
 ### Manual Steps
 
 1. **Fetch the OpenAPI spec:**
+
    ```bash
    make fetch-openapi-spec
    ```
@@ -209,5 +210,6 @@ kano-mcp-server/
 - [Docker Setup Guide](docs/docker-setup.md) - Detailed Docker setup and usage
 - [Architecture Documentation](docs/architecture.md) - System architecture overview
 - [OpenAPI Documentation](openapi/README.md) - OpenAPI spec and client generation
-- [Product & Technical Plan](docs/kanoparty-mcp-server-ticket.md) - Full project plan
+- [OpenAPI Client Guide](docs/openapi-client.md) - Comprehensive guide to working with OpenAPI specs and generated clients
+- [Product & Technical Plan](docs/kanoparty-mcp-server-ticket.md) - Full product and technical implementation plan
 - [Epic #1](https://github.com/albetaco/kano-mcp-server/issues/1) - Main Epic issue
