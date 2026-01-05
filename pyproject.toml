@@ -1,0 +1,41 @@
+[tool.poetry]
+name = "kanoparty-mcp-server"
+version = "0.1.0"
+description = "KanoParty MCP Server using FastMCP"
+authors = ["KanoParty Team"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastmcp = "^0.1.0"
+httpx = "^0.25.0"
+pydantic = "^2.0.0"
+pydantic-settings = "^2.0.0"
+python-dateutil = "^2.8.0"
+pyjwt = "^2.10.1"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0.0"
+pytest-asyncio = "^0.23.0"
+black = "^24.0.0"
+isort = "^5.13.0"
+mypy = "^1.8.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.black]
+line-length = 100
+target-version = ['py312']
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+

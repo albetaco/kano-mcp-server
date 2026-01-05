@@ -1,0 +1,232 @@
+"""Base API client for KanoParty Mobile API."""
+
+import asyncio
+import logging
+from typing import Any, Dict, Optional
+
+import httpx
+from pydantic import BaseModel
+
+from mcp_server.config import settings
+
+logger = logging.getLogger(__name__)
+
+
+class APIError(Exception):
+    """Base API error."""
+
+    pass
+
+
+class AuthenticationError(APIError):
+    """Authentication failed."""
+
+    pass
+
+
+class PermissionError(APIError):
+    """Permission denied."""
+
+    pass
+
+
+class NotFoundError(APIError):
+    """Resource not found."""
+
+    pass
+
+
+class APIResponse(BaseModel):
+    """Standard API response format."""
+
+    data: Dict[str, Any] = {}
+    meta: Dict[str, Any] = {}
+    errors: list = []
+
+
+class BaseAPIClient:
+    """Base HTTP client for Mobile API communication."""
+
+    def __init__(
+        self,
+        base_url: Optional[str] = None,
+        access_token: Optional[str] = None,
+        timeout: Optional[int] = None,
+    ):
+        """
+        Initialize API client.
+
+        Args:
+            base_url: API base URL (defaults to settings.api_url)
+            access_token: JWT access token
+            timeout: Request timeout in seconds (defaults to settings.api_timeout)
+        """
+        self.base_url = (base_url or settings.api_url).rstrip("/")
+        self.access_token = access_token
+        self.timeout = timeout or settings.api_timeout
+        self.session = httpx.AsyncClient(
+            timeout=self.timeout,
+            headers={
+                "Content-Type": "application/json",
+            },
+        )
+
+    def _get_headers(self) -> Dict[str, str]:
+        """Get request headers with authentication."""
+        headers = {"Content-Type": "application/json"}
+        if self.access_token:
+            headers["Authorization"] = f"Bearer {self.access_token}"
+        return headers
+
+    def _handle_error(self, response: httpx.Response) -> None:
+        """Handle HTTP errors and raise appropriate exceptions."""
+        if response.status_code == 401:
+            raise AuthenticationError("Authentication failed. Invalid or expired token.")
+        elif response.status_code == 403:
+            raise PermissionError("Permission denied. Insufficient permissions.")
+        elif response.status_code == 404:
+            raise NotFoundError(f"Resource not found: {response.url}")
+        else:
+            error_msg = f"API request failed: {response.status_code}"
+            try:
+                error_data = response.json()
+                if "errors" in error_data:
+                    error_msg = f"{error_msg} - {error_data['errors']}"
+            except Exception:
+                error_msg = f"{error_msg} - {response.text[:200]}"
+            raise APIError(error_msg)
+
+    async def _request(
+        self,
+        method: str,
+        endpoint: str,
+        data: Optional[Dict[str, Any]] = None,
+        params: Optional[Dict[str, Any]] = None,
+        max_retries: int = 3,
+        retry_delay: float = 1.0,
+    ) -> APIResponse:
+        """
+        Make HTTP request to API with retry logic.
+
+        Args:
+            method: HTTP method (GET, POST, PATCH, DELETE)
+            endpoint: API endpoint (relative to base_url)
+            data: Request body data
+            params: Query parameters
+            max_retries: Maximum number of retry attempts
+            retry_delay: Initial delay between retries in seconds (exponential backoff)
+
+        Returns:
+            APIResponse object
+
+        Raises:
+            APIError: For API errors
+            AuthenticationError: For authentication failures
+            PermissionError: For permission denials
+            NotFoundError: For 404 errors
+        """
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+        headers = self._get_headers()
+
+        last_exception = None
+        delay = retry_delay
+
+        for attempt in range(max_retries + 1):
+            try:
+                logger.debug(
+                    f"Making {method} request to {url} (attempt {attempt + 1}/{max_retries + 1})"
+                )
+
+                response = await self.session.request(
+                    method=method,
+                    url=url,
+                    headers=headers,
+                    json=data,
+                    params=params,
+                )
+                response.raise_for_status()
+
+                response_data = response.json()
+                return APIResponse(**response_data)
+
+            except httpx.HTTPStatusError as e:
+                # Don't retry on client errors (4xx) except 429 (rate limit)
+                if e.response.status_code == 429 and attempt < max_retries:
+                    # Rate limited - retry with exponential backoff
+                    logger.warning(
+                        f"Rate limited. Retrying in {delay}s (attempt {attempt + 1}/{max_retries + 1})"
+                    )
+                    await asyncio.sleep(delay)
+                    delay *= 2  # Exponential backoff
+                    continue
+                else:
+                    self._handle_error(e.response)
+            except (httpx.RequestError, httpx.TimeoutException) as e:
+                # Retry on network errors and timeouts
+                if attempt < max_retries:
+                    logger.warning(
+                        f"Request error: {e}. Retrying in {delay}s (attempt {attempt + 1}/{max_retries + 1})"
+                    )
+                    last_exception = e
+                    await asyncio.sleep(delay)
+                    delay *= 2  # Exponential backoff
+                    continue
+                else:
+                    logger.error(f"Request failed after {max_retries + 1} attempts: {e}")
+                    raise APIError(f"Network error after {max_retries + 1} attempts: {str(e)}")
+            except Exception as e:
+                # Don't retry on unexpected errors
+                logger.error(f"Unexpected error: {e}")
+                raise APIError(f"Unexpected error: {str(e)}")
+
+        # Should not reach here, but just in case
+        if last_exception:
+            raise APIError(f"Request failed after {max_retries + 1} attempts: {str(last_exception)}")
+        raise APIError("Request failed for unknown reason")
+
+    async def get(
+        self,
+        endpoint: str,
+        params: Optional[Dict[str, Any]] = None,
+    ) -> APIResponse:
+        """Make GET request."""
+        return await self._request("GET", endpoint, params=params)
+
+    async def post(
+        self,
+        endpoint: str,
+        data: Optional[Dict[str, Any]] = None,
+        params: Optional[Dict[str, Any]] = None,
+    ) -> APIResponse:
+        """Make POST request."""
+        return await self._request("POST", endpoint, data=data, params=params)
+
+    async def patch(
+        self,
+        endpoint: str,
+        data: Optional[Dict[str, Any]] = None,
+        params: Optional[Dict[str, Any]] = None,
+    ) -> APIResponse:
+        """Make PATCH request."""
+        return await self._request("PATCH", endpoint, data=data, params=params)
+
+    async def delete(
+        self,
+        endpoint: str,
+        params: Optional[Dict[str, Any]] = None,
+    ) -> APIResponse:
+        """Make DELETE request."""
+        return await self._request("DELETE", endpoint, params=params)
+
+    async def close(self) -> None:
+        """Close the HTTP session."""
+        await self.session.aclose()
+
+    async def __aenter__(self):
+        """Async context manager entry."""
+        return self
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        """Async context manager exit."""
+        await self.close()
+
