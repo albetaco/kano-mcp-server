@@ -173,4 +173,3 @@ kano-mcp-server/
 - [Architecture Documentation](docs/architecture.md) - System architecture overview
 - [Product & Technical Plan](docs/kanoparty-mcp-server-ticket.md) - Full project plan
 - [Epic #1](https://github.com/albetaco/kano-mcp-server/issues/1) - Main Epic issue
-
