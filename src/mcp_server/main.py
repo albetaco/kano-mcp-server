@@ -7,6 +7,11 @@ from fastmcp import FastMCP
 
 from mcp_server.config import settings
 from mcp_server.tools.admin import analytics, bookings, quotes, users, venues
+from mcp_server.tools.customer import availability as customer_availability
+from mcp_server.tools.customer import bookings as customer_bookings
+from mcp_server.tools.customer import profile as customer_profile
+from mcp_server.tools.customer import support as customer_support
+from mcp_server.tools.customer import venues as customer_venues
 from mcp_server.tools.manager import bookings as manager_bookings
 from mcp_server.tools.manager import calendar as manager_calendar
 from mcp_server.tools.manager import notifications as manager_notifications
@@ -118,6 +123,36 @@ mcp.tool()(partner_services.delete_service)
 # Partner Notification Tools
 mcp.tool()(partner_notifications.list_notifications)
 mcp.tool()(partner_notifications.mark_notification_read)
+
+# Register customer tools
+# Customer Venue Discovery Tools
+mcp.tool()(customer_venues.search_venues)
+mcp.tool()(customer_venues.filter_venues)
+mcp.tool()(customer_venues.get_venue_details)
+mcp.tool()(customer_venues.get_venue_recommendations)
+
+# Customer Availability Checking Tools
+mcp.tool()(customer_availability.check_venue_availability)
+mcp.tool()(customer_availability.get_available_time_slots)
+mcp.tool()(customer_availability.check_space_availability)
+mcp.tool()(customer_availability.check_multiple_venues_availability)
+
+# Customer Booking Management Tools
+mcp.tool()(customer_bookings.list_my_bookings)
+mcp.tool()(customer_bookings.get_booking_details)
+mcp.tool()(customer_bookings.cancel_booking)
+mcp.tool()(customer_bookings.get_booking_history)
+mcp.tool()(customer_bookings.get_booking_reminders)
+
+# Customer Profile Management Tools
+mcp.tool()(customer_profile.get_profile)
+mcp.tool()(customer_profile.update_profile)
+mcp.tool()(customer_profile.get_account_settings)
+
+# Customer Support & Information Tools
+mcp.tool()(customer_support.get_faq_answers)
+mcp.tool()(customer_support.get_contact_information)
+mcp.tool()(customer_support.get_platform_information)
 
 
 def main():

@@ -1,11 +1,11 @@
 """Permission checking and role-based access control."""
 
 import logging
+import os
 from functools import wraps
 from typing import Any, Callable, Dict, List, Optional
 
 from fastmcp import Context
-from fastmcp.server.dependencies import get_access_token
 
 from mcp_server.api.client import APIError, BaseAPIClient
 from mcp_server.config import settings
@@ -76,9 +76,12 @@ def _extract_token_from_context(ctx: Optional[Context]) -> Optional[str]:
     Extract authentication token from FastMCP context.
 
     FastMCP injects Context via dependency injection. The token can be obtained:
-    1. From FastMCP's get_access_token() function (OAuth/Bearer auth)
-    2. From context state (set by middleware or client)
-    3. From environment variable fallback
+    1. From context state (set by middleware, client, or auth handler)
+    2. From request headers via context (Authorization: Bearer <token>)
+    3. From environment variable fallback (for testing/CLI usage)
+
+    Note: We avoid using FastMCP's get_access_token() directly as it requires
+    an active request context and can fail during decorator initialization.
 
     Args:
         ctx: FastMCP Context object (may be None)
@@ -86,22 +89,20 @@ def _extract_token_from_context(ctx: Optional[Context]) -> Optional[str]:
     Returns:
         JWT token string or None
     """
-    import os
-
-    # Try to get token from FastMCP's auth system
-    try:
-        access_token = get_access_token()
-        if access_token:
-            return access_token.token
-    except Exception:
-        # get_access_token may fail outside of request context
-        pass
-
-    # Try to get token from context state
+    # Try to get token from context state (primary method)
     if ctx:
-        token = ctx.get_state("access_token") or ctx.get_state("token")
-        if token:
-            return token
+        # Check multiple possible state keys where token might be stored
+        for key in ("access_token", "token", "auth_token", "bearer_token"):
+            token = ctx.get_state(key)
+            if token:
+                return token
+
+        # Try to extract from request info if available in context
+        request_state = ctx.get_state("request")
+        if request_state and isinstance(request_state, dict):
+            auth_header = request_state.get("headers", {}).get("authorization", "")
+            if auth_header.lower().startswith("bearer "):
+                return auth_header[7:]
 
     # Fallback to environment variable (for testing/CLI usage)
     return os.getenv("KANOPARTY_ACCESS_TOKEN")
