@@ -1,0 +1,34 @@
+#!/bin/bash
+# Generate Python client from OpenAPI spec using openapi-python-client
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+OPENAPI_DIR="$PROJECT_ROOT/openapi"
+SPEC_FILE="$OPENAPI_DIR/kanoparty-mobile-api.yaml"
+CLIENT_DIR="$PROJECT_ROOT/src/mcp_server/api/generated"
+
+if [ ! -f "$SPEC_FILE" ]; then
+    echo "Error: OpenAPI spec not found at $SPEC_FILE"
+    echo "Run ./scripts/fetch-openapi-spec.sh first"
+    exit 1
+fi
+
+echo "Generating Python client from $SPEC_FILE..."
+
+# Remove old generated client
+if [ -d "$CLIENT_DIR" ]; then
+    echo "Removing old generated client..."
+    rm -rf "$CLIENT_DIR"
+fi
+
+# Generate client using openapi-python-client
+openapi-python-client generate \
+    --path "$SPEC_FILE" \
+    --output-path "$CLIENT_DIR" \
+    --meta none \
+    --name kanoparty-mobile-api
+
+echo "✓ Client generated to $CLIENT_DIR"
+
