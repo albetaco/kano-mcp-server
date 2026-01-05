@@ -15,10 +15,12 @@ from ...types import UNSET, Response
 
 def _get_kwargs(
     *,
-    body: RegisterDeviceRequestRequest
-    | RegisterDeviceRequestRequest
-    | RegisterDeviceRequestRequest
-    | Unset = UNSET,
+    body: (
+        RegisterDeviceRequestRequest
+        | RegisterDeviceRequestRequest
+        | RegisterDeviceRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -53,9 +55,7 @@ def _parse_response(
         return response_200
 
     if response.status_code == 400:
-        response_400 = NotificationsRegisterDeviceCreateResponse400.from_dict(
-            response.json()
-        )
+        response_400 = NotificationsRegisterDeviceCreateResponse400.from_dict(response.json())
 
         return response_400
 
@@ -79,10 +79,12 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: RegisterDeviceRequestRequest
-    | RegisterDeviceRequestRequest
-    | RegisterDeviceRequestRequest
-    | Unset = UNSET,
+    body: (
+        RegisterDeviceRequestRequest
+        | RegisterDeviceRequestRequest
+        | RegisterDeviceRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[NotificationsRegisterDeviceCreateResponse400 | RegisterDeviceResponse]:
     """Register device for push notifications
 
@@ -116,10 +118,12 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: RegisterDeviceRequestRequest
-    | RegisterDeviceRequestRequest
-    | RegisterDeviceRequestRequest
-    | Unset = UNSET,
+    body: (
+        RegisterDeviceRequestRequest
+        | RegisterDeviceRequestRequest
+        | RegisterDeviceRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> NotificationsRegisterDeviceCreateResponse400 | RegisterDeviceResponse | None:
     """Register device for push notifications
 
@@ -148,10 +152,12 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: RegisterDeviceRequestRequest
-    | RegisterDeviceRequestRequest
-    | RegisterDeviceRequestRequest
-    | Unset = UNSET,
+    body: (
+        RegisterDeviceRequestRequest
+        | RegisterDeviceRequestRequest
+        | RegisterDeviceRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[NotificationsRegisterDeviceCreateResponse400 | RegisterDeviceResponse]:
     """Register device for push notifications
 
@@ -183,10 +189,12 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: RegisterDeviceRequestRequest
-    | RegisterDeviceRequestRequest
-    | RegisterDeviceRequestRequest
-    | Unset = UNSET,
+    body: (
+        RegisterDeviceRequestRequest
+        | RegisterDeviceRequestRequest
+        | RegisterDeviceRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> NotificationsRegisterDeviceCreateResponse400 | RegisterDeviceResponse | None:
     """Register device for push notifications
 

@@ -12,10 +12,7 @@ from ...types import UNSET, Response
 
 def _get_kwargs(
     *,
-    body: DiscountCreateRequest
-    | DiscountCreateRequest
-    | DiscountCreateRequest
-    | Unset = UNSET,
+    body: DiscountCreateRequest | DiscountCreateRequest | DiscountCreateRequest | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -79,10 +76,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: DiscountCreateRequest
-    | DiscountCreateRequest
-    | DiscountCreateRequest
-    | Unset = UNSET,
+    body: DiscountCreateRequest | DiscountCreateRequest | DiscountCreateRequest | Unset = UNSET,
 ) -> Response[APIResponse]:
     """Create discount
 
@@ -115,10 +109,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: DiscountCreateRequest
-    | DiscountCreateRequest
-    | DiscountCreateRequest
-    | Unset = UNSET,
+    body: DiscountCreateRequest | DiscountCreateRequest | DiscountCreateRequest | Unset = UNSET,
 ) -> APIResponse | None:
     """Create discount
 
@@ -146,10 +137,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: DiscountCreateRequest
-    | DiscountCreateRequest
-    | DiscountCreateRequest
-    | Unset = UNSET,
+    body: DiscountCreateRequest | DiscountCreateRequest | DiscountCreateRequest | Unset = UNSET,
 ) -> Response[APIResponse]:
     """Create discount
 
@@ -180,10 +168,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: DiscountCreateRequest
-    | DiscountCreateRequest
-    | DiscountCreateRequest
-    | Unset = UNSET,
+    body: DiscountCreateRequest | DiscountCreateRequest | DiscountCreateRequest | Unset = UNSET,
 ) -> APIResponse | None:
     """Create discount
 

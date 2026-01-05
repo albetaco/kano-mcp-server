@@ -26,10 +26,9 @@ from ...types import UNSET, Response
 def _get_kwargs(
     quote_request_id: UUID,
     *,
-    body: AcceptQuoteRequestRequest
-    | AcceptQuoteRequestRequest
-    | AcceptQuoteRequestRequest
-    | Unset = UNSET,
+    body: (
+        AcceptQuoteRequestRequest | AcceptQuoteRequestRequest | AcceptQuoteRequestRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -67,30 +66,22 @@ def _parse_response(
     | None
 ):
     if response.status_code == 200:
-        response_200 = PartnerQuoteRequestsAcceptCreateResponse200.from_dict(
-            response.json()
-        )
+        response_200 = PartnerQuoteRequestsAcceptCreateResponse200.from_dict(response.json())
 
         return response_200
 
     if response.status_code == 400:
-        response_400 = PartnerQuoteRequestsAcceptCreateResponse400.from_dict(
-            response.json()
-        )
+        response_400 = PartnerQuoteRequestsAcceptCreateResponse400.from_dict(response.json())
 
         return response_400
 
     if response.status_code == 403:
-        response_403 = PartnerQuoteRequestsAcceptCreateResponse403.from_dict(
-            response.json()
-        )
+        response_403 = PartnerQuoteRequestsAcceptCreateResponse403.from_dict(response.json())
 
         return response_403
 
     if response.status_code == 404:
-        response_404 = PartnerQuoteRequestsAcceptCreateResponse404.from_dict(
-            response.json()
-        )
+        response_404 = PartnerQuoteRequestsAcceptCreateResponse404.from_dict(response.json())
 
         return response_404
 
@@ -120,10 +111,9 @@ def sync_detailed(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: AcceptQuoteRequestRequest
-    | AcceptQuoteRequestRequest
-    | AcceptQuoteRequestRequest
-    | Unset = UNSET,
+    body: (
+        AcceptQuoteRequestRequest | AcceptQuoteRequestRequest | AcceptQuoteRequestRequest | Unset
+    ) = UNSET,
 ) -> Response[
     PartnerQuoteRequestsAcceptCreateResponse200
     | PartnerQuoteRequestsAcceptCreateResponse400
@@ -164,10 +154,9 @@ def sync(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: AcceptQuoteRequestRequest
-    | AcceptQuoteRequestRequest
-    | AcceptQuoteRequestRequest
-    | Unset = UNSET,
+    body: (
+        AcceptQuoteRequestRequest | AcceptQuoteRequestRequest | AcceptQuoteRequestRequest | Unset
+    ) = UNSET,
 ) -> (
     PartnerQuoteRequestsAcceptCreateResponse200
     | PartnerQuoteRequestsAcceptCreateResponse400
@@ -204,10 +193,9 @@ async def asyncio_detailed(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: AcceptQuoteRequestRequest
-    | AcceptQuoteRequestRequest
-    | AcceptQuoteRequestRequest
-    | Unset = UNSET,
+    body: (
+        AcceptQuoteRequestRequest | AcceptQuoteRequestRequest | AcceptQuoteRequestRequest | Unset
+    ) = UNSET,
 ) -> Response[
     PartnerQuoteRequestsAcceptCreateResponse200
     | PartnerQuoteRequestsAcceptCreateResponse400
@@ -246,10 +234,9 @@ async def asyncio(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: AcceptQuoteRequestRequest
-    | AcceptQuoteRequestRequest
-    | AcceptQuoteRequestRequest
-    | Unset = UNSET,
+    body: (
+        AcceptQuoteRequestRequest | AcceptQuoteRequestRequest | AcceptQuoteRequestRequest | Unset
+    ) = UNSET,
 ) -> (
     PartnerQuoteRequestsAcceptCreateResponse200
     | PartnerQuoteRequestsAcceptCreateResponse400

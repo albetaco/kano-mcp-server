@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.manager_venues_retrieve_response_200 import (
-    ManagerVenuesRetrieveResponse200,
-)
+from ...models.manager_venues_retrieve_response_200 import ManagerVenuesRetrieveResponse200
 from ...types import UNSET, Response, Unset
 
 

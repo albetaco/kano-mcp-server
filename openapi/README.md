@@ -24,6 +24,7 @@ make fetch-openapi-spec
 ```
 
 The script will:
+
 1. Download the spec from the KanoParty API
 2. Validate the YAML format
 3. Add metadata (timestamp, source URL) to the file
@@ -44,6 +45,7 @@ make generate-client
 ```
 
 This will:
+
 1. Generate a type-safe Python client using `openapi-python-client`
 2. Save it to `src/mcp_server/api/generated/`
 3. The generated client can be imported and used in the MCP server
@@ -61,4 +63,3 @@ This will:
 - The OpenAPI spec is version-controlled to track API changes over time
 - The generated client should be committed to the repository for reproducibility
 - Always test after regenerating the client to ensure compatibility
-

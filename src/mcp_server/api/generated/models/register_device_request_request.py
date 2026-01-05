@@ -52,18 +52,12 @@ class RegisterDeviceRequestRequest:
     def to_multipart(self) -> types.RequestFiles:
         files: types.RequestFiles = []
 
-        files.append(
-            ("device_token", (None, str(self.device_token).encode(), "text/plain"))
-        )
+        files.append(("device_token", (None, str(self.device_token).encode(), "text/plain")))
 
-        files.append(
-            ("device_type", (None, str(self.device_type.value).encode(), "text/plain"))
-        )
+        files.append(("device_type", (None, str(self.device_type.value).encode(), "text/plain")))
 
         if not isinstance(self.app_version, Unset):
-            files.append(
-                ("app_version", (None, str(self.app_version).encode(), "text/plain"))
-            )
+            files.append(("app_version", (None, str(self.app_version).encode(), "text/plain")))
 
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))

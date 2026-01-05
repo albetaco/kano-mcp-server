@@ -14,10 +14,9 @@ from ...types import UNSET, Response, Unset
 def _get_kwargs(
     venue_slug: str,
     *,
-    body: PatchedVenueUpdateRequest
-    | PatchedVenueUpdateRequest
-    | PatchedVenueUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenueUpdateRequest | PatchedVenueUpdateRequest | PatchedVenueUpdateRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -92,10 +91,9 @@ def sync_detailed(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenueUpdateRequest
-    | PatchedVenueUpdateRequest
-    | PatchedVenueUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenueUpdateRequest | PatchedVenueUpdateRequest | PatchedVenueUpdateRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update venue
 
@@ -134,10 +132,9 @@ def sync(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenueUpdateRequest
-    | PatchedVenueUpdateRequest
-    | PatchedVenueUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenueUpdateRequest | PatchedVenueUpdateRequest | PatchedVenueUpdateRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update venue
 
@@ -171,10 +168,9 @@ async def asyncio_detailed(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenueUpdateRequest
-    | PatchedVenueUpdateRequest
-    | PatchedVenueUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenueUpdateRequest | PatchedVenueUpdateRequest | PatchedVenueUpdateRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update venue
 
@@ -211,10 +207,9 @@ async def asyncio(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenueUpdateRequest
-    | PatchedVenueUpdateRequest
-    | PatchedVenueUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenueUpdateRequest | PatchedVenueUpdateRequest | PatchedVenueUpdateRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update venue
 

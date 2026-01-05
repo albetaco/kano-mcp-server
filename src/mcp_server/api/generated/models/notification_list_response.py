@@ -50,12 +50,8 @@ class NotificationListResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.notification_list_response_data import (
-            NotificationListResponseData,
-        )
-        from ..models.notification_list_response_meta import (
-            NotificationListResponseMeta,
-        )
+        from ..models.notification_list_response_data import NotificationListResponseData
+        from ..models.notification_list_response_meta import NotificationListResponseMeta
 
         d = dict(src_dict)
         data = NotificationListResponseData.from_dict(d.pop("data"))

@@ -98,19 +98,13 @@ class QuickBookingRequestRequest:
     def to_multipart(self) -> types.RequestFiles:
         files: types.RequestFiles = []
 
-        files.append(
-            ("venue_slug", (None, str(self.venue_slug).encode(), "text/plain"))
-        )
+        files.append(("venue_slug", (None, str(self.venue_slug).encode(), "text/plain")))
 
-        files.append(
-            ("space_slug", (None, str(self.space_slug).encode(), "text/plain"))
-        )
+        files.append(("space_slug", (None, str(self.space_slug).encode(), "text/plain")))
 
         files.append(("date", (None, self.date.isoformat().encode(), "text/plain")))
 
-        files.append(
-            ("start_time", (None, str(self.start_time).encode(), "text/plain"))
-        )
+        files.append(("start_time", (None, str(self.start_time).encode(), "text/plain")))
 
         files.append(("end_time", (None, str(self.end_time).encode(), "text/plain")))
 
@@ -118,17 +112,11 @@ class QuickBookingRequestRequest:
 
         files.append(("kids", (None, str(self.kids).encode(), "text/plain")))
 
-        files.append(
-            ("customer_name", (None, str(self.customer_name).encode(), "text/plain"))
-        )
+        files.append(("customer_name", (None, str(self.customer_name).encode(), "text/plain")))
 
-        files.append(
-            ("customer_email", (None, str(self.customer_email).encode(), "text/plain"))
-        )
+        files.append(("customer_email", (None, str(self.customer_email).encode(), "text/plain")))
 
-        files.append(
-            ("customer_phone", (None, str(self.customer_phone).encode(), "text/plain"))
-        )
+        files.append(("customer_phone", (None, str(self.customer_phone).encode(), "text/plain")))
 
         if not isinstance(self.customer_note, Unset):
             files.append(
@@ -139,9 +127,7 @@ class QuickBookingRequestRequest:
             )
 
         if not isinstance(self.is_private, Unset):
-            files.append(
-                ("is_private", (None, str(self.is_private).encode(), "text/plain"))
-            )
+            files.append(("is_private", (None, str(self.is_private).encode(), "text/plain")))
 
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))

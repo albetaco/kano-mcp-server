@@ -5,19 +5,19 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.create_payment_intent_request_request import (
-    CreatePaymentIntentRequestRequest,
-)
+from ...models.create_payment_intent_request_request import CreatePaymentIntentRequestRequest
 from ...models.create_payment_intent_response import CreatePaymentIntentResponse
 from ...types import UNSET, Response
 
 
 def _get_kwargs(
     *,
-    body: CreatePaymentIntentRequestRequest
-    | CreatePaymentIntentRequestRequest
-    | CreatePaymentIntentRequestRequest
-    | Unset = UNSET,
+    body: (
+        CreatePaymentIntentRequestRequest
+        | CreatePaymentIntentRequestRequest
+        | CreatePaymentIntentRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -86,10 +86,12 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: CreatePaymentIntentRequestRequest
-    | CreatePaymentIntentRequestRequest
-    | CreatePaymentIntentRequestRequest
-    | Unset = UNSET,
+    body: (
+        CreatePaymentIntentRequestRequest
+        | CreatePaymentIntentRequestRequest
+        | CreatePaymentIntentRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[CreatePaymentIntentResponse]:
     """Create payment intent
 
@@ -123,10 +125,12 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: CreatePaymentIntentRequestRequest
-    | CreatePaymentIntentRequestRequest
-    | CreatePaymentIntentRequestRequest
-    | Unset = UNSET,
+    body: (
+        CreatePaymentIntentRequestRequest
+        | CreatePaymentIntentRequestRequest
+        | CreatePaymentIntentRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> CreatePaymentIntentResponse | None:
     """Create payment intent
 
@@ -155,10 +159,12 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: CreatePaymentIntentRequestRequest
-    | CreatePaymentIntentRequestRequest
-    | CreatePaymentIntentRequestRequest
-    | Unset = UNSET,
+    body: (
+        CreatePaymentIntentRequestRequest
+        | CreatePaymentIntentRequestRequest
+        | CreatePaymentIntentRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[CreatePaymentIntentResponse]:
     """Create payment intent
 
@@ -190,10 +196,12 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: CreatePaymentIntentRequestRequest
-    | CreatePaymentIntentRequestRequest
-    | CreatePaymentIntentRequestRequest
-    | Unset = UNSET,
+    body: (
+        CreatePaymentIntentRequestRequest
+        | CreatePaymentIntentRequestRequest
+        | CreatePaymentIntentRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> CreatePaymentIntentResponse | None:
     """Create payment intent
 

@@ -14,10 +14,9 @@ from ...types import UNSET, Response
 def _get_kwargs(
     venue_slug: str,
     *,
-    body: VenuePhotoCreateRequest
-    | VenuePhotoCreateRequest
-    | VenuePhotoCreateRequest
-    | Unset = UNSET,
+    body: (
+        VenuePhotoCreateRequest | VenuePhotoCreateRequest | VenuePhotoCreateRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -94,10 +93,9 @@ def sync_detailed(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: VenuePhotoCreateRequest
-    | VenuePhotoCreateRequest
-    | VenuePhotoCreateRequest
-    | Unset = UNSET,
+    body: (
+        VenuePhotoCreateRequest | VenuePhotoCreateRequest | VenuePhotoCreateRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Upload venue photo
 
@@ -133,10 +131,9 @@ def sync(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: VenuePhotoCreateRequest
-    | VenuePhotoCreateRequest
-    | VenuePhotoCreateRequest
-    | Unset = UNSET,
+    body: (
+        VenuePhotoCreateRequest | VenuePhotoCreateRequest | VenuePhotoCreateRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Upload venue photo
 
@@ -167,10 +164,9 @@ async def asyncio_detailed(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: VenuePhotoCreateRequest
-    | VenuePhotoCreateRequest
-    | VenuePhotoCreateRequest
-    | Unset = UNSET,
+    body: (
+        VenuePhotoCreateRequest | VenuePhotoCreateRequest | VenuePhotoCreateRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Upload venue photo
 
@@ -204,10 +200,9 @@ async def asyncio(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: VenuePhotoCreateRequest
-    | VenuePhotoCreateRequest
-    | VenuePhotoCreateRequest
-    | Unset = UNSET,
+    body: (
+        VenuePhotoCreateRequest | VenuePhotoCreateRequest | VenuePhotoCreateRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Upload venue photo
 

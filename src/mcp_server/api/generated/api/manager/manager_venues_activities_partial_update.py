@@ -16,10 +16,12 @@ def _get_kwargs(
     venue_slug: str,
     activity_id: UUID,
     *,
-    body: PatchedActivityUpdateRequest
-    | PatchedActivityUpdateRequest
-    | PatchedActivityUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedActivityUpdateRequest
+        | PatchedActivityUpdateRequest
+        | PatchedActivityUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -91,10 +93,12 @@ def sync_detailed(
     activity_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedActivityUpdateRequest
-    | PatchedActivityUpdateRequest
-    | PatchedActivityUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedActivityUpdateRequest
+        | PatchedActivityUpdateRequest
+        | PatchedActivityUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Get activity details
 
@@ -136,10 +140,12 @@ def sync(
     activity_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedActivityUpdateRequest
-    | PatchedActivityUpdateRequest
-    | PatchedActivityUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedActivityUpdateRequest
+        | PatchedActivityUpdateRequest
+        | PatchedActivityUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Get activity details
 
@@ -176,10 +182,12 @@ async def asyncio_detailed(
     activity_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedActivityUpdateRequest
-    | PatchedActivityUpdateRequest
-    | PatchedActivityUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedActivityUpdateRequest
+        | PatchedActivityUpdateRequest
+        | PatchedActivityUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Get activity details
 
@@ -219,10 +227,12 @@ async def asyncio(
     activity_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedActivityUpdateRequest
-    | PatchedActivityUpdateRequest
-    | PatchedActivityUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedActivityUpdateRequest
+        | PatchedActivityUpdateRequest
+        | PatchedActivityUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Get activity details
 

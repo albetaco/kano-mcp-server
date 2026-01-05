@@ -54,9 +54,7 @@ class QuoteRequestListResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.quote_request_list import QuoteRequestList
-        from ..models.quote_request_list_response_meta import (
-            QuoteRequestListResponseMeta,
-        )
+        from ..models.quote_request_list_response_meta import QuoteRequestListResponseMeta
 
         d = dict(src_dict)
         data = []

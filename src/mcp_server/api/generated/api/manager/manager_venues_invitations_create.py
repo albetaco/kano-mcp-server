@@ -16,10 +16,9 @@ def _get_kwargs(
     venue_slug: str,
     invitation_id: UUID,
     *,
-    body: RespondToInvitationRequest
-    | RespondToInvitationRequest
-    | RespondToInvitationRequest
-    | Unset = UNSET,
+    body: (
+        RespondToInvitationRequest | RespondToInvitationRequest | RespondToInvitationRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -93,10 +92,9 @@ def sync_detailed(
     invitation_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: RespondToInvitationRequest
-    | RespondToInvitationRequest
-    | RespondToInvitationRequest
-    | Unset = UNSET,
+    body: (
+        RespondToInvitationRequest | RespondToInvitationRequest | RespondToInvitationRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Respond to invitation
 
@@ -135,10 +133,9 @@ def sync(
     invitation_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: RespondToInvitationRequest
-    | RespondToInvitationRequest
-    | RespondToInvitationRequest
-    | Unset = UNSET,
+    body: (
+        RespondToInvitationRequest | RespondToInvitationRequest | RespondToInvitationRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Respond to invitation
 
@@ -172,10 +169,9 @@ async def asyncio_detailed(
     invitation_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: RespondToInvitationRequest
-    | RespondToInvitationRequest
-    | RespondToInvitationRequest
-    | Unset = UNSET,
+    body: (
+        RespondToInvitationRequest | RespondToInvitationRequest | RespondToInvitationRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Respond to invitation
 
@@ -212,10 +208,9 @@ async def asyncio(
     invitation_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: RespondToInvitationRequest
-    | RespondToInvitationRequest
-    | RespondToInvitationRequest
-    | Unset = UNSET,
+    body: (
+        RespondToInvitationRequest | RespondToInvitationRequest | RespondToInvitationRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Respond to invitation
 

@@ -12,10 +12,12 @@ from ...types import UNSET, Response, Unset
 
 def _get_kwargs(
     *,
-    body: PatchedAccountUpdateRequest
-    | PatchedAccountUpdateRequest
-    | PatchedAccountUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedAccountUpdateRequest
+        | PatchedAccountUpdateRequest
+        | PatchedAccountUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -72,10 +74,12 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: PatchedAccountUpdateRequest
-    | PatchedAccountUpdateRequest
-    | PatchedAccountUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedAccountUpdateRequest
+        | PatchedAccountUpdateRequest
+        | PatchedAccountUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[AccountDetail]:
     """Update account
 
@@ -111,10 +115,12 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: PatchedAccountUpdateRequest
-    | PatchedAccountUpdateRequest
-    | PatchedAccountUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedAccountUpdateRequest
+        | PatchedAccountUpdateRequest
+        | PatchedAccountUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> AccountDetail | None:
     """Update account
 
@@ -145,10 +151,12 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: PatchedAccountUpdateRequest
-    | PatchedAccountUpdateRequest
-    | PatchedAccountUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedAccountUpdateRequest
+        | PatchedAccountUpdateRequest
+        | PatchedAccountUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[AccountDetail]:
     """Update account
 
@@ -182,10 +190,12 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: PatchedAccountUpdateRequest
-    | PatchedAccountUpdateRequest
-    | PatchedAccountUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedAccountUpdateRequest
+        | PatchedAccountUpdateRequest
+        | PatchedAccountUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> AccountDetail | None:
     """Update account
 

@@ -50,9 +50,7 @@ class ManagerStatisticsResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.manager_statistics_response_meta import (
-            ManagerStatisticsResponseMeta,
-        )
+        from ..models.manager_statistics_response_meta import ManagerStatisticsResponseMeta
         from ..models.statistics_data import StatisticsData
 
         d = dict(src_dict)

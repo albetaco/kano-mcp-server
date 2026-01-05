@@ -118,14 +118,10 @@ class PatchedVenueInvoiceInfoRequest:
             )
 
         if not isinstance(self.vat_number, Unset):
-            files.append(
-                ("vat_number", (None, str(self.vat_number).encode(), "text/plain"))
-            )
+            files.append(("vat_number", (None, str(self.vat_number).encode(), "text/plain")))
 
         if not isinstance(self.tax_office, Unset):
-            files.append(
-                ("tax_office", (None, str(self.tax_office).encode(), "text/plain"))
-            )
+            files.append(("tax_office", (None, str(self.tax_office).encode(), "text/plain")))
 
         if not isinstance(self.address, Unset):
             files.append(("address", (None, str(self.address).encode(), "text/plain")))
@@ -134,9 +130,7 @@ class PatchedVenueInvoiceInfoRequest:
             files.append(("email", (None, str(self.email).encode(), "text/plain")))
 
         if not isinstance(self.manager_name, Unset):
-            files.append(
-                ("manager_name", (None, str(self.manager_name).encode(), "text/plain"))
-            )
+            files.append(("manager_name", (None, str(self.manager_name).encode(), "text/plain")))
 
         if not isinstance(self.manager_phone, Unset):
             files.append(
@@ -166,9 +160,7 @@ class PatchedVenueInvoiceInfoRequest:
             files.append(("iban", (None, str(self.iban).encode(), "text/plain")))
 
         if not isinstance(self.bank_name, Unset):
-            files.append(
-                ("bank_name", (None, str(self.bank_name).encode(), "text/plain"))
-            )
+            files.append(("bank_name", (None, str(self.bank_name).encode(), "text/plain")))
 
         if not isinstance(self.bank_account_holder, Unset):
             files.append(

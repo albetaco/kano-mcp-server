@@ -8,9 +8,7 @@ from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
     from ..models.quote_request_detail import QuoteRequestDetail
-    from ..models.quote_request_detail_response_meta import (
-        QuoteRequestDetailResponseMeta,
-    )
+    from ..models.quote_request_detail_response_meta import QuoteRequestDetailResponseMeta
 
 
 T = TypeVar("T", bound="QuoteRequestDetailResponse")
@@ -53,9 +51,7 @@ class QuoteRequestDetailResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.quote_request_detail import QuoteRequestDetail
-        from ..models.quote_request_detail_response_meta import (
-            QuoteRequestDetailResponseMeta,
-        )
+        from ..models.quote_request_detail_response_meta import QuoteRequestDetailResponseMeta
 
         d = dict(src_dict)
         data = QuoteRequestDetail.from_dict(d.pop("data"))

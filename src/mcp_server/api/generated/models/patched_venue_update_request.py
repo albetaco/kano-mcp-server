@@ -71,9 +71,7 @@ class PatchedVenueUpdateRequest:
             files.append(("name", (None, str(self.name).encode(), "text/plain")))
 
         if not isinstance(self.description, Unset):
-            files.append(
-                ("description", (None, str(self.description).encode(), "text/plain"))
-            )
+            files.append(("description", (None, str(self.description).encode(), "text/plain")))
 
         if not isinstance(self.address, Unset):
             files.append(("address", (None, str(self.address).encode(), "text/plain")))

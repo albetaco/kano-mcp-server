@@ -5,19 +5,14 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.auth_password_change_create_response_200 import (
-    AuthPasswordChangeCreateResponse200,
-)
+from ...models.auth_password_change_create_response_200 import AuthPasswordChangeCreateResponse200
 from ...models.password_change_request import PasswordChangeRequest
 from ...types import UNSET, Response
 
 
 def _get_kwargs(
     *,
-    body: PasswordChangeRequest
-    | PasswordChangeRequest
-    | PasswordChangeRequest
-    | Unset = UNSET,
+    body: PasswordChangeRequest | PasswordChangeRequest | PasswordChangeRequest | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -71,10 +66,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: PasswordChangeRequest
-    | PasswordChangeRequest
-    | PasswordChangeRequest
-    | Unset = UNSET,
+    body: PasswordChangeRequest | PasswordChangeRequest | PasswordChangeRequest | Unset = UNSET,
 ) -> Response[AuthPasswordChangeCreateResponse200]:
     """Change password
 
@@ -107,10 +99,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: PasswordChangeRequest
-    | PasswordChangeRequest
-    | PasswordChangeRequest
-    | Unset = UNSET,
+    body: PasswordChangeRequest | PasswordChangeRequest | PasswordChangeRequest | Unset = UNSET,
 ) -> AuthPasswordChangeCreateResponse200 | None:
     """Change password
 
@@ -138,10 +127,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: PasswordChangeRequest
-    | PasswordChangeRequest
-    | PasswordChangeRequest
-    | Unset = UNSET,
+    body: PasswordChangeRequest | PasswordChangeRequest | PasswordChangeRequest | Unset = UNSET,
 ) -> Response[AuthPasswordChangeCreateResponse200]:
     """Change password
 
@@ -172,10 +158,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: PasswordChangeRequest
-    | PasswordChangeRequest
-    | PasswordChangeRequest
-    | Unset = UNSET,
+    body: PasswordChangeRequest | PasswordChangeRequest | PasswordChangeRequest | Unset = UNSET,
 ) -> AuthPasswordChangeCreateResponse200 | None:
     """Change password
 

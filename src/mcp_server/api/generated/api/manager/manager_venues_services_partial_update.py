@@ -16,10 +16,12 @@ def _get_kwargs(
     venue_slug: str,
     service_id: UUID,
     *,
-    body: PatchedServiceUpdateRequest
-    | PatchedServiceUpdateRequest
-    | PatchedServiceUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedServiceUpdateRequest
+        | PatchedServiceUpdateRequest
+        | PatchedServiceUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -91,10 +93,12 @@ def sync_detailed(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedServiceUpdateRequest
-    | PatchedServiceUpdateRequest
-    | PatchedServiceUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedServiceUpdateRequest
+        | PatchedServiceUpdateRequest
+        | PatchedServiceUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Get service details
 
@@ -136,10 +140,12 @@ def sync(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedServiceUpdateRequest
-    | PatchedServiceUpdateRequest
-    | PatchedServiceUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedServiceUpdateRequest
+        | PatchedServiceUpdateRequest
+        | PatchedServiceUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Get service details
 
@@ -176,10 +182,12 @@ async def asyncio_detailed(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedServiceUpdateRequest
-    | PatchedServiceUpdateRequest
-    | PatchedServiceUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedServiceUpdateRequest
+        | PatchedServiceUpdateRequest
+        | PatchedServiceUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Get service details
 
@@ -219,10 +227,12 @@ async def asyncio(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedServiceUpdateRequest
-    | PatchedServiceUpdateRequest
-    | PatchedServiceUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedServiceUpdateRequest
+        | PatchedServiceUpdateRequest
+        | PatchedServiceUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Get service details
 

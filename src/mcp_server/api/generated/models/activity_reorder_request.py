@@ -43,9 +43,7 @@ class ActivityReorderRequest:
         files: types.RequestFiles = []
 
         for activity_ids_item_element in self.activity_ids:
-            files.append(
-                ("activity_ids", (None, str(activity_ids_item_element), "text/plain"))
-            )
+            files.append(("activity_ids", (None, str(activity_ids_item_element), "text/plain")))
 
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))

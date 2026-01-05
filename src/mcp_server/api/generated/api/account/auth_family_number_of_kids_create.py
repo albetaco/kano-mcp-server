@@ -12,10 +12,7 @@ from ...types import UNSET, Response
 
 def _get_kwargs(
     *,
-    body: NumberOfKidsRequest
-    | NumberOfKidsRequest
-    | NumberOfKidsRequest
-    | Unset = UNSET,
+    body: NumberOfKidsRequest | NumberOfKidsRequest | NumberOfKidsRequest | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -69,10 +66,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: NumberOfKidsRequest
-    | NumberOfKidsRequest
-    | NumberOfKidsRequest
-    | Unset = UNSET,
+    body: NumberOfKidsRequest | NumberOfKidsRequest | NumberOfKidsRequest | Unset = UNSET,
 ) -> Response[NumberOfKids]:
     """Set number of kids
 
@@ -105,10 +99,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: NumberOfKidsRequest
-    | NumberOfKidsRequest
-    | NumberOfKidsRequest
-    | Unset = UNSET,
+    body: NumberOfKidsRequest | NumberOfKidsRequest | NumberOfKidsRequest | Unset = UNSET,
 ) -> NumberOfKids | None:
     """Set number of kids
 
@@ -136,10 +127,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: NumberOfKidsRequest
-    | NumberOfKidsRequest
-    | NumberOfKidsRequest
-    | Unset = UNSET,
+    body: NumberOfKidsRequest | NumberOfKidsRequest | NumberOfKidsRequest | Unset = UNSET,
 ) -> Response[NumberOfKids]:
     """Set number of kids
 
@@ -170,10 +158,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: NumberOfKidsRequest
-    | NumberOfKidsRequest
-    | NumberOfKidsRequest
-    | Unset = UNSET,
+    body: NumberOfKidsRequest | NumberOfKidsRequest | NumberOfKidsRequest | Unset = UNSET,
 ) -> NumberOfKids | None:
     """Set number of kids
 

@@ -7,12 +7,8 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
-    from ..models.mark_notification_read_response_data import (
-        MarkNotificationReadResponseData,
-    )
-    from ..models.mark_notification_read_response_meta import (
-        MarkNotificationReadResponseMeta,
-    )
+    from ..models.mark_notification_read_response_data import MarkNotificationReadResponseData
+    from ..models.mark_notification_read_response_meta import MarkNotificationReadResponseMeta
 
 
 T = TypeVar("T", bound="MarkNotificationReadResponse")
@@ -54,12 +50,8 @@ class MarkNotificationReadResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.mark_notification_read_response_data import (
-            MarkNotificationReadResponseData,
-        )
-        from ..models.mark_notification_read_response_meta import (
-            MarkNotificationReadResponseMeta,
-        )
+        from ..models.mark_notification_read_response_data import MarkNotificationReadResponseData
+        from ..models.mark_notification_read_response_meta import MarkNotificationReadResponseMeta
 
         d = dict(src_dict)
         data = MarkNotificationReadResponseData.from_dict(d.pop("data"))

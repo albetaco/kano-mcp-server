@@ -64,21 +64,13 @@ class ClosureCreateRequest:
     def to_multipart(self) -> types.RequestFiles:
         files: types.RequestFiles = []
 
-        files.append(
-            ("venue_slug", (None, str(self.venue_slug).encode(), "text/plain"))
-        )
+        files.append(("venue_slug", (None, str(self.venue_slug).encode(), "text/plain")))
 
-        files.append(
-            ("space_slug", (None, str(self.space_slug).encode(), "text/plain"))
-        )
+        files.append(("space_slug", (None, str(self.space_slug).encode(), "text/plain")))
 
-        files.append(
-            ("start_date", (None, self.start_date.isoformat().encode(), "text/plain"))
-        )
+        files.append(("start_date", (None, self.start_date.isoformat().encode(), "text/plain")))
 
-        files.append(
-            ("end_date", (None, self.end_date.isoformat().encode(), "text/plain"))
-        )
+        files.append(("end_date", (None, self.end_date.isoformat().encode(), "text/plain")))
 
         if not isinstance(self.days_of_week, Unset):
             for days_of_week_item_element in self.days_of_week:

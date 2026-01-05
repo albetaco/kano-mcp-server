@@ -7,15 +7,9 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.partner_services_retrieve_2_response_200 import (
-    PartnerServicesRetrieve2Response200,
-)
-from ...models.partner_services_retrieve_2_response_403 import (
-    PartnerServicesRetrieve2Response403,
-)
-from ...models.partner_services_retrieve_2_response_404 import (
-    PartnerServicesRetrieve2Response404,
-)
+from ...models.partner_services_retrieve_2_response_200 import PartnerServicesRetrieve2Response200
+from ...models.partner_services_retrieve_2_response_403 import PartnerServicesRetrieve2Response403
+from ...models.partner_services_retrieve_2_response_404 import PartnerServicesRetrieve2Response404
 from ...types import Response
 
 

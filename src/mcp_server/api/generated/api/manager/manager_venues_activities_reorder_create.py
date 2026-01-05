@@ -14,10 +14,7 @@ from ...types import UNSET, Response
 def _get_kwargs(
     venue_slug: str,
     *,
-    body: ActivityReorderRequest
-    | ActivityReorderRequest
-    | ActivityReorderRequest
-    | Unset = UNSET,
+    body: ActivityReorderRequest | ActivityReorderRequest | ActivityReorderRequest | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -89,10 +86,7 @@ def sync_detailed(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: ActivityReorderRequest
-    | ActivityReorderRequest
-    | ActivityReorderRequest
-    | Unset = UNSET,
+    body: ActivityReorderRequest | ActivityReorderRequest | ActivityReorderRequest | Unset = UNSET,
 ) -> Response[APIResponse]:
     """Reorder activities
 
@@ -128,10 +122,7 @@ def sync(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: ActivityReorderRequest
-    | ActivityReorderRequest
-    | ActivityReorderRequest
-    | Unset = UNSET,
+    body: ActivityReorderRequest | ActivityReorderRequest | ActivityReorderRequest | Unset = UNSET,
 ) -> APIResponse | None:
     """Reorder activities
 
@@ -162,10 +153,7 @@ async def asyncio_detailed(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: ActivityReorderRequest
-    | ActivityReorderRequest
-    | ActivityReorderRequest
-    | Unset = UNSET,
+    body: ActivityReorderRequest | ActivityReorderRequest | ActivityReorderRequest | Unset = UNSET,
 ) -> Response[APIResponse]:
     """Reorder activities
 
@@ -199,10 +187,7 @@ async def asyncio(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: ActivityReorderRequest
-    | ActivityReorderRequest
-    | ActivityReorderRequest
-    | Unset = UNSET,
+    body: ActivityReorderRequest | ActivityReorderRequest | ActivityReorderRequest | Unset = UNSET,
 ) -> APIResponse | None:
     """Reorder activities
 

@@ -38,9 +38,7 @@ class PartnerSelectRequest:
     def to_multipart(self) -> types.RequestFiles:
         files: types.RequestFiles = []
 
-        files.append(
-            ("partner_slug", (None, str(self.partner_slug).encode(), "text/plain"))
-        )
+        files.append(("partner_slug", (None, str(self.partner_slug).encode(), "text/plain")))
 
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))

@@ -50,14 +50,10 @@ class PatchedAccountUpdateRequest:
         files: types.RequestFiles = []
 
         if not isinstance(self.first_name, Unset):
-            files.append(
-                ("first_name", (None, str(self.first_name).encode(), "text/plain"))
-            )
+            files.append(("first_name", (None, str(self.first_name).encode(), "text/plain")))
 
         if not isinstance(self.last_name, Unset):
-            files.append(
-                ("last_name", (None, str(self.last_name).encode(), "text/plain"))
-            )
+            files.append(("last_name", (None, str(self.last_name).encode(), "text/plain")))
 
         if not isinstance(self.phone, Unset):
             files.append(("phone", (None, str(self.phone).encode(), "text/plain")))

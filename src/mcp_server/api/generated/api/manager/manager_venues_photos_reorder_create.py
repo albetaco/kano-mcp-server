@@ -14,10 +14,9 @@ from ...types import UNSET, Response
 def _get_kwargs(
     venue_slug: str,
     *,
-    body: VenuePhotoReorderRequest
-    | VenuePhotoReorderRequest
-    | VenuePhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        VenuePhotoReorderRequest | VenuePhotoReorderRequest | VenuePhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -89,10 +88,9 @@ def sync_detailed(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: VenuePhotoReorderRequest
-    | VenuePhotoReorderRequest
-    | VenuePhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        VenuePhotoReorderRequest | VenuePhotoReorderRequest | VenuePhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Reorder photos
 
@@ -128,10 +126,9 @@ def sync(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: VenuePhotoReorderRequest
-    | VenuePhotoReorderRequest
-    | VenuePhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        VenuePhotoReorderRequest | VenuePhotoReorderRequest | VenuePhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Reorder photos
 
@@ -162,10 +159,9 @@ async def asyncio_detailed(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: VenuePhotoReorderRequest
-    | VenuePhotoReorderRequest
-    | VenuePhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        VenuePhotoReorderRequest | VenuePhotoReorderRequest | VenuePhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Reorder photos
 
@@ -199,10 +195,9 @@ async def asyncio(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: VenuePhotoReorderRequest
-    | VenuePhotoReorderRequest
-    | VenuePhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        VenuePhotoReorderRequest | VenuePhotoReorderRequest | VenuePhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Reorder photos
 

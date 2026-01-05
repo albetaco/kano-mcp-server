@@ -7,15 +7,9 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.partner_services_destroy_response_204 import (
-    PartnerServicesDestroyResponse204,
-)
-from ...models.partner_services_destroy_response_403 import (
-    PartnerServicesDestroyResponse403,
-)
-from ...models.partner_services_destroy_response_404 import (
-    PartnerServicesDestroyResponse404,
-)
+from ...models.partner_services_destroy_response_204 import PartnerServicesDestroyResponse204
+from ...models.partner_services_destroy_response_403 import PartnerServicesDestroyResponse403
+from ...models.partner_services_destroy_response_404 import PartnerServicesDestroyResponse404
 from ...types import Response
 
 

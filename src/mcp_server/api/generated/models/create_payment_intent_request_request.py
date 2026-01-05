@@ -56,9 +56,7 @@ class CreatePaymentIntentRequestRequest:
         files.append(("amount", (None, str(self.amount).encode(), "text/plain")))
 
         if not isinstance(self.currency, Unset):
-            files.append(
-                ("currency", (None, str(self.currency).encode(), "text/plain"))
-            )
+            files.append(("currency", (None, str(self.currency).encode(), "text/plain")))
 
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))

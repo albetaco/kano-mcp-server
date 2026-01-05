@@ -16,10 +16,9 @@ def _get_kwargs(
     venue_slug: str,
     menu_id: UUID,
     *,
-    body: PatchedMenuUpdateRequest
-    | PatchedMenuUpdateRequest
-    | PatchedMenuUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedMenuUpdateRequest | PatchedMenuUpdateRequest | PatchedMenuUpdateRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -91,10 +90,9 @@ def sync_detailed(
     menu_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedMenuUpdateRequest
-    | PatchedMenuUpdateRequest
-    | PatchedMenuUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedMenuUpdateRequest | PatchedMenuUpdateRequest | PatchedMenuUpdateRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Get menu details
 
@@ -136,10 +134,9 @@ def sync(
     menu_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedMenuUpdateRequest
-    | PatchedMenuUpdateRequest
-    | PatchedMenuUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedMenuUpdateRequest | PatchedMenuUpdateRequest | PatchedMenuUpdateRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Get menu details
 
@@ -176,10 +173,9 @@ async def asyncio_detailed(
     menu_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedMenuUpdateRequest
-    | PatchedMenuUpdateRequest
-    | PatchedMenuUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedMenuUpdateRequest | PatchedMenuUpdateRequest | PatchedMenuUpdateRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Get menu details
 
@@ -219,10 +215,9 @@ async def asyncio(
     menu_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedMenuUpdateRequest
-    | PatchedMenuUpdateRequest
-    | PatchedMenuUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedMenuUpdateRequest | PatchedMenuUpdateRequest | PatchedMenuUpdateRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Get menu details
 

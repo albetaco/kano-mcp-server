@@ -66,9 +66,7 @@ class PatchedClosureUpdateRequest:
             )
 
         if not isinstance(self.end_date, Unset):
-            files.append(
-                ("end_date", (None, self.end_date.isoformat().encode(), "text/plain"))
-            )
+            files.append(("end_date", (None, self.end_date.isoformat().encode(), "text/plain")))
 
         if not isinstance(self.days_of_week, Unset):
             for days_of_week_item_element in self.days_of_week:

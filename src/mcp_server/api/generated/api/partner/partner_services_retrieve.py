@@ -5,12 +5,8 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.partner_services_retrieve_response_200 import (
-    PartnerServicesRetrieveResponse200,
-)
-from ...models.partner_services_retrieve_response_403 import (
-    PartnerServicesRetrieveResponse403,
-)
+from ...models.partner_services_retrieve_response_200 import PartnerServicesRetrieveResponse200
+from ...models.partner_services_retrieve_response_403 import PartnerServicesRetrieveResponse403
 from ...types import Response
 
 

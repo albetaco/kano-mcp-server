@@ -57,9 +57,7 @@ class PasswordResetConfirmRequest:
 
         files.append(("token", (None, str(self.token).encode(), "text/plain")))
 
-        files.append(
-            ("new_password", (None, str(self.new_password).encode(), "text/plain"))
-        )
+        files.append(("new_password", (None, str(self.new_password).encode(), "text/plain")))
 
         files.append(
             (

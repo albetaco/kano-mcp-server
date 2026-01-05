@@ -18,10 +18,12 @@ def _get_kwargs(
     venue_slug: str,
     user_id: UUID,
     *,
-    body: PatchedUpdateManagerPermissionRequest
-    | PatchedUpdateManagerPermissionRequest
-    | PatchedUpdateManagerPermissionRequest
-    | Unset = UNSET,
+    body: (
+        PatchedUpdateManagerPermissionRequest
+        | PatchedUpdateManagerPermissionRequest
+        | PatchedUpdateManagerPermissionRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -98,10 +100,12 @@ def sync_detailed(
     user_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedUpdateManagerPermissionRequest
-    | PatchedUpdateManagerPermissionRequest
-    | PatchedUpdateManagerPermissionRequest
-    | Unset = UNSET,
+    body: (
+        PatchedUpdateManagerPermissionRequest
+        | PatchedUpdateManagerPermissionRequest
+        | PatchedUpdateManagerPermissionRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update manager permissions
 
@@ -144,10 +148,12 @@ def sync(
     user_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedUpdateManagerPermissionRequest
-    | PatchedUpdateManagerPermissionRequest
-    | PatchedUpdateManagerPermissionRequest
-    | Unset = UNSET,
+    body: (
+        PatchedUpdateManagerPermissionRequest
+        | PatchedUpdateManagerPermissionRequest
+        | PatchedUpdateManagerPermissionRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update manager permissions
 
@@ -185,10 +191,12 @@ async def asyncio_detailed(
     user_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedUpdateManagerPermissionRequest
-    | PatchedUpdateManagerPermissionRequest
-    | PatchedUpdateManagerPermissionRequest
-    | Unset = UNSET,
+    body: (
+        PatchedUpdateManagerPermissionRequest
+        | PatchedUpdateManagerPermissionRequest
+        | PatchedUpdateManagerPermissionRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update manager permissions
 
@@ -229,10 +237,12 @@ async def asyncio(
     user_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedUpdateManagerPermissionRequest
-    | PatchedUpdateManagerPermissionRequest
-    | PatchedUpdateManagerPermissionRequest
-    | Unset = UNSET,
+    body: (
+        PatchedUpdateManagerPermissionRequest
+        | PatchedUpdateManagerPermissionRequest
+        | PatchedUpdateManagerPermissionRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update manager permissions
 

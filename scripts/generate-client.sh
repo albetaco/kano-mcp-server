@@ -42,5 +42,14 @@ if [ -z "$(ls -A "$CLIENT_DIR" 2>/dev/null)" ]; then
     exit 1
 fi
 
+# Format the generated code
+echo "Formatting generated code..."
+poetry run black "$CLIENT_DIR" || {
+    echo "Warning: Failed to format generated code with black" >&2
+}
+poetry run isort "$CLIENT_DIR" || {
+    echo "Warning: Failed to sort imports in generated code with isort" >&2
+}
+
 echo "✓ Client generated to $CLIENT_DIR"
 

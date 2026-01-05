@@ -65,9 +65,7 @@ class ManagerAcceptQuoteRequestRequest:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.manager_quote_submission_request import (
-            ManagerQuoteSubmissionRequest,
-        )
+        from ..models.manager_quote_submission_request import ManagerQuoteSubmissionRequest
 
         d = dict(src_dict)
         quotes = []

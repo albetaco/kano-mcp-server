@@ -5,25 +5,18 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.partner_services_create_response_201 import (
-    PartnerServicesCreateResponse201,
-)
-from ...models.partner_services_create_response_400 import (
-    PartnerServicesCreateResponse400,
-)
-from ...models.partner_services_create_response_403 import (
-    PartnerServicesCreateResponse403,
-)
+from ...models.partner_services_create_response_201 import PartnerServicesCreateResponse201
+from ...models.partner_services_create_response_400 import PartnerServicesCreateResponse400
+from ...models.partner_services_create_response_403 import PartnerServicesCreateResponse403
 from ...models.service_create_update_request import ServiceCreateUpdateRequest
 from ...types import UNSET, Response
 
 
 def _get_kwargs(
     *,
-    body: ServiceCreateUpdateRequest
-    | ServiceCreateUpdateRequest
-    | ServiceCreateUpdateRequest
-    | Unset = UNSET,
+    body: (
+        ServiceCreateUpdateRequest | ServiceCreateUpdateRequest | ServiceCreateUpdateRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -96,10 +89,9 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: ServiceCreateUpdateRequest
-    | ServiceCreateUpdateRequest
-    | ServiceCreateUpdateRequest
-    | Unset = UNSET,
+    body: (
+        ServiceCreateUpdateRequest | ServiceCreateUpdateRequest | ServiceCreateUpdateRequest | Unset
+    ) = UNSET,
 ) -> Response[
     PartnerServicesCreateResponse201
     | PartnerServicesCreateResponse400
@@ -136,10 +128,9 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: ServiceCreateUpdateRequest
-    | ServiceCreateUpdateRequest
-    | ServiceCreateUpdateRequest
-    | Unset = UNSET,
+    body: (
+        ServiceCreateUpdateRequest | ServiceCreateUpdateRequest | ServiceCreateUpdateRequest | Unset
+    ) = UNSET,
 ) -> (
     PartnerServicesCreateResponse201
     | PartnerServicesCreateResponse400
@@ -172,10 +163,9 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: ServiceCreateUpdateRequest
-    | ServiceCreateUpdateRequest
-    | ServiceCreateUpdateRequest
-    | Unset = UNSET,
+    body: (
+        ServiceCreateUpdateRequest | ServiceCreateUpdateRequest | ServiceCreateUpdateRequest | Unset
+    ) = UNSET,
 ) -> Response[
     PartnerServicesCreateResponse201
     | PartnerServicesCreateResponse400
@@ -210,10 +200,9 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: ServiceCreateUpdateRequest
-    | ServiceCreateUpdateRequest
-    | ServiceCreateUpdateRequest
-    | Unset = UNSET,
+    body: (
+        ServiceCreateUpdateRequest | ServiceCreateUpdateRequest | ServiceCreateUpdateRequest | Unset
+    ) = UNSET,
 ) -> (
     PartnerServicesCreateResponse201
     | PartnerServicesCreateResponse400

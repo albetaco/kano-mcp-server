@@ -8,19 +8,19 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.api_response import APIResponse
-from ...models.patched_partner_photo_update_request import (
-    PatchedPartnerPhotoUpdateRequest,
-)
+from ...models.patched_partner_photo_update_request import PatchedPartnerPhotoUpdateRequest
 from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     photo_id: UUID,
     *,
-    body: PatchedPartnerPhotoUpdateRequest
-    | PatchedPartnerPhotoUpdateRequest
-    | PatchedPartnerPhotoUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedPartnerPhotoUpdateRequest
+        | PatchedPartnerPhotoUpdateRequest
+        | PatchedPartnerPhotoUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -95,10 +95,12 @@ def sync_detailed(
     photo_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedPartnerPhotoUpdateRequest
-    | PatchedPartnerPhotoUpdateRequest
-    | PatchedPartnerPhotoUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedPartnerPhotoUpdateRequest
+        | PatchedPartnerPhotoUpdateRequest
+        | PatchedPartnerPhotoUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update partner photo
 
@@ -137,10 +139,12 @@ def sync(
     photo_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedPartnerPhotoUpdateRequest
-    | PatchedPartnerPhotoUpdateRequest
-    | PatchedPartnerPhotoUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedPartnerPhotoUpdateRequest
+        | PatchedPartnerPhotoUpdateRequest
+        | PatchedPartnerPhotoUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update partner photo
 
@@ -174,10 +178,12 @@ async def asyncio_detailed(
     photo_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedPartnerPhotoUpdateRequest
-    | PatchedPartnerPhotoUpdateRequest
-    | PatchedPartnerPhotoUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedPartnerPhotoUpdateRequest
+        | PatchedPartnerPhotoUpdateRequest
+        | PatchedPartnerPhotoUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update partner photo
 
@@ -214,10 +220,12 @@ async def asyncio(
     photo_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedPartnerPhotoUpdateRequest
-    | PatchedPartnerPhotoUpdateRequest
-    | PatchedPartnerPhotoUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedPartnerPhotoUpdateRequest
+        | PatchedPartnerPhotoUpdateRequest
+        | PatchedPartnerPhotoUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update partner photo
 

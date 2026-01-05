@@ -80,9 +80,7 @@ class PatchedMenuUpdateRequest:
             files.append(("type", (None, str(self.type_).encode(), "text/plain")))
 
         if not isinstance(self.description, Unset):
-            files.append(
-                ("description", (None, str(self.description).encode(), "text/plain"))
-            )
+            files.append(("description", (None, str(self.description).encode(), "text/plain")))
 
         if not isinstance(self.price, Unset):
             files.append(("price", (None, str(self.price).encode(), "text/plain")))

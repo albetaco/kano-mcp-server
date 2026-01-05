@@ -88,9 +88,7 @@ class PatchedDiscountUpdateRequest:
             )
 
         if not isinstance(self.end_date, Unset):
-            files.append(
-                ("end_date", (None, self.end_date.isoformat().encode(), "text/plain"))
-            )
+            files.append(("end_date", (None, self.end_date.isoformat().encode(), "text/plain")))
 
         if not isinstance(self.discount_code, Unset):
             files.append(

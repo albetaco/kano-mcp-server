@@ -19,19 +19,19 @@ from ...models.partner_services_partial_update_response_403 import (
 from ...models.partner_services_partial_update_response_404 import (
     PartnerServicesPartialUpdateResponse404,
 )
-from ...models.patched_service_create_update_request import (
-    PatchedServiceCreateUpdateRequest,
-)
+from ...models.patched_service_create_update_request import PatchedServiceCreateUpdateRequest
 from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     service_id: UUID,
     *,
-    body: PatchedServiceCreateUpdateRequest
-    | PatchedServiceCreateUpdateRequest
-    | PatchedServiceCreateUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedServiceCreateUpdateRequest
+        | PatchedServiceCreateUpdateRequest
+        | PatchedServiceCreateUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -72,30 +72,22 @@ def _parse_response(
     | None
 ):
     if response.status_code == 200:
-        response_200 = PartnerServicesPartialUpdateResponse200.from_dict(
-            response.json()
-        )
+        response_200 = PartnerServicesPartialUpdateResponse200.from_dict(response.json())
 
         return response_200
 
     if response.status_code == 400:
-        response_400 = PartnerServicesPartialUpdateResponse400.from_dict(
-            response.json()
-        )
+        response_400 = PartnerServicesPartialUpdateResponse400.from_dict(response.json())
 
         return response_400
 
     if response.status_code == 403:
-        response_403 = PartnerServicesPartialUpdateResponse403.from_dict(
-            response.json()
-        )
+        response_403 = PartnerServicesPartialUpdateResponse403.from_dict(response.json())
 
         return response_403
 
     if response.status_code == 404:
-        response_404 = PartnerServicesPartialUpdateResponse404.from_dict(
-            response.json()
-        )
+        response_404 = PartnerServicesPartialUpdateResponse404.from_dict(response.json())
 
         return response_404
 
@@ -125,10 +117,12 @@ def sync_detailed(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedServiceCreateUpdateRequest
-    | PatchedServiceCreateUpdateRequest
-    | PatchedServiceCreateUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedServiceCreateUpdateRequest
+        | PatchedServiceCreateUpdateRequest
+        | PatchedServiceCreateUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[
     PartnerServicesPartialUpdateResponse200
     | PartnerServicesPartialUpdateResponse400
@@ -172,10 +166,12 @@ def sync(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedServiceCreateUpdateRequest
-    | PatchedServiceCreateUpdateRequest
-    | PatchedServiceCreateUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedServiceCreateUpdateRequest
+        | PatchedServiceCreateUpdateRequest
+        | PatchedServiceCreateUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> (
     PartnerServicesPartialUpdateResponse200
     | PartnerServicesPartialUpdateResponse400
@@ -215,10 +211,12 @@ async def asyncio_detailed(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedServiceCreateUpdateRequest
-    | PatchedServiceCreateUpdateRequest
-    | PatchedServiceCreateUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedServiceCreateUpdateRequest
+        | PatchedServiceCreateUpdateRequest
+        | PatchedServiceCreateUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[
     PartnerServicesPartialUpdateResponse200
     | PartnerServicesPartialUpdateResponse400
@@ -260,10 +258,12 @@ async def asyncio(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedServiceCreateUpdateRequest
-    | PatchedServiceCreateUpdateRequest
-    | PatchedServiceCreateUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedServiceCreateUpdateRequest
+        | PatchedServiceCreateUpdateRequest
+        | PatchedServiceCreateUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> (
     PartnerServicesPartialUpdateResponse200
     | PartnerServicesPartialUpdateResponse400

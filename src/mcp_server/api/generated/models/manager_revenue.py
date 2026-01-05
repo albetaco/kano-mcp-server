@@ -53,9 +53,7 @@ class ManagerRevenue:
         elif isinstance(self.revenue_by_venue, list):
             revenue_by_venue = []
             for revenue_by_venue_type_0_item_data in self.revenue_by_venue:
-                revenue_by_venue_type_0_item = (
-                    revenue_by_venue_type_0_item_data.to_dict()
-                )
+                revenue_by_venue_type_0_item = revenue_by_venue_type_0_item_data.to_dict()
                 revenue_by_venue.append(revenue_by_venue_type_0_item)
 
         else:
@@ -67,9 +65,7 @@ class ManagerRevenue:
         elif isinstance(self.revenue_by_period, list):
             revenue_by_period = []
             for revenue_by_period_type_0_item_data in self.revenue_by_period:
-                revenue_by_period_type_0_item = (
-                    revenue_by_period_type_0_item_data.to_dict()
-                )
+                revenue_by_period_type_0_item = revenue_by_period_type_0_item_data.to_dict()
                 revenue_by_period.append(revenue_by_period_type_0_item)
 
         else:
@@ -184,9 +180,7 @@ class ManagerRevenue:
         if _revenue_by_status is not UNSET:
             revenue_by_status = []
             for revenue_by_status_item_data in _revenue_by_status:
-                revenue_by_status_item = RevenueByStatus.from_dict(
-                    revenue_by_status_item_data
-                )
+                revenue_by_status_item = RevenueByStatus.from_dict(revenue_by_status_item_data)
 
                 revenue_by_status.append(revenue_by_status_item)
 

@@ -85,14 +85,10 @@ class ServiceCreateRequest:
         files.append(("price", (None, str(self.price).encode(), "text/plain")))
 
         if not isinstance(self.description, Unset):
-            files.append(
-                ("description", (None, str(self.description).encode(), "text/plain"))
-            )
+            files.append(("description", (None, str(self.description).encode(), "text/plain")))
 
         if not isinstance(self.is_required, Unset):
-            files.append(
-                ("is_required", (None, str(self.is_required).encode(), "text/plain"))
-            )
+            files.append(("is_required", (None, str(self.is_required).encode(), "text/plain")))
 
         if not isinstance(self.in_required_selection, Unset):
             files.append(
@@ -103,9 +99,7 @@ class ServiceCreateRequest:
             )
 
         if not isinstance(self.per_person, Unset):
-            files.append(
-                ("per_person", (None, str(self.per_person).encode(), "text/plain"))
-            )
+            files.append(("per_person", (None, str(self.per_person).encode(), "text/plain")))
 
         if not isinstance(self.customizable_quantity, Unset):
             files.append(

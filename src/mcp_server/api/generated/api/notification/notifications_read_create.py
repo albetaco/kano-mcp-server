@@ -8,9 +8,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.mark_notification_read_response import MarkNotificationReadResponse
-from ...models.notifications_read_create_response_404 import (
-    NotificationsReadCreateResponse404,
-)
+from ...models.notifications_read_create_response_404 import NotificationsReadCreateResponse404
 from ...types import Response
 
 

@@ -53,9 +53,7 @@ class PatchedActivityUpdateRequest:
             files.append(("name", (None, str(self.name).encode(), "text/plain")))
 
         if not isinstance(self.description, Unset):
-            files.append(
-                ("description", (None, str(self.description).encode(), "text/plain"))
-            )
+            files.append(("description", (None, str(self.description).encode(), "text/plain")))
 
         if not isinstance(self.order, Unset):
             files.append(("order", (None, str(self.order).encode(), "text/plain")))

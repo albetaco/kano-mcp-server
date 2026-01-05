@@ -132,9 +132,7 @@ class SpaceCreateRequest:
     def to_multipart(self) -> types.RequestFiles:
         files: types.RequestFiles = []
 
-        files.append(
-            ("venue_slug", (None, str(self.venue_slug).encode(), "text/plain"))
-        )
+        files.append(("venue_slug", (None, str(self.venue_slug).encode(), "text/plain")))
 
         files.append(("name", (None, str(self.name).encode(), "text/plain")))
 
@@ -155,39 +153,25 @@ class SpaceCreateRequest:
                 )
 
         if not isinstance(self.is_active, Unset):
-            files.append(
-                ("is_active", (None, str(self.is_active).encode(), "text/plain"))
-            )
+            files.append(("is_active", (None, str(self.is_active).encode(), "text/plain")))
 
         if not isinstance(self.min_children, Unset):
-            files.append(
-                ("min_children", (None, str(self.min_children).encode(), "text/plain"))
-            )
+            files.append(("min_children", (None, str(self.min_children).encode(), "text/plain")))
 
         if not isinstance(self.max_children, Unset):
-            files.append(
-                ("max_children", (None, str(self.max_children).encode(), "text/plain"))
-            )
+            files.append(("max_children", (None, str(self.max_children).encode(), "text/plain")))
 
         if not isinstance(self.min_adults, Unset):
-            files.append(
-                ("min_adults", (None, str(self.min_adults).encode(), "text/plain"))
-            )
+            files.append(("min_adults", (None, str(self.min_adults).encode(), "text/plain")))
 
         if not isinstance(self.max_adults, Unset):
-            files.append(
-                ("max_adults", (None, str(self.max_adults).encode(), "text/plain"))
-            )
+            files.append(("max_adults", (None, str(self.max_adults).encode(), "text/plain")))
 
         if not isinstance(self.min_guests, Unset):
-            files.append(
-                ("min_guests", (None, str(self.min_guests).encode(), "text/plain"))
-            )
+            files.append(("min_guests", (None, str(self.min_guests).encode(), "text/plain")))
 
         if not isinstance(self.max_guests, Unset):
-            files.append(
-                ("max_guests", (None, str(self.max_guests).encode(), "text/plain"))
-            )
+            files.append(("max_guests", (None, str(self.max_guests).encode(), "text/plain")))
 
         if not isinstance(self.max_parties, Unset):
             if isinstance(self.max_parties, int):
@@ -206,9 +190,7 @@ class SpaceCreateRequest:
                 )
 
         if not isinstance(self.base_fee, Unset):
-            files.append(
-                ("base_fee", (None, str(self.base_fee).encode(), "text/plain"))
-            )
+            files.append(("base_fee", (None, str(self.base_fee).encode(), "text/plain")))
 
         if not isinstance(self.private_booking_price, Unset):
             if isinstance(self.private_booking_price, str):
@@ -295,9 +277,7 @@ class SpaceCreateRequest:
                 return data
             return cast(None | str | Unset, data)
 
-        private_booking_price = _parse_private_booking_price(
-            d.pop("private_booking_price", UNSET)
-        )
+        private_booking_price = _parse_private_booking_price(d.pop("private_booking_price", UNSET))
 
         def _parse_deposit_private_space(data: object) -> int | None | Unset:
             if data is None:
@@ -306,9 +286,7 @@ class SpaceCreateRequest:
                 return data
             return cast(int | None | Unset, data)
 
-        deposit_private_space = _parse_deposit_private_space(
-            d.pop("deposit_private_space", UNSET)
-        )
+        deposit_private_space = _parse_deposit_private_space(d.pop("deposit_private_space", UNSET))
 
         space_create_request = cls(
             venue_slug=venue_slug,

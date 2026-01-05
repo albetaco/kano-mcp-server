@@ -44,9 +44,7 @@ class PatchedBookingStatusUpdateRequest:
         files: types.RequestFiles = []
 
         if not isinstance(self.action, Unset):
-            files.append(
-                ("action", (None, str(self.action.value).encode(), "text/plain"))
-            )
+            files.append(("action", (None, str(self.action.value).encode(), "text/plain")))
 
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))

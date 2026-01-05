@@ -111,9 +111,7 @@ class ServiceCreateUpdateRequest:
                 )
 
         if not isinstance(self.description, Unset):
-            files.append(
-                ("description", (None, str(self.description).encode(), "text/plain"))
-            )
+            files.append(("description", (None, str(self.description).encode(), "text/plain")))
 
         if not isinstance(self.pricing_model, Unset):
             files.append(
@@ -125,18 +123,12 @@ class ServiceCreateUpdateRequest:
 
         if not isinstance(self.base_price, Unset):
             if isinstance(self.base_price, str):
-                files.append(
-                    ("base_price", (None, str(self.base_price).encode(), "text/plain"))
-                )
+                files.append(("base_price", (None, str(self.base_price).encode(), "text/plain")))
             else:
-                files.append(
-                    ("base_price", (None, str(self.base_price).encode(), "text/plain"))
-                )
+                files.append(("base_price", (None, str(self.base_price).encode(), "text/plain")))
 
         if not isinstance(self.is_active, Unset):
-            files.append(
-                ("is_active", (None, str(self.is_active).encode(), "text/plain"))
-            )
+            files.append(("is_active", (None, str(self.is_active).encode(), "text/plain")))
 
         if not isinstance(self.order, Unset):
             files.append(("order", (None, str(self.order).encode(), "text/plain")))

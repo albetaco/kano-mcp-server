@@ -16,10 +16,12 @@ def _get_kwargs(
     venue_slug: str,
     discount_id: UUID,
     *,
-    body: PatchedDiscountUpdateRequest
-    | PatchedDiscountUpdateRequest
-    | PatchedDiscountUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedDiscountUpdateRequest
+        | PatchedDiscountUpdateRequest
+        | PatchedDiscountUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -96,10 +98,12 @@ def sync_detailed(
     discount_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedDiscountUpdateRequest
-    | PatchedDiscountUpdateRequest
-    | PatchedDiscountUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedDiscountUpdateRequest
+        | PatchedDiscountUpdateRequest
+        | PatchedDiscountUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update discount
 
@@ -141,10 +145,12 @@ def sync(
     discount_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedDiscountUpdateRequest
-    | PatchedDiscountUpdateRequest
-    | PatchedDiscountUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedDiscountUpdateRequest
+        | PatchedDiscountUpdateRequest
+        | PatchedDiscountUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update discount
 
@@ -181,10 +187,12 @@ async def asyncio_detailed(
     discount_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedDiscountUpdateRequest
-    | PatchedDiscountUpdateRequest
-    | PatchedDiscountUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedDiscountUpdateRequest
+        | PatchedDiscountUpdateRequest
+        | PatchedDiscountUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update discount
 
@@ -224,10 +232,12 @@ async def asyncio(
     discount_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedDiscountUpdateRequest
-    | PatchedDiscountUpdateRequest
-    | PatchedDiscountUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedDiscountUpdateRequest
+        | PatchedDiscountUpdateRequest
+        | PatchedDiscountUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update discount
 

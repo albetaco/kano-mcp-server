@@ -8,19 +8,19 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.api_response import APIResponse
-from ...models.patched_booking_status_update_request import (
-    PatchedBookingStatusUpdateRequest,
-)
+from ...models.patched_booking_status_update_request import PatchedBookingStatusUpdateRequest
 from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     id: UUID,
     *,
-    body: PatchedBookingStatusUpdateRequest
-    | PatchedBookingStatusUpdateRequest
-    | PatchedBookingStatusUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedBookingStatusUpdateRequest
+        | PatchedBookingStatusUpdateRequest
+        | PatchedBookingStatusUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -100,10 +100,12 @@ def sync_detailed(
     id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedBookingStatusUpdateRequest
-    | PatchedBookingStatusUpdateRequest
-    | PatchedBookingStatusUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedBookingStatusUpdateRequest
+        | PatchedBookingStatusUpdateRequest
+        | PatchedBookingStatusUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update booking status
 
@@ -139,10 +141,12 @@ def sync(
     id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedBookingStatusUpdateRequest
-    | PatchedBookingStatusUpdateRequest
-    | PatchedBookingStatusUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedBookingStatusUpdateRequest
+        | PatchedBookingStatusUpdateRequest
+        | PatchedBookingStatusUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update booking status
 
@@ -173,10 +177,12 @@ async def asyncio_detailed(
     id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedBookingStatusUpdateRequest
-    | PatchedBookingStatusUpdateRequest
-    | PatchedBookingStatusUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedBookingStatusUpdateRequest
+        | PatchedBookingStatusUpdateRequest
+        | PatchedBookingStatusUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update booking status
 
@@ -210,10 +216,12 @@ async def asyncio(
     id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedBookingStatusUpdateRequest
-    | PatchedBookingStatusUpdateRequest
-    | PatchedBookingStatusUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedBookingStatusUpdateRequest
+        | PatchedBookingStatusUpdateRequest
+        | PatchedBookingStatusUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update booking status
 

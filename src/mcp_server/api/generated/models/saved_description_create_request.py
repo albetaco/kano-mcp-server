@@ -55,9 +55,7 @@ class SavedDescriptionCreateRequest:
 
         files.append(("name", (None, str(self.name).encode(), "text/plain")))
 
-        files.append(
-            ("description", (None, str(self.description).encode(), "text/plain"))
-        )
+        files.append(("description", (None, str(self.description).encode(), "text/plain")))
 
         if not isinstance(self.provider_id, Unset):
             files.append(("provider_id", (None, str(self.provider_id), "text/plain")))

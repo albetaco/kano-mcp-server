@@ -5,19 +5,19 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.auth_password_reset_create_response_200 import (
-    AuthPasswordResetCreateResponse200,
-)
+from ...models.auth_password_reset_create_response_200 import AuthPasswordResetCreateResponse200
 from ...models.password_reset_request_request import PasswordResetRequestRequest
 from ...types import UNSET, Response
 
 
 def _get_kwargs(
     *,
-    body: PasswordResetRequestRequest
-    | PasswordResetRequestRequest
-    | PasswordResetRequestRequest
-    | Unset = UNSET,
+    body: (
+        PasswordResetRequestRequest
+        | PasswordResetRequestRequest
+        | PasswordResetRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -71,10 +71,12 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-    body: PasswordResetRequestRequest
-    | PasswordResetRequestRequest
-    | PasswordResetRequestRequest
-    | Unset = UNSET,
+    body: (
+        PasswordResetRequestRequest
+        | PasswordResetRequestRequest
+        | PasswordResetRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[AuthPasswordResetCreateResponse200]:
     """Request password reset
 
@@ -107,10 +109,12 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-    body: PasswordResetRequestRequest
-    | PasswordResetRequestRequest
-    | PasswordResetRequestRequest
-    | Unset = UNSET,
+    body: (
+        PasswordResetRequestRequest
+        | PasswordResetRequestRequest
+        | PasswordResetRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> AuthPasswordResetCreateResponse200 | None:
     """Request password reset
 
@@ -138,10 +142,12 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-    body: PasswordResetRequestRequest
-    | PasswordResetRequestRequest
-    | PasswordResetRequestRequest
-    | Unset = UNSET,
+    body: (
+        PasswordResetRequestRequest
+        | PasswordResetRequestRequest
+        | PasswordResetRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[AuthPasswordResetCreateResponse200]:
     """Request password reset
 
@@ -172,10 +178,12 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-    body: PasswordResetRequestRequest
-    | PasswordResetRequestRequest
-    | PasswordResetRequestRequest
-    | Unset = UNSET,
+    body: (
+        PasswordResetRequestRequest
+        | PasswordResetRequestRequest
+        | PasswordResetRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> AuthPasswordResetCreateResponse200 | None:
     """Request password reset
 

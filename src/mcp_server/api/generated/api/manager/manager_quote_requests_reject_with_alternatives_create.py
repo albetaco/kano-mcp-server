@@ -16,10 +16,12 @@ from ...types import UNSET, Response
 def _get_kwargs(
     quote_request_id: UUID,
     *,
-    body: RejectWithAlternativesRequest
-    | RejectWithAlternativesRequest
-    | RejectWithAlternativesRequest
-    | Unset = UNSET,
+    body: (
+        RejectWithAlternativesRequest
+        | RejectWithAlternativesRequest
+        | RejectWithAlternativesRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -91,10 +93,12 @@ def sync_detailed(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: RejectWithAlternativesRequest
-    | RejectWithAlternativesRequest
-    | RejectWithAlternativesRequest
-    | Unset = UNSET,
+    body: (
+        RejectWithAlternativesRequest
+        | RejectWithAlternativesRequest
+        | RejectWithAlternativesRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse | QuoteRequestDetailResponse]:
     """Reject quote request with alternatives
 
@@ -133,10 +137,12 @@ def sync(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: RejectWithAlternativesRequest
-    | RejectWithAlternativesRequest
-    | RejectWithAlternativesRequest
-    | Unset = UNSET,
+    body: (
+        RejectWithAlternativesRequest
+        | RejectWithAlternativesRequest
+        | RejectWithAlternativesRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | QuoteRequestDetailResponse | None:
     """Reject quote request with alternatives
 
@@ -170,10 +176,12 @@ async def asyncio_detailed(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: RejectWithAlternativesRequest
-    | RejectWithAlternativesRequest
-    | RejectWithAlternativesRequest
-    | Unset = UNSET,
+    body: (
+        RejectWithAlternativesRequest
+        | RejectWithAlternativesRequest
+        | RejectWithAlternativesRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse | QuoteRequestDetailResponse]:
     """Reject quote request with alternatives
 
@@ -210,10 +218,12 @@ async def asyncio(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: RejectWithAlternativesRequest
-    | RejectWithAlternativesRequest
-    | RejectWithAlternativesRequest
-    | Unset = UNSET,
+    body: (
+        RejectWithAlternativesRequest
+        | RejectWithAlternativesRequest
+        | RejectWithAlternativesRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | QuoteRequestDetailResponse | None:
     """Reject quote request with alternatives
 

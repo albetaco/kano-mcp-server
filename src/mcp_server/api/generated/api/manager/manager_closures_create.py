@@ -12,10 +12,7 @@ from ...types import UNSET, Response
 
 def _get_kwargs(
     *,
-    body: ClosureCreateRequest
-    | ClosureCreateRequest
-    | ClosureCreateRequest
-    | Unset = UNSET,
+    body: ClosureCreateRequest | ClosureCreateRequest | ClosureCreateRequest | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -79,10 +76,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: ClosureCreateRequest
-    | ClosureCreateRequest
-    | ClosureCreateRequest
-    | Unset = UNSET,
+    body: ClosureCreateRequest | ClosureCreateRequest | ClosureCreateRequest | Unset = UNSET,
 ) -> Response[APIResponse]:
     """Create closure
 
@@ -116,10 +110,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: ClosureCreateRequest
-    | ClosureCreateRequest
-    | ClosureCreateRequest
-    | Unset = UNSET,
+    body: ClosureCreateRequest | ClosureCreateRequest | ClosureCreateRequest | Unset = UNSET,
 ) -> APIResponse | None:
     """Create closure
 
@@ -148,10 +139,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: ClosureCreateRequest
-    | ClosureCreateRequest
-    | ClosureCreateRequest
-    | Unset = UNSET,
+    body: ClosureCreateRequest | ClosureCreateRequest | ClosureCreateRequest | Unset = UNSET,
 ) -> Response[APIResponse]:
     """Create closure
 
@@ -183,10 +171,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: ClosureCreateRequest
-    | ClosureCreateRequest
-    | ClosureCreateRequest
-    | Unset = UNSET,
+    body: ClosureCreateRequest | ClosureCreateRequest | ClosureCreateRequest | Unset = UNSET,
 ) -> APIResponse | None:
     """Create closure
 

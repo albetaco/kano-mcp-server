@@ -8,19 +8,19 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.api_response import APIResponse
-from ...models.patched_saved_description_update_request import (
-    PatchedSavedDescriptionUpdateRequest,
-)
+from ...models.patched_saved_description_update_request import PatchedSavedDescriptionUpdateRequest
 from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     description_id: UUID,
     *,
-    body: PatchedSavedDescriptionUpdateRequest
-    | PatchedSavedDescriptionUpdateRequest
-    | PatchedSavedDescriptionUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedSavedDescriptionUpdateRequest
+        | PatchedSavedDescriptionUpdateRequest
+        | PatchedSavedDescriptionUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -95,10 +95,12 @@ def sync_detailed(
     description_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedSavedDescriptionUpdateRequest
-    | PatchedSavedDescriptionUpdateRequest
-    | PatchedSavedDescriptionUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedSavedDescriptionUpdateRequest
+        | PatchedSavedDescriptionUpdateRequest
+        | PatchedSavedDescriptionUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update saved description
 
@@ -137,10 +139,12 @@ def sync(
     description_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedSavedDescriptionUpdateRequest
-    | PatchedSavedDescriptionUpdateRequest
-    | PatchedSavedDescriptionUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedSavedDescriptionUpdateRequest
+        | PatchedSavedDescriptionUpdateRequest
+        | PatchedSavedDescriptionUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update saved description
 
@@ -174,10 +178,12 @@ async def asyncio_detailed(
     description_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedSavedDescriptionUpdateRequest
-    | PatchedSavedDescriptionUpdateRequest
-    | PatchedSavedDescriptionUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedSavedDescriptionUpdateRequest
+        | PatchedSavedDescriptionUpdateRequest
+        | PatchedSavedDescriptionUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update saved description
 
@@ -214,10 +220,12 @@ async def asyncio(
     description_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedSavedDescriptionUpdateRequest
-    | PatchedSavedDescriptionUpdateRequest
-    | PatchedSavedDescriptionUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedSavedDescriptionUpdateRequest
+        | PatchedSavedDescriptionUpdateRequest
+        | PatchedSavedDescriptionUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update saved description
 

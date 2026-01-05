@@ -15,10 +15,7 @@ def _get_kwargs(
     venue_slug: str,
     space_slug: str,
     *,
-    body: list[TimeslotRequest]
-    | list[TimeslotRequest]
-    | list[TimeslotRequest]
-    | Unset = UNSET,
+    body: list[TimeslotRequest] | list[TimeslotRequest] | list[TimeslotRequest] | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -93,10 +90,7 @@ def sync_detailed(
     space_slug: str,
     *,
     client: AuthenticatedClient,
-    body: list[TimeslotRequest]
-    | list[TimeslotRequest]
-    | list[TimeslotRequest]
-    | Unset = UNSET,
+    body: list[TimeslotRequest] | list[TimeslotRequest] | list[TimeslotRequest] | Unset = UNSET,
 ) -> Response[APIResponse]:
     """Update space timeslots
 
@@ -136,10 +130,7 @@ def sync(
     space_slug: str,
     *,
     client: AuthenticatedClient,
-    body: list[TimeslotRequest]
-    | list[TimeslotRequest]
-    | list[TimeslotRequest]
-    | Unset = UNSET,
+    body: list[TimeslotRequest] | list[TimeslotRequest] | list[TimeslotRequest] | Unset = UNSET,
 ) -> APIResponse | None:
     """Update space timeslots
 
@@ -174,10 +165,7 @@ async def asyncio_detailed(
     space_slug: str,
     *,
     client: AuthenticatedClient,
-    body: list[TimeslotRequest]
-    | list[TimeslotRequest]
-    | list[TimeslotRequest]
-    | Unset = UNSET,
+    body: list[TimeslotRequest] | list[TimeslotRequest] | list[TimeslotRequest] | Unset = UNSET,
 ) -> Response[APIResponse]:
     """Update space timeslots
 
@@ -215,10 +203,7 @@ async def asyncio(
     space_slug: str,
     *,
     client: AuthenticatedClient,
-    body: list[TimeslotRequest]
-    | list[TimeslotRequest]
-    | list[TimeslotRequest]
-    | Unset = UNSET,
+    body: list[TimeslotRequest] | list[TimeslotRequest] | list[TimeslotRequest] | Unset = UNSET,
 ) -> APIResponse | None:
     """Update space timeslots
 

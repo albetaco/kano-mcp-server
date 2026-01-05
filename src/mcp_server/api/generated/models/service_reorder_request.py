@@ -43,9 +43,7 @@ class ServiceReorderRequest:
         files: types.RequestFiles = []
 
         for service_ids_item_element in self.service_ids:
-            files.append(
-                ("service_ids", (None, str(service_ids_item_element), "text/plain"))
-            )
+            files.append(("service_ids", (None, str(service_ids_item_element), "text/plain")))
 
         for prop_name, prop in self.additional_properties.items():
             files.append((prop_name, (None, str(prop).encode(), "text/plain")))

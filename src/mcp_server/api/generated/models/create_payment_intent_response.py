@@ -7,12 +7,8 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
-    from ..models.create_payment_intent_response_data import (
-        CreatePaymentIntentResponseData,
-    )
-    from ..models.create_payment_intent_response_meta import (
-        CreatePaymentIntentResponseMeta,
-    )
+    from ..models.create_payment_intent_response_data import CreatePaymentIntentResponseData
+    from ..models.create_payment_intent_response_meta import CreatePaymentIntentResponseMeta
 
 
 T = TypeVar("T", bound="CreatePaymentIntentResponse")
@@ -54,12 +50,8 @@ class CreatePaymentIntentResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.create_payment_intent_response_data import (
-            CreatePaymentIntentResponseData,
-        )
-        from ..models.create_payment_intent_response_meta import (
-            CreatePaymentIntentResponseMeta,
-        )
+        from ..models.create_payment_intent_response_data import CreatePaymentIntentResponseData
+        from ..models.create_payment_intent_response_meta import CreatePaymentIntentResponseMeta
 
         d = dict(src_dict)
         data = CreatePaymentIntentResponseData.from_dict(d.pop("data"))

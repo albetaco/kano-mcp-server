@@ -41,23 +41,17 @@ def _parse_response(
     | None
 ):
     if response.status_code == 200:
-        response_200 = PartnerQuoteRequestsRetrieve2Response200.from_dict(
-            response.json()
-        )
+        response_200 = PartnerQuoteRequestsRetrieve2Response200.from_dict(response.json())
 
         return response_200
 
     if response.status_code == 403:
-        response_403 = PartnerQuoteRequestsRetrieve2Response403.from_dict(
-            response.json()
-        )
+        response_403 = PartnerQuoteRequestsRetrieve2Response403.from_dict(response.json())
 
         return response_403
 
     if response.status_code == 404:
-        response_404 = PartnerQuoteRequestsRetrieve2Response404.from_dict(
-            response.json()
-        )
+        response_404 = PartnerQuoteRequestsRetrieve2Response404.from_dict(response.json())
 
         return response_404
 

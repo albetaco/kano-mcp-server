@@ -12,10 +12,9 @@ from ...types import UNSET, Response
 
 def _get_kwargs(
     *,
-    body: QuickBookingRequestRequest
-    | QuickBookingRequestRequest
-    | QuickBookingRequestRequest
-    | Unset = UNSET,
+    body: (
+        QuickBookingRequestRequest | QuickBookingRequestRequest | QuickBookingRequestRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -84,10 +83,9 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: QuickBookingRequestRequest
-    | QuickBookingRequestRequest
-    | QuickBookingRequestRequest
-    | Unset = UNSET,
+    body: (
+        QuickBookingRequestRequest | QuickBookingRequestRequest | QuickBookingRequestRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Create quick booking
 
@@ -121,10 +119,9 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: QuickBookingRequestRequest
-    | QuickBookingRequestRequest
-    | QuickBookingRequestRequest
-    | Unset = UNSET,
+    body: (
+        QuickBookingRequestRequest | QuickBookingRequestRequest | QuickBookingRequestRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Create quick booking
 
@@ -153,10 +150,9 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: QuickBookingRequestRequest
-    | QuickBookingRequestRequest
-    | QuickBookingRequestRequest
-    | Unset = UNSET,
+    body: (
+        QuickBookingRequestRequest | QuickBookingRequestRequest | QuickBookingRequestRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Create quick booking
 
@@ -188,10 +184,9 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: QuickBookingRequestRequest
-    | QuickBookingRequestRequest
-    | QuickBookingRequestRequest
-    | Unset = UNSET,
+    body: (
+        QuickBookingRequestRequest | QuickBookingRequestRequest | QuickBookingRequestRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Create quick booking
 

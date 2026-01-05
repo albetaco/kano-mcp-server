@@ -6,9 +6,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.api_response import APIResponse
-from ...models.partner_saved_files_retrieve_response_200 import (
-    PartnerSavedFilesRetrieveResponse200,
-)
+from ...models.partner_saved_files_retrieve_response_200 import PartnerSavedFilesRetrieveResponse200
 from ...types import UNSET, Response, Unset
 
 

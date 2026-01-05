@@ -15,10 +15,9 @@ from ...types import UNSET, Response
 def _get_kwargs(
     service_id: UUID,
     *,
-    body: ServicePhotoReorderRequest
-    | ServicePhotoReorderRequest
-    | ServicePhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        ServicePhotoReorderRequest | ServicePhotoReorderRequest | ServicePhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -90,10 +89,9 @@ def sync_detailed(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ServicePhotoReorderRequest
-    | ServicePhotoReorderRequest
-    | ServicePhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        ServicePhotoReorderRequest | ServicePhotoReorderRequest | ServicePhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Reorder service photos
 
@@ -129,10 +127,9 @@ def sync(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ServicePhotoReorderRequest
-    | ServicePhotoReorderRequest
-    | ServicePhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        ServicePhotoReorderRequest | ServicePhotoReorderRequest | ServicePhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Reorder service photos
 
@@ -163,10 +160,9 @@ async def asyncio_detailed(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ServicePhotoReorderRequest
-    | ServicePhotoReorderRequest
-    | ServicePhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        ServicePhotoReorderRequest | ServicePhotoReorderRequest | ServicePhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Reorder service photos
 
@@ -200,10 +196,9 @@ async def asyncio(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ServicePhotoReorderRequest
-    | ServicePhotoReorderRequest
-    | ServicePhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        ServicePhotoReorderRequest | ServicePhotoReorderRequest | ServicePhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Reorder service photos
 

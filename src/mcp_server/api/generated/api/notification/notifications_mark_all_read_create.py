@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.mark_all_notifications_read_response import (
-    MarkAllNotificationsReadResponse,
-)
+from ...models.mark_all_notifications_read_response import MarkAllNotificationsReadResponse
 from ...types import Response
 
 

@@ -6,9 +6,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.api_response import APIResponse
-from ...models.manager_quote_requests_retrieve_status import (
-    ManagerQuoteRequestsRetrieveStatus,
-)
+from ...models.manager_quote_requests_retrieve_status import ManagerQuoteRequestsRetrieveStatus
 from ...models.quote_request_list_response import QuoteRequestListResponse
 from ...types import UNSET, Response, Unset
 

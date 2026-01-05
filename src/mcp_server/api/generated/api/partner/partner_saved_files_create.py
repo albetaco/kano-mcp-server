@@ -12,10 +12,7 @@ from ...types import UNSET, Response
 
 def _get_kwargs(
     *,
-    body: SavedFileCreateRequest
-    | SavedFileCreateRequest
-    | SavedFileCreateRequest
-    | Unset = UNSET,
+    body: SavedFileCreateRequest | SavedFileCreateRequest | SavedFileCreateRequest | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -84,10 +81,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: SavedFileCreateRequest
-    | SavedFileCreateRequest
-    | SavedFileCreateRequest
-    | Unset = UNSET,
+    body: SavedFileCreateRequest | SavedFileCreateRequest | SavedFileCreateRequest | Unset = UNSET,
 ) -> Response[APIResponse]:
     """Upload saved file
 
@@ -120,10 +114,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: SavedFileCreateRequest
-    | SavedFileCreateRequest
-    | SavedFileCreateRequest
-    | Unset = UNSET,
+    body: SavedFileCreateRequest | SavedFileCreateRequest | SavedFileCreateRequest | Unset = UNSET,
 ) -> APIResponse | None:
     """Upload saved file
 
@@ -151,10 +142,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: SavedFileCreateRequest
-    | SavedFileCreateRequest
-    | SavedFileCreateRequest
-    | Unset = UNSET,
+    body: SavedFileCreateRequest | SavedFileCreateRequest | SavedFileCreateRequest | Unset = UNSET,
 ) -> Response[APIResponse]:
     """Upload saved file
 
@@ -185,10 +173,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: SavedFileCreateRequest
-    | SavedFileCreateRequest
-    | SavedFileCreateRequest
-    | Unset = UNSET,
+    body: SavedFileCreateRequest | SavedFileCreateRequest | SavedFileCreateRequest | Unset = UNSET,
 ) -> APIResponse | None:
     """Upload saved file
 

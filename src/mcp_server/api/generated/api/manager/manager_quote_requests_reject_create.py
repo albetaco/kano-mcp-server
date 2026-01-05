@@ -8,9 +8,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.api_response import APIResponse
-from ...models.manager_reject_quote_request_request import (
-    ManagerRejectQuoteRequestRequest,
-)
+from ...models.manager_reject_quote_request_request import ManagerRejectQuoteRequestRequest
 from ...models.quote_request_detail_response import QuoteRequestDetailResponse
 from ...types import UNSET, Response, Unset
 
@@ -18,10 +16,12 @@ from ...types import UNSET, Response, Unset
 def _get_kwargs(
     quote_request_id: UUID,
     *,
-    body: ManagerRejectQuoteRequestRequest
-    | ManagerRejectQuoteRequestRequest
-    | ManagerRejectQuoteRequestRequest
-    | Unset = UNSET,
+    body: (
+        ManagerRejectQuoteRequestRequest
+        | ManagerRejectQuoteRequestRequest
+        | ManagerRejectQuoteRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -96,10 +96,12 @@ def sync_detailed(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ManagerRejectQuoteRequestRequest
-    | ManagerRejectQuoteRequestRequest
-    | ManagerRejectQuoteRequestRequest
-    | Unset = UNSET,
+    body: (
+        ManagerRejectQuoteRequestRequest
+        | ManagerRejectQuoteRequestRequest
+        | ManagerRejectQuoteRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse | QuoteRequestDetailResponse]:
     """Reject quote request
 
@@ -138,10 +140,12 @@ def sync(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ManagerRejectQuoteRequestRequest
-    | ManagerRejectQuoteRequestRequest
-    | ManagerRejectQuoteRequestRequest
-    | Unset = UNSET,
+    body: (
+        ManagerRejectQuoteRequestRequest
+        | ManagerRejectQuoteRequestRequest
+        | ManagerRejectQuoteRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | QuoteRequestDetailResponse | None:
     """Reject quote request
 
@@ -175,10 +179,12 @@ async def asyncio_detailed(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ManagerRejectQuoteRequestRequest
-    | ManagerRejectQuoteRequestRequest
-    | ManagerRejectQuoteRequestRequest
-    | Unset = UNSET,
+    body: (
+        ManagerRejectQuoteRequestRequest
+        | ManagerRejectQuoteRequestRequest
+        | ManagerRejectQuoteRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse | QuoteRequestDetailResponse]:
     """Reject quote request
 
@@ -215,10 +221,12 @@ async def asyncio(
     quote_request_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ManagerRejectQuoteRequestRequest
-    | ManagerRejectQuoteRequestRequest
-    | ManagerRejectQuoteRequestRequest
-    | Unset = UNSET,
+    body: (
+        ManagerRejectQuoteRequestRequest
+        | ManagerRejectQuoteRequestRequest
+        | ManagerRejectQuoteRequestRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | QuoteRequestDetailResponse | None:
     """Reject quote request
 

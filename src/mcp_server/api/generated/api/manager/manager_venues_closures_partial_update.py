@@ -16,10 +16,12 @@ def _get_kwargs(
     venue_slug: str,
     closure_id: UUID,
     *,
-    body: PatchedClosureUpdateRequest
-    | PatchedClosureUpdateRequest
-    | PatchedClosureUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedClosureUpdateRequest
+        | PatchedClosureUpdateRequest
+        | PatchedClosureUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -96,10 +98,12 @@ def sync_detailed(
     closure_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedClosureUpdateRequest
-    | PatchedClosureUpdateRequest
-    | PatchedClosureUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedClosureUpdateRequest
+        | PatchedClosureUpdateRequest
+        | PatchedClosureUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update closure
 
@@ -141,10 +145,12 @@ def sync(
     closure_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedClosureUpdateRequest
-    | PatchedClosureUpdateRequest
-    | PatchedClosureUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedClosureUpdateRequest
+        | PatchedClosureUpdateRequest
+        | PatchedClosureUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update closure
 
@@ -181,10 +187,12 @@ async def asyncio_detailed(
     closure_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedClosureUpdateRequest
-    | PatchedClosureUpdateRequest
-    | PatchedClosureUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedClosureUpdateRequest
+        | PatchedClosureUpdateRequest
+        | PatchedClosureUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update closure
 
@@ -224,10 +232,12 @@ async def asyncio(
     closure_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedClosureUpdateRequest
-    | PatchedClosureUpdateRequest
-    | PatchedClosureUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedClosureUpdateRequest
+        | PatchedClosureUpdateRequest
+        | PatchedClosureUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update closure
 

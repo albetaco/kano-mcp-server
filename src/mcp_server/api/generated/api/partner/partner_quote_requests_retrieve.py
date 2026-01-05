@@ -8,9 +8,7 @@ from ...client import AuthenticatedClient, Client
 from ...models.partner_quote_requests_retrieve_response_200 import (
     PartnerQuoteRequestsRetrieveResponse200,
 )
-from ...models.partner_quote_requests_retrieve_status import (
-    PartnerQuoteRequestsRetrieveStatus,
-)
+from ...models.partner_quote_requests_retrieve_status import PartnerQuoteRequestsRetrieveStatus
 from ...types import UNSET, Response, Unset
 
 
@@ -47,9 +45,7 @@ def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
 ) -> PartnerQuoteRequestsRetrieveResponse200 | None:
     if response.status_code == 200:
-        response_200 = PartnerQuoteRequestsRetrieveResponse200.from_dict(
-            response.json()
-        )
+        response_200 = PartnerQuoteRequestsRetrieveResponse200.from_dict(response.json())
 
         return response_200
 

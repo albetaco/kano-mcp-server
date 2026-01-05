@@ -12,10 +12,12 @@ from ...types import UNSET, Response, Unset
 
 def _get_kwargs(
     *,
-    body: PartnerSignAgreementRequest
-    | PartnerSignAgreementRequest
-    | PartnerSignAgreementRequest
-    | Unset = UNSET,
+    body: (
+        PartnerSignAgreementRequest
+        | PartnerSignAgreementRequest
+        | PartnerSignAgreementRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -82,10 +84,12 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: PartnerSignAgreementRequest
-    | PartnerSignAgreementRequest
-    | PartnerSignAgreementRequest
-    | Unset = UNSET,
+    body: (
+        PartnerSignAgreementRequest
+        | PartnerSignAgreementRequest
+        | PartnerSignAgreementRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Sign partner agreement
 
@@ -118,10 +122,12 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: PartnerSignAgreementRequest
-    | PartnerSignAgreementRequest
-    | PartnerSignAgreementRequest
-    | Unset = UNSET,
+    body: (
+        PartnerSignAgreementRequest
+        | PartnerSignAgreementRequest
+        | PartnerSignAgreementRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Sign partner agreement
 
@@ -149,10 +155,12 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: PartnerSignAgreementRequest
-    | PartnerSignAgreementRequest
-    | PartnerSignAgreementRequest
-    | Unset = UNSET,
+    body: (
+        PartnerSignAgreementRequest
+        | PartnerSignAgreementRequest
+        | PartnerSignAgreementRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Sign partner agreement
 
@@ -183,10 +191,12 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: PartnerSignAgreementRequest
-    | PartnerSignAgreementRequest
-    | PartnerSignAgreementRequest
-    | Unset = UNSET,
+    body: (
+        PartnerSignAgreementRequest
+        | PartnerSignAgreementRequest
+        | PartnerSignAgreementRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Sign partner agreement
 

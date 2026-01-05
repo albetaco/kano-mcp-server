@@ -15,10 +15,9 @@ from ...types import UNSET, Response
 def _get_kwargs(
     service_id: UUID,
     *,
-    body: ServicePhotoCreateRequest
-    | ServicePhotoCreateRequest
-    | ServicePhotoCreateRequest
-    | Unset = UNSET,
+    body: (
+        ServicePhotoCreateRequest | ServicePhotoCreateRequest | ServicePhotoCreateRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -95,10 +94,9 @@ def sync_detailed(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ServicePhotoCreateRequest
-    | ServicePhotoCreateRequest
-    | ServicePhotoCreateRequest
-    | Unset = UNSET,
+    body: (
+        ServicePhotoCreateRequest | ServicePhotoCreateRequest | ServicePhotoCreateRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Upload service photo
 
@@ -134,10 +132,9 @@ def sync(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ServicePhotoCreateRequest
-    | ServicePhotoCreateRequest
-    | ServicePhotoCreateRequest
-    | Unset = UNSET,
+    body: (
+        ServicePhotoCreateRequest | ServicePhotoCreateRequest | ServicePhotoCreateRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Upload service photo
 
@@ -168,10 +165,9 @@ async def asyncio_detailed(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ServicePhotoCreateRequest
-    | ServicePhotoCreateRequest
-    | ServicePhotoCreateRequest
-    | Unset = UNSET,
+    body: (
+        ServicePhotoCreateRequest | ServicePhotoCreateRequest | ServicePhotoCreateRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Upload service photo
 
@@ -205,10 +201,9 @@ async def asyncio(
     service_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: ServicePhotoCreateRequest
-    | ServicePhotoCreateRequest
-    | ServicePhotoCreateRequest
-    | Unset = UNSET,
+    body: (
+        ServicePhotoCreateRequest | ServicePhotoCreateRequest | ServicePhotoCreateRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Upload service photo
 

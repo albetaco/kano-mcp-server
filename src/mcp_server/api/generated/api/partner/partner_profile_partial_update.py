@@ -6,18 +6,18 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.api_response import APIResponse
-from ...models.patched_partner_profile_update_request import (
-    PatchedPartnerProfileUpdateRequest,
-)
+from ...models.patched_partner_profile_update_request import PatchedPartnerProfileUpdateRequest
 from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     *,
-    body: PatchedPartnerProfileUpdateRequest
-    | PatchedPartnerProfileUpdateRequest
-    | PatchedPartnerProfileUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedPartnerProfileUpdateRequest
+        | PatchedPartnerProfileUpdateRequest
+        | PatchedPartnerProfileUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -89,10 +89,12 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: PatchedPartnerProfileUpdateRequest
-    | PatchedPartnerProfileUpdateRequest
-    | PatchedPartnerProfileUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedPartnerProfileUpdateRequest
+        | PatchedPartnerProfileUpdateRequest
+        | PatchedPartnerProfileUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update partner profile
 
@@ -128,10 +130,12 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: PatchedPartnerProfileUpdateRequest
-    | PatchedPartnerProfileUpdateRequest
-    | PatchedPartnerProfileUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedPartnerProfileUpdateRequest
+        | PatchedPartnerProfileUpdateRequest
+        | PatchedPartnerProfileUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update partner profile
 
@@ -162,10 +166,12 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: PatchedPartnerProfileUpdateRequest
-    | PatchedPartnerProfileUpdateRequest
-    | PatchedPartnerProfileUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedPartnerProfileUpdateRequest
+        | PatchedPartnerProfileUpdateRequest
+        | PatchedPartnerProfileUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update partner profile
 
@@ -199,10 +205,12 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: PatchedPartnerProfileUpdateRequest
-    | PatchedPartnerProfileUpdateRequest
-    | PatchedPartnerProfileUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedPartnerProfileUpdateRequest
+        | PatchedPartnerProfileUpdateRequest
+        | PatchedPartnerProfileUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update partner profile
 

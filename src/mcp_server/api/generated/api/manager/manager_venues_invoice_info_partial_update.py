@@ -14,10 +14,12 @@ from ...types import UNSET, Response, Unset
 def _get_kwargs(
     venue_slug: str,
     *,
-    body: PatchedVenueInvoiceInfoRequest
-    | PatchedVenueInvoiceInfoRequest
-    | PatchedVenueInvoiceInfoRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenueInvoiceInfoRequest
+        | PatchedVenueInvoiceInfoRequest
+        | PatchedVenueInvoiceInfoRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -92,10 +94,12 @@ def sync_detailed(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenueInvoiceInfoRequest
-    | PatchedVenueInvoiceInfoRequest
-    | PatchedVenueInvoiceInfoRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenueInvoiceInfoRequest
+        | PatchedVenueInvoiceInfoRequest
+        | PatchedVenueInvoiceInfoRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update venue invoice information
 
@@ -131,10 +135,12 @@ def sync(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenueInvoiceInfoRequest
-    | PatchedVenueInvoiceInfoRequest
-    | PatchedVenueInvoiceInfoRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenueInvoiceInfoRequest
+        | PatchedVenueInvoiceInfoRequest
+        | PatchedVenueInvoiceInfoRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update venue invoice information
 
@@ -165,10 +171,12 @@ async def asyncio_detailed(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenueInvoiceInfoRequest
-    | PatchedVenueInvoiceInfoRequest
-    | PatchedVenueInvoiceInfoRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenueInvoiceInfoRequest
+        | PatchedVenueInvoiceInfoRequest
+        | PatchedVenueInvoiceInfoRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update venue invoice information
 
@@ -202,10 +210,12 @@ async def asyncio(
     venue_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenueInvoiceInfoRequest
-    | PatchedVenueInvoiceInfoRequest
-    | PatchedVenueInvoiceInfoRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenueInvoiceInfoRequest
+        | PatchedVenueInvoiceInfoRequest
+        | PatchedVenueInvoiceInfoRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update venue invoice information
 

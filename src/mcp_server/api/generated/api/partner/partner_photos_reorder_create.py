@@ -12,10 +12,9 @@ from ...types import UNSET, Response
 
 def _get_kwargs(
     *,
-    body: PartnerPhotoReorderRequest
-    | PartnerPhotoReorderRequest
-    | PartnerPhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        PartnerPhotoReorderRequest | PartnerPhotoReorderRequest | PartnerPhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -79,10 +78,9 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: PartnerPhotoReorderRequest
-    | PartnerPhotoReorderRequest
-    | PartnerPhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        PartnerPhotoReorderRequest | PartnerPhotoReorderRequest | PartnerPhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Reorder partner photos
 
@@ -115,10 +113,9 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: PartnerPhotoReorderRequest
-    | PartnerPhotoReorderRequest
-    | PartnerPhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        PartnerPhotoReorderRequest | PartnerPhotoReorderRequest | PartnerPhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Reorder partner photos
 
@@ -146,10 +143,9 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: PartnerPhotoReorderRequest
-    | PartnerPhotoReorderRequest
-    | PartnerPhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        PartnerPhotoReorderRequest | PartnerPhotoReorderRequest | PartnerPhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Reorder partner photos
 
@@ -180,10 +176,9 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: PartnerPhotoReorderRequest
-    | PartnerPhotoReorderRequest
-    | PartnerPhotoReorderRequest
-    | Unset = UNSET,
+    body: (
+        PartnerPhotoReorderRequest | PartnerPhotoReorderRequest | PartnerPhotoReorderRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Reorder partner photos
 

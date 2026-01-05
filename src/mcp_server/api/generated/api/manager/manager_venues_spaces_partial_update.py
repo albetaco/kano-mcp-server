@@ -15,10 +15,9 @@ def _get_kwargs(
     venue_slug: str,
     space_slug: str,
     *,
-    body: PatchedSpaceUpdateRequest
-    | PatchedSpaceUpdateRequest
-    | PatchedSpaceUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedSpaceUpdateRequest | PatchedSpaceUpdateRequest | PatchedSpaceUpdateRequest | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -95,10 +94,9 @@ def sync_detailed(
     space_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedSpaceUpdateRequest
-    | PatchedSpaceUpdateRequest
-    | PatchedSpaceUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedSpaceUpdateRequest | PatchedSpaceUpdateRequest | PatchedSpaceUpdateRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update space
 
@@ -140,10 +138,9 @@ def sync(
     space_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedSpaceUpdateRequest
-    | PatchedSpaceUpdateRequest
-    | PatchedSpaceUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedSpaceUpdateRequest | PatchedSpaceUpdateRequest | PatchedSpaceUpdateRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update space
 
@@ -180,10 +177,9 @@ async def asyncio_detailed(
     space_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedSpaceUpdateRequest
-    | PatchedSpaceUpdateRequest
-    | PatchedSpaceUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedSpaceUpdateRequest | PatchedSpaceUpdateRequest | PatchedSpaceUpdateRequest | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update space
 
@@ -223,10 +219,9 @@ async def asyncio(
     space_slug: str,
     *,
     client: AuthenticatedClient,
-    body: PatchedSpaceUpdateRequest
-    | PatchedSpaceUpdateRequest
-    | PatchedSpaceUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedSpaceUpdateRequest | PatchedSpaceUpdateRequest | PatchedSpaceUpdateRequest | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update space
 

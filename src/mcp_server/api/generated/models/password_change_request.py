@@ -48,13 +48,9 @@ class PasswordChangeRequest:
     def to_multipart(self) -> types.RequestFiles:
         files: types.RequestFiles = []
 
-        files.append(
-            ("old_password", (None, str(self.old_password).encode(), "text/plain"))
-        )
+        files.append(("old_password", (None, str(self.old_password).encode(), "text/plain")))
 
-        files.append(
-            ("new_password", (None, str(self.new_password).encode(), "text/plain"))
-        )
+        files.append(("new_password", (None, str(self.new_password).encode(), "text/plain")))
 
         files.append(
             (

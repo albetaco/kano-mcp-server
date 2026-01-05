@@ -16,10 +16,12 @@ def _get_kwargs(
     venue_slug: str,
     photo_id: UUID,
     *,
-    body: PatchedVenuePhotoUpdateRequest
-    | PatchedVenuePhotoUpdateRequest
-    | PatchedVenuePhotoUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenuePhotoUpdateRequest
+        | PatchedVenuePhotoUpdateRequest
+        | PatchedVenuePhotoUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -96,10 +98,12 @@ def sync_detailed(
     photo_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenuePhotoUpdateRequest
-    | PatchedVenuePhotoUpdateRequest
-    | PatchedVenuePhotoUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenuePhotoUpdateRequest
+        | PatchedVenuePhotoUpdateRequest
+        | PatchedVenuePhotoUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update photo
 
@@ -141,10 +145,12 @@ def sync(
     photo_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenuePhotoUpdateRequest
-    | PatchedVenuePhotoUpdateRequest
-    | PatchedVenuePhotoUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenuePhotoUpdateRequest
+        | PatchedVenuePhotoUpdateRequest
+        | PatchedVenuePhotoUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update photo
 
@@ -181,10 +187,12 @@ async def asyncio_detailed(
     photo_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenuePhotoUpdateRequest
-    | PatchedVenuePhotoUpdateRequest
-    | PatchedVenuePhotoUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenuePhotoUpdateRequest
+        | PatchedVenuePhotoUpdateRequest
+        | PatchedVenuePhotoUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> Response[APIResponse]:
     """Update photo
 
@@ -224,10 +232,12 @@ async def asyncio(
     photo_id: UUID,
     *,
     client: AuthenticatedClient,
-    body: PatchedVenuePhotoUpdateRequest
-    | PatchedVenuePhotoUpdateRequest
-    | PatchedVenuePhotoUpdateRequest
-    | Unset = UNSET,
+    body: (
+        PatchedVenuePhotoUpdateRequest
+        | PatchedVenuePhotoUpdateRequest
+        | PatchedVenuePhotoUpdateRequest
+        | Unset
+    ) = UNSET,
 ) -> APIResponse | None:
     """Update photo
 
