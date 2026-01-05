@@ -149,7 +149,7 @@ async def accept_quote_request(
         if message:
             data["message"] = message
         if valid_until:
-            data["valid_until"] = parse_date_param(valid_until) or valid_until
+            data["valid_until"] = parse_date_param(valid_until)
 
         response = await api_client.post(
             f"/partner/quote-requests/{quote_request_id}/respond/", data=data

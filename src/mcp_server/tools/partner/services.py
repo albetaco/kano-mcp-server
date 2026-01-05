@@ -138,6 +138,9 @@ async def create_service(
     if price < 0:
         return "Price cannot be negative."
 
+    if duration_minutes is not None and duration_minutes <= 0:
+        return "Duration must be a positive number."
+
     try:
         data = {
             "name": name.strip(),
@@ -148,7 +151,7 @@ async def create_service(
 
         if category:
             data["category"] = category
-        if duration_minutes and duration_minutes > 0:
+        if duration_minutes:
             data["duration_minutes"] = duration_minutes
 
         response = await api_client.post("/partner/services/", data=data)

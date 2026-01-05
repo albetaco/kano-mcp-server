@@ -101,7 +101,7 @@ async def mark_notification_read(
             await api_client.post(f"/notifications/{notification_id}/read/")
             return "✅ Notification marked as read."
     except APIError as e:
-        return handle_api_error(e, "mark notification read", logger)
+        return handle_api_error(e, "notification update", logger)
     except Exception as e:
         logger.error(f"Unexpected error in mark_notification_read: {e}")
         return f"An error occurred while marking notification as read: {str(e)}"
