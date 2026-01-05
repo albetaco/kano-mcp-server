@@ -28,13 +28,9 @@ class ManagerAPIClient(BaseAPIClient):
         response = await self.get(f"/manager/bookings/{booking_id}/")
         return response.data
 
-    async def update_booking_status(
-        self, booking_id: str, action: str
-    ) -> dict:
+    async def update_booking_status(self, booking_id: str, action: str) -> dict:
         """Update booking status (approve, reject, cancel, confirm)."""
-        response = await self.patch(
-            f"/manager/bookings/{booking_id}/", data={"action": action}
-        )
+        response = await self.patch(f"/manager/bookings/{booking_id}/", data={"action": action})
         return response.data
 
     async def get_calendar_events(self, **params) -> dict:
@@ -63,14 +59,10 @@ class PartnerAPIClient(BaseAPIClient):
 
     async def get_quote_request(self, quote_request_id: str) -> dict:
         """Get quote request details."""
-        response = await self.get(
-            f"/partner/quote-requests/{quote_request_id}/"
-        )
+        response = await self.get(f"/partner/quote-requests/{quote_request_id}/")
         return response.data
 
-    async def accept_quote_request(
-        self, quote_request_id: str, quotes: list
-    ) -> dict:
+    async def accept_quote_request(self, quote_request_id: str, quotes: list) -> dict:
         """Accept quote request and submit quotes."""
         response = await self.post(
             f"/partner/quote-requests/{quote_request_id}/accept/",
@@ -78,9 +70,7 @@ class PartnerAPIClient(BaseAPIClient):
         )
         return response.data
 
-    async def reject_quote_request(
-        self, quote_request_id: str, reason: str
-    ) -> dict:
+    async def reject_quote_request(self, quote_request_id: str, reason: str) -> dict:
         """Reject quote request."""
         response = await self.post(
             f"/partner/quote-requests/{quote_request_id}/reject/",
@@ -105,9 +95,7 @@ class PartnerAPIClient(BaseAPIClient):
 
     async def update_service(self, service_id: str, service_data: dict) -> dict:
         """Update service."""
-        response = await self.patch(
-            f"/partner/services/{service_id}/", data=service_data
-        )
+        response = await self.patch(f"/partner/services/{service_id}/", data=service_data)
         return response.data
 
     async def delete_service(self, service_id: str) -> None:
@@ -142,4 +130,3 @@ class CustomerAPIClient(BaseAPIClient):
         """Get booking details."""
         response = await self.get(f"/bookings/{booking_id}/")
         return response.data
-

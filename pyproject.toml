@@ -4,11 +4,12 @@ version = "0.1.0"
 description = "KanoParty MCP Server using FastMCP"
 authors = ["KanoParty Team"]
 readme = "README.md"
+packages = [{include = "mcp_server", from = "src"}]
 
 [tool.poetry.dependencies]
 python = "^3.12"
-fastmcp = "^0.1.0"
-httpx = "^0.26.0"
+fastmcp = "^2.0.0"
+httpx = "^0.28.1"
 pydantic = "^2.0.0"
 pydantic-settings = "^2.0.0"
 python-dateutil = "^2.8.0"

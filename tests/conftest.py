@@ -36,4 +36,3 @@ def mock_user_profile():
         "meta": {},
         "errors": [],
     }
-

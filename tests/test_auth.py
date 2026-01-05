@@ -63,4 +63,3 @@ def test_extract_user_roles_customer():
     }
     roles = extract_user_roles(profile)
     assert "customer" in roles
-

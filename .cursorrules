@@ -1,0 +1,144 @@
+# Cursor Rules for KanoParty MCP Server
+
+## Project Overview
+
+KanoParty MCP Server is a FastMCP-based Model Context Protocol server that provides AI assistants with access to the KanoParty venue management platform via the Mobile API.
+
+## Core Technologies
+
+- **Python 3.12**: Modern Python with type hints
+- **FastMCP 2.0**: Framework for building MCP servers
+- **Poetry**: Dependency management
+- **Docker Compose**: Local development environment
+- **Pytest**: Testing framework
+- **Black & isort**: Code formatting
+
+## Code Style & Formatting
+
+### Import Placement
+
+- **CRITICAL**: All imports MUST be placed at the top of each file
+- Inline imports are ONLY acceptable when necessary to resolve circular dependencies
+- Standard library imports first, then third-party, then local imports
+- Use absolute imports, never relative imports
+
+### Code Formatting
+
+- **CRITICAL: ALWAYS run `make lint` before committing code**
+- **MANDATORY**: Never commit code without running `make lint` first
+- If linting fails, run `make format` to auto-fix issues
+- Use Black for code formatting (line length: 100)
+- Use isort for import sorting (profile: black)
+- Format code with `make format` before committing
+
+### Type Hints
+
+- Use type hints for all function parameters and return types
+- Use `typing` module for complex types (Dict, List, Optional, etc.)
+- Prefer `Optional[T]` over `T | None` for Python 3.12 compatibility
+
+## Project Structure
+
+```
+src/mcp_server/
+├── __init__.py
+├── main.py              # FastMCP server entry point
+├── config.py            # Configuration and settings
+├── api/
+│   ├── client.py        # BaseAPIClient for HTTP requests
+│   └── clients.py       # Role-specific API clients
+├── auth/
+│   ├── jwt_handler.py   # JWT token validation
+│   └── permissions.py   # Role-based access control
+└── utils/               # Utility functions
+```
+
+## Development Workflow
+
+1. **Start from fresh main**: `git checkout main && git pull origin main`
+2. **Create task branch**: `git checkout -b task/your-task-name`
+3. **Make changes and write tests**
+4. **MANDATORY: Run linting**: `make lint` (MUST pass before committing)
+5. **Format code**: `make format` (if linting fails)
+6. **Run tests**: `make test`
+7. **Commit and push**: Follow conventional commit format
+
+## Testing
+
+- Write tests for all new functionality
+- Use pytest with async support (`pytest-asyncio`)
+- Place tests in `tests/` directory mirroring source structure
+- Use descriptive test names: `test_function_name_scenario`
+- Mock external API calls in tests
+
+## API Client Usage
+
+- Always use `BaseAPIClient` for HTTP requests to Mobile API
+- Use role-specific clients when appropriate
+- Always close API clients with `await api_client.close()` in finally blocks
+- Handle `APIError` exceptions appropriately
+
+## Authentication & Permissions
+
+- Use `JWTHandler` to extract and validate JWT tokens
+- Use `@require_role()` decorator for role-based access control
+- Use `@require_venue_access()` decorator for venue-specific manager access
+- Always validate tokens before making API calls
+
+## Error Handling
+
+- Use specific exception types (ValueError, PermissionError, APIError)
+- Log errors with appropriate log levels (error, warning, info)
+- Provide clear error messages to users
+- Never expose sensitive information in error messages
+
+## Configuration
+
+- Use `mcp_server.config.settings` for all configuration
+- Environment variables are loaded via Pydantic Settings
+- Never hardcode configuration values
+
+## Docker & Development
+
+- **CRITICAL**: All Make commands use `docker compose` - never run commands directly
+- Use `docker compose` for all development commands
+- Use `make` commands for common tasks (all Make targets use docker-compose)
+- Never commit `.env` files
+- Use `.env.example` as a template
+- All development commands must run through Docker Compose
+
+## Git Workflow
+
+- Use conventional commit format: `type(scope): description`
+- Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`
+- **MANDATORY: Always run `make lint` before committing - never skip this step**
+- If `make lint` fails, run `make format` and then `make lint` again
+- Write clear commit messages
+
+## FastMCP Best Practices
+
+- Use `@mcp.tool()` decorator for all MCP tools
+- Tools should be async functions
+- Use type hints for all parameters
+- Provide clear docstrings for tools
+- Handle errors gracefully and return meaningful messages
+
+## Common Commands
+
+```bash
+make install    # Install dependencies
+make build      # Build Docker containers
+make up         # Start containers
+make down       # Stop containers
+make test       # Run tests
+make lint       # Check code formatting
+make format     # Format code
+make shell      # Open shell in container
+```
+
+## Important Notes
+
+- This is a production application - be careful with changes
+- Always test changes thoroughly before committing
+- Follow the existing code patterns and conventions
+- When in doubt, check similar code in the codebase

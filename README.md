@@ -1,6 +1,6 @@
 # KanoParty MCP Server
 
-Model Context Protocol (MCP) server for KanoParty using FastMCP framework.
+Model Context Protocol (MCP) server for KanoParty using FastMCP 2.0 framework.
 
 ## Overview
 
@@ -13,29 +13,100 @@ This MCP server enables AI assistants (like Claude, ChatGPT, etc.) to interact w
 - JWT authentication and authorization
 - Natural language query processing
 - Comprehensive error handling
+- Docker Compose support for easy local development
+
+## Quick Start with Docker
+
+The easiest way to get started is using Docker Compose:
+
+```bash
+# Copy environment variables
+cp .env.example .env
+
+# Build and start containers
+make build
+make up
+
+# Run tests
+make test
+```
+
+See [Docker Setup Guide](docs/docker-setup.md) for detailed instructions.
 
 ## Installation
 
+### Using Docker (Recommended)
+
 ```bash
-cd mcp_server
+# Build containers
+make build
+
+# Install dependencies
+make install
+```
+
+### Local Installation
+
+```bash
+# Install Poetry if not already installed
+pip install poetry
+
+# Install dependencies
 poetry install
 ```
 
 ## Configuration
 
-Set the following environment variables:
+Set the following environment variables (or create a `.env` file):
 
 - `KANOPARTY_API_BASE_URL` - Base URL for Mobile API (default: `https://kanoparty.gr/api/v1/mobile`)
 - `KANOPARTY_API_TIMEOUT` - API request timeout in seconds (default: 30)
-- `LOG_LEVEL` - Logging level (default: `INFO`)
+- `KANOPARTY_LOG_LEVEL` - Logging level: DEBUG, INFO, WARNING, ERROR, CRITICAL (default: `INFO`)
+- `KANOPARTY_SERVER_NAME` - Server name (default: `KanoParty MCP Server`)
+- `KANOPARTY_SERVER_VERSION` - Server version (default: `0.1.0`)
+- `KANOPARTY_JWT_SECRET_KEY` - JWT secret key for token validation (optional)
+
+Copy `.env.example` to `.env` and update with your values.
 
 ## Running
+
+### Using Docker
+
+```bash
+make up
+```
+
+### Local
 
 ```bash
 poetry run python -m mcp_server.main
 ```
 
 ## Development
+
+### Using Docker (Recommended)
+
+```bash
+# Install dependencies
+make install
+
+# Run tests
+make test
+
+# Check code formatting
+make lint
+
+# Format code
+make format
+
+# Open interactive shell
+make shell
+
+# View logs
+make logs
+```
+
+### Local Development
 
 ```bash
 # Install dependencies
@@ -47,12 +118,34 @@ poetry run pytest
 # Format code
 poetry run black .
 poetry run isort .
+
+# Check formatting
+poetry run black --check .
+poetry run isort --check-only .
 ```
+
+## Makefile Commands
+
+The project includes a Makefile with convenient commands:
+
+- `make help` - Show all available commands
+- `make install` - Install dependencies using Poetry
+- `make build` - Build Docker containers
+- `make up` - Start containers
+- `make down` - Stop containers
+- `make test` - Run tests
+- `make lint` - Check code formatting
+- `make format` - Format code
+- `make shell` - Open shell in container
+- `make logs` - View container logs
+- `make clean` - Clean up containers and volumes
+
+See [Docker Setup Guide](docs/docker-setup.md) for detailed documentation.
 
 ## Project Structure
 
 ```
-mcp_server/
+kano-mcp-server/
 ├── src/
 │   └── mcp_server/
 │       ├── __init__.py
@@ -63,12 +156,20 @@ mcp_server/
 │       └── utils/                # Utility functions
 ├── tests/                        # Test suite
 ├── docs/                         # Documentation
+│   ├── docker-setup.md          # Docker setup guide
+│   ├── architecture.md          # Architecture documentation
+│   └── kanoparty-mcp-server-ticket.md  # Product & technical plan
+├── Dockerfile                    # Docker image definition
+├── docker-compose.yml            # Docker Compose configuration
+├── Makefile                      # Development commands
+├── .env.example                  # Environment variables template
 ├── pyproject.toml               # Poetry configuration
 └── README.md                     # This file
 ```
 
 ## Related Documentation
 
-- [Product & Technical Plan](../../docs/kanoparty-mcp-server-ticket.md)
-- [Epic #2079](https://github.com/albetaco/kano-party-web/issues/2079)
-
+- [Docker Setup Guide](docs/docker-setup.md) - Detailed Docker setup and usage
+- [Architecture Documentation](docs/architecture.md) - System architecture overview
+- [Product & Technical Plan](docs/kanoparty-mcp-server-ticket.md) - Full project plan
+- [Epic #1](https://github.com/albetaco/kano-mcp-server/issues/1) - Main Epic issue

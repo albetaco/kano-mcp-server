@@ -1,0 +1,40 @@
+.PHONY: help install build up down test lint shell logs clean format
+
+help: ## Show this help message
+	@echo 'Usage: make [target]'
+	@echo ''
+	@echo 'Available targets:'
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+install: ## Install dependencies using Poetry
+	docker compose run --rm mcp-server poetry install --with dev
+
+build: ## Build Docker containers
+	docker compose build
+
+up: ## Start containers
+	docker compose up -d
+
+down: ## Stop containers
+	docker compose down
+
+test: ## Run tests
+	docker compose run --rm mcp-server poetry run pytest
+
+lint: ## Run linting (black and isort checks)
+	docker compose run --rm mcp-server poetry run black --check .
+	docker compose run --rm mcp-server poetry run isort --check-only .
+
+format: ## Format code (black and isort)
+	docker compose run --rm mcp-server poetry run black .
+	docker compose run --rm mcp-server poetry run isort .
+
+shell: ## Open shell in container
+	docker compose run --rm mcp-server /bin/bash
+
+logs: ## View container logs
+	docker compose logs -f mcp-server
+
+clean: ## Clean up containers, volumes, and images
+	docker compose down -v --rmi local
+

@@ -181,7 +181,9 @@ class BaseAPIClient:
 
         # Should not reach here, but just in case
         if last_exception:
-            raise APIError(f"Request failed after {max_retries + 1} attempts: {str(last_exception)}")
+            raise APIError(
+                f"Request failed after {max_retries + 1} attempts: {str(last_exception)}"
+            )
         raise APIError("Request failed for unknown reason")
 
     async def get(
@@ -229,4 +231,3 @@ class BaseAPIClient:
     async def __aexit__(self, exc_type, exc_val, exc_tb):
         """Async context manager exit."""
         await self.close()
-
