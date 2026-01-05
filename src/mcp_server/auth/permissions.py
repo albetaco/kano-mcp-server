@@ -54,12 +54,13 @@ def extract_user_roles(profile: Dict[str, Any]) -> List[str]:
     roles = []
     roles_data = profile.get("roles", {})
 
+    # Check for admin role (may be in roles.is_staff, roles.is_superuser, or roles.is_admin)
+    if roles_data.get("is_staff") or roles_data.get("is_superuser") or roles_data.get("is_admin"):
+        roles.append(UserRoles.ADMIN)
     if roles_data.get("is_manager"):
         roles.append(UserRoles.MANAGER)
     if roles_data.get("is_partner"):
         roles.append(UserRoles.PARTNER)
-    # Admin check would need to be added to Mobile API or determined differently
-    # For now, we'll check if user has admin permissions via other means
 
     # If no specific roles, assume customer
     if not roles:
