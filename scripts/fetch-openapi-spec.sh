@@ -14,11 +14,17 @@ mkdir -p "$OPENAPI_DIR"
 
 echo "Fetching OpenAPI spec from $SPEC_URL..."
 if command -v curl &> /dev/null; then
-    curl -s "$SPEC_URL" -o "$OUTPUT_FILE"
+    curl -fsS "$SPEC_URL" -o "$OUTPUT_FILE" || {
+        echo "Error: Failed to fetch OpenAPI spec from $SPEC_URL using curl" >&2
+        exit 1
+    }
 elif command -v wget &> /dev/null; then
-    wget -q -O "$OUTPUT_FILE" "$SPEC_URL"
+    wget -q --show-errors -O "$OUTPUT_FILE" "$SPEC_URL" || {
+        echo "Error: Failed to fetch OpenAPI spec from $SPEC_URL using wget" >&2
+        exit 1
+    }
 else
-    echo "Error: Neither curl nor wget is available"
+    echo "Error: Neither curl nor wget is available" >&2
     exit 1
 fi
 

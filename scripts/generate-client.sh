@@ -31,5 +31,16 @@ poetry run openapi-python-client generate \
     --meta none \
     --overwrite
 
+# Validate that the client was generated successfully
+if [ ! -d "$CLIENT_DIR" ]; then
+    echo "Error: Client directory was not created at $CLIENT_DIR" >&2
+    exit 1
+fi
+
+if [ -z "$(ls -A "$CLIENT_DIR" 2>/dev/null)" ]; then
+    echo "Error: Client directory at $CLIENT_DIR is empty after generation" >&2
+    exit 1
+fi
+
 echo "✓ Client generated to $CLIENT_DIR"
 
