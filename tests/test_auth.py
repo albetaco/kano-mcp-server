@@ -1,7 +1,8 @@
 """Tests for authentication and authorization."""
 
-import pytest
 from unittest.mock import patch
+
+import pytest
 
 from mcp_server.auth.jwt_handler import JWTHandler, TokenData
 from mcp_server.auth.permissions import extract_user_roles, get_user_profile

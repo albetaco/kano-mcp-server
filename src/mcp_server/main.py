@@ -22,20 +22,12 @@ mcp = FastMCP(settings.server_name)
 @mcp.tool()
 async def health_check() -> str:
     """
-    Check if the MCP server is running and can connect to the Mobile API.
+    Check if the MCP server is running.
 
     Returns:
         Health status message
     """
-    try:
-        from mcp_server.api.client import BaseAPIClient
-
-        async with BaseAPIClient() as client:
-            response = await client.get("/health/")
-            return f"MCP Server is healthy. Mobile API status: {response.data.get('status', 'unknown')}"
-    except Exception as e:
-        logger.error(f"Health check failed: {e}")
-        return f"MCP Server is running but Mobile API connection failed: {str(e)}"
+    return "MCP Server is running and ready to process requests."
 
 
 def main():
