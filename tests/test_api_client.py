@@ -84,4 +84,3 @@ async def test_handle_error_404():
     with pytest.raises(NotFoundError):
         client._handle_error(response)
     await client.close()
-

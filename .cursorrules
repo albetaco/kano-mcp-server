@@ -16,12 +16,14 @@ KanoParty MCP Server is a FastMCP-based Model Context Protocol server that provi
 ## Code Style & Formatting
 
 ### Import Placement
+
 - **CRITICAL**: All imports MUST be placed at the top of each file
 - Inline imports are ONLY acceptable when necessary to resolve circular dependencies
 - Standard library imports first, then third-party, then local imports
 - Use absolute imports, never relative imports
 
 ### Code Formatting
+
 - **CRITICAL: ALWAYS run `make lint` before committing code**
 - **MANDATORY**: Never commit code without running `make lint` first
 - If linting fails, run `make format` to auto-fix issues
@@ -30,6 +32,7 @@ KanoParty MCP Server is a FastMCP-based Model Context Protocol server that provi
 - Format code with `make format` before committing
 
 ### Type Hints
+
 - Use type hints for all function parameters and return types
 - Use `typing` module for complex types (Dict, List, Optional, etc.)
 - Prefer `Optional[T]` over `T | None` for Python 3.12 compatibility
@@ -139,4 +142,3 @@ make shell      # Open shell in container
 - Always test changes thoroughly before committing
 - Follow the existing code patterns and conventions
 - When in doubt, check similar code in the codebase
-

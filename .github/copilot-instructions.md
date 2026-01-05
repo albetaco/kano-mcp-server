@@ -16,12 +16,14 @@ This is a FastMCP-based Model Context Protocol (MCP) server that provides AI ass
 ## Code Style Guidelines
 
 ### Import Organization
+
 - **CRITICAL**: All imports must be at the top of the file
 - Standard library → Third-party → Local imports
 - Use absolute imports only
 - Inline imports are ONLY for circular dependency resolution
 
 ### Code Formatting
+
 - Line length: 100 characters
 - Use Black for formatting
 - Use isort with "black" profile for imports
@@ -29,6 +31,7 @@ This is a FastMCP-based Model Context Protocol (MCP) server that provides AI ass
 - If linting fails, run `make format` and then `make lint` again
 
 ### Type Hints
+
 - Always use type hints for function parameters and return types
 - Use `typing` module types (Dict, List, Optional, etc.)
 - Prefer `Optional[T]` syntax
@@ -57,11 +60,11 @@ src/mcp_server/
 async def my_tool(param1: str, param2: int) -> str:
     """
     Tool description.
-    
+
     Args:
         param1: Description
         param2: Description
-    
+
     Returns:
         Description
     """
@@ -153,4 +156,3 @@ async def test_my_function():
 - `make test` - Run tests (via docker compose)
 - `make lint` - Check formatting (via docker compose) - **MUST run before committing**
 - `make format` - Format code (via docker compose)
-

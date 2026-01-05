@@ -112,13 +112,10 @@ class JWTHandler:
             True if token is expired, False otherwise
         """
         try:
-            decoded = jwt.decode(
-                token, options={"verify_signature": False, "verify_exp": False}
-            )
+            decoded = jwt.decode(token, options={"verify_signature": False, "verify_exp": False})
             exp = decoded.get("exp")
             if exp:
                 return time.time() >= exp
             return False
         except Exception:
             return True
-
