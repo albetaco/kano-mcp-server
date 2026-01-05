@@ -2,6 +2,8 @@
 
 This directory contains OpenAPI specifications for the APIs used by the KanoParty MCP Server.
 
+For detailed documentation on working with OpenAPI specs and generated clients, see [OpenAPI Client Guide](../docs/openapi-client.md).
+
 ## KanoParty Mobile API
 
 - **File**: `kanoparty-mobile-api.yaml`
@@ -63,3 +65,9 @@ This will:
 - The OpenAPI spec is version-controlled to track API changes over time
 - The generated client should be committed to the repository for reproducibility
 - Always test after regenerating the client to ensure compatibility
+- Generated code is automatically formatted with black and isort
+
+## Related Documentation
+
+- [OpenAPI Client Guide](../docs/openapi-client.md) - Comprehensive guide to working with OpenAPI specs and generated clients
+- [Main README](../README.md) - Project overview and quick start
