@@ -7,6 +7,11 @@ from fastmcp import FastMCP
 
 from mcp_server.config import settings
 from mcp_server.tools.admin import analytics, bookings, quotes, users, venues
+from mcp_server.tools.manager import bookings as manager_bookings
+from mcp_server.tools.manager import calendar as manager_calendar
+from mcp_server.tools.manager import notifications as manager_notifications
+from mcp_server.tools.manager import revenue as manager_revenue
+from mcp_server.tools.manager import venues as manager_venues
 
 # Configure logging
 logging.basicConfig(
@@ -60,6 +65,37 @@ mcp.tool()(analytics.generate_platform_report)
 mcp.tool()(quotes.list_quote_requests)
 mcp.tool()(quotes.get_quote_request_details)
 mcp.tool()(quotes.get_quote_request_statistics)
+
+# Register manager tools
+# Manager Venue Tools
+mcp.tool()(manager_venues.list_my_venues)
+mcp.tool()(manager_venues.get_venue_details)
+mcp.tool()(manager_venues.update_venue)
+mcp.tool()(manager_venues.get_venue_statistics)
+mcp.tool()(manager_venues.list_venue_spaces)
+mcp.tool()(manager_venues.list_venue_services)
+
+# Manager Booking Tools
+mcp.tool()(manager_bookings.list_bookings)
+mcp.tool()(manager_bookings.get_booking_details)
+mcp.tool()(manager_bookings.update_booking_status)
+mcp.tool()(manager_bookings.create_quick_booking)
+mcp.tool()(manager_bookings.search_bookings)
+
+# Manager Calendar & Availability Tools
+mcp.tool()(manager_calendar.get_calendar_events)
+mcp.tool()(manager_calendar.check_availability)
+mcp.tool()(manager_calendar.add_closure)
+mcp.tool()(manager_calendar.list_discounts)
+
+# Manager Revenue & Statistics Tools
+mcp.tool()(manager_revenue.get_revenue)
+mcp.tool()(manager_revenue.get_statistics)
+mcp.tool()(manager_revenue.analyze_venue_performance)
+
+# Manager Notification Tools
+mcp.tool()(manager_notifications.list_notifications)
+mcp.tool()(manager_notifications.mark_notification_read)
 
 
 def main():
