@@ -3,6 +3,8 @@
 import logging
 from typing import Any, Dict, Optional
 
+from fastmcp import Context
+
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
 from mcp_server.utils.error_handlers import handle_api_error
@@ -14,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 @require_role([UserRoles.ADMIN])
 async def list_venues(
-    context: Dict[str, Any],
+    ctx: Context,
     search: Optional[str] = None,
     location: Optional[str] = None,
     manager_email: Optional[str] = None,
@@ -27,7 +29,7 @@ async def list_venues(
     List all venues with filtering options.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         search: Search term (venue name)
         location: Filter by location
         manager_email: Filter by manager email
@@ -66,7 +68,8 @@ async def list_venues(
             e,
             "venue listing",
             logger,
-            "Venue listing endpoint is not available. This feature may require new Mobile API endpoints.",
+            "Venue listing endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in list_venues: {e}")
@@ -75,7 +78,7 @@ async def list_venues(
 
 @require_role([UserRoles.ADMIN])
 async def get_venue_details(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: str,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -84,7 +87,7 @@ async def get_venue_details(
     Get detailed venue information.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Venue slug identifier
 
     Returns:
@@ -116,7 +119,7 @@ async def get_venue_details(
 
 @require_role([UserRoles.ADMIN])
 async def get_venue_statistics(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: Optional[str] = None,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -125,7 +128,7 @@ async def get_venue_statistics(
     Get venue performance metrics.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Optional venue slug (if not provided, returns platform-wide stats)
 
     Returns:
@@ -149,7 +152,8 @@ async def get_venue_statistics(
             e,
             "venue statistics",
             logger,
-            "Venue statistics endpoint is not available. This feature may require new Mobile API endpoints.",
+            "Venue statistics endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in get_venue_statistics: {e}")
@@ -158,7 +162,7 @@ async def get_venue_statistics(
 
 @require_role([UserRoles.ADMIN])
 async def search_venues(
-    context: Dict[str, Any],
+    ctx: Context,
     query: str,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -167,7 +171,7 @@ async def search_venues(
     Search venues by name, location, or manager.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         query: Search query (natural language supported)
 
     Returns:
@@ -182,7 +186,7 @@ async def search_venues(
 
         # Use list_venues with parsed parameters
         return await list_venues(
-            context,
+            ctx,
             search=search_params.get("keywords", query),
             location=search_params.get("location"),
             api_client=api_client,
