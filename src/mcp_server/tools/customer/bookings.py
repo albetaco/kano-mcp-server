@@ -262,6 +262,30 @@ async def get_booking_reminders(
         return f"An error occurred while fetching reminders: {str(e)}"
 
 
+# Helper functions
+
+
+def safe_float(value: Any, default: float = 0.0) -> float:
+    """
+    Safely convert a value to float.
+
+    Handles None, empty strings, and invalid formats gracefully.
+
+    Args:
+        value: Value to convert
+        default: Default value if conversion fails
+
+    Returns:
+        Float value or default
+    """
+    if value is None:
+        return default
+    try:
+        return float(value)
+    except (ValueError, TypeError):
+        return default
+
+
 # Helper formatters
 
 
@@ -448,7 +472,7 @@ def format_booking_history(
     completed = sum(1 for b in bookings if b.get("status") == "completed")
     cancelled = sum(1 for b in bookings if b.get("status") == "cancelled")
     total_spent = sum(
-        float(b.get("total_price", 0)) for b in bookings if b.get("status") != "cancelled"
+        safe_float(b.get("total_price")) for b in bookings if b.get("status") != "cancelled"
     )
 
     lines.append(f"\n**Summary:**")
