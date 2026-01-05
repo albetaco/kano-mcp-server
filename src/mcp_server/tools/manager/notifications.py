@@ -3,6 +3,8 @@
 import logging
 from typing import Any, Dict, List, Optional
 
+from fastmcp import Context
+
 from mcp_server.api.client import APIError
 from mcp_server.auth.permissions import UserRoles, require_role
 from mcp_server.utils.error_handlers import handle_api_error
@@ -12,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 @require_role([UserRoles.MANAGER])
 async def list_notifications(
-    context: Dict[str, Any],
+    ctx: Context,
     unread_only: bool = False,
     page: Optional[int] = None,
     page_size: Optional[int] = None,
@@ -23,7 +25,7 @@ async def list_notifications(
     List your notifications.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         unread_only: Only show unread notifications (default: False)
         page: Page number for pagination
         page_size: Number of results per page
@@ -62,7 +64,7 @@ async def list_notifications(
 
 @require_role([UserRoles.MANAGER])
 async def mark_notification_read(
-    context: Dict[str, Any],
+    ctx: Context,
     notification_id: Optional[str] = None,
     mark_all: bool = False,
     api_client: Any = None,
@@ -72,7 +74,7 @@ async def mark_notification_read(
     Mark notification(s) as read.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         notification_id: Specific notification ID to mark as read
         mark_all: Mark all notifications as read (default: False)
 
@@ -92,8 +94,8 @@ async def mark_notification_read(
             count = response.data.get("count", "all")
             return f"✅ Marked {count} notification(s) as read."
         else:
-            response = await api_client.post(f"/notifications/{notification_id}/read/")
-            return f"✅ Notification marked as read."
+            await api_client.post(f"/notifications/{notification_id}/read/")
+            return "✅ Notification marked as read."
     except APIError as e:
         return handle_api_error(e, "notification update", logger)
     except Exception as e:

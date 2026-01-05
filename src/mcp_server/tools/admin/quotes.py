@@ -3,6 +3,8 @@
 import logging
 from typing import Any, Dict, Optional
 
+from fastmcp import Context
+
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
 from mcp_server.utils.error_handlers import handle_api_error
@@ -14,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 @require_role([UserRoles.ADMIN])
 async def list_quote_requests(
-    context: Dict[str, Any],
+    ctx: Context,
     status: Optional[str] = None,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
@@ -28,7 +30,7 @@ async def list_quote_requests(
     List quote requests with filtering.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         status: Filter by quote request status
         start_date: Filter requests from this date
         end_date: Filter requests until this date
@@ -78,7 +80,8 @@ async def list_quote_requests(
             e,
             "quote request listing",
             logger,
-            "Quote request listing endpoint is not available. This feature may require new Mobile API endpoints.",
+            "Quote request listing endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in list_quote_requests: {e}")
@@ -87,7 +90,7 @@ async def list_quote_requests(
 
 @require_role([UserRoles.ADMIN])
 async def get_quote_request_details(
-    context: Dict[str, Any],
+    ctx: Context,
     quote_request_id: str,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -96,7 +99,7 @@ async def get_quote_request_details(
     Get detailed quote request information.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         quote_request_id: Quote request ID
 
     Returns:
@@ -141,7 +144,7 @@ async def get_quote_request_details(
 
 @require_role([UserRoles.ADMIN])
 async def get_quote_request_statistics(
-    context: Dict[str, Any],
+    ctx: Context,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
     api_client: Any = None,
@@ -151,7 +154,7 @@ async def get_quote_request_statistics(
     Get quote request trends and statistics.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         start_date: Start date for statistics (ISO format or natural language)
         end_date: End date for statistics (ISO format or natural language)
 
@@ -178,7 +181,8 @@ async def get_quote_request_statistics(
             e,
             "quote request statistics",
             logger,
-            "Quote request statistics endpoint is not available. This feature may require new Mobile API endpoints.",
+            "Quote request statistics endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in get_quote_request_statistics: {e}")

@@ -3,6 +3,8 @@
 import logging
 from typing import Any, Dict, Optional
 
+from fastmcp import Context
+
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
 from mcp_server.utils.error_handlers import handle_api_error
@@ -14,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 @require_role([UserRoles.ADMIN])
 async def list_bookings(
-    context: Dict[str, Any],
+    ctx: Context,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
     status: Optional[str] = None,
@@ -29,7 +31,7 @@ async def list_bookings(
     List bookings with various filters.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         start_date: Filter bookings from this date (ISO format or natural language)
         end_date: Filter bookings until this date (ISO format or natural language)
         status: Filter by booking status
@@ -74,7 +76,8 @@ async def list_bookings(
             e,
             "booking listing",
             logger,
-            "Booking listing endpoint is not available. This feature may require new Mobile API endpoints.",
+            "Booking listing endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in list_bookings: {e}")
@@ -83,7 +86,7 @@ async def list_bookings(
 
 @require_role([UserRoles.ADMIN])
 async def get_booking_details(
-    context: Dict[str, Any],
+    ctx: Context,
     booking_id: str,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -92,7 +95,7 @@ async def get_booking_details(
     Get detailed booking information.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         booking_id: Booking ID
 
     Returns:
@@ -124,7 +127,7 @@ async def get_booking_details(
 
 @require_role([UserRoles.ADMIN])
 async def get_booking_statistics(
-    context: Dict[str, Any],
+    ctx: Context,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
     api_client: Any = None,
@@ -134,7 +137,7 @@ async def get_booking_statistics(
     Get booking trends and statistics.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         start_date: Start date for statistics (ISO format or natural language)
         end_date: End date for statistics (ISO format or natural language)
 
@@ -161,7 +164,8 @@ async def get_booking_statistics(
             e,
             "booking statistics",
             logger,
-            "Booking statistics endpoint is not available. This feature may require new Mobile API endpoints.",
+            "Booking statistics endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in get_booking_statistics: {e}")
@@ -170,7 +174,7 @@ async def get_booking_statistics(
 
 @require_role([UserRoles.ADMIN])
 async def get_payment_transactions(
-    context: Dict[str, Any],
+    ctx: Context,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
     status: Optional[str] = None,
@@ -183,7 +187,7 @@ async def get_payment_transactions(
     View payment transactions and revenue reports.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         start_date: Filter transactions from this date
         end_date: Filter transactions until this date
         status: Filter by payment status
@@ -233,7 +237,8 @@ async def get_payment_transactions(
             e,
             "payment transactions",
             logger,
-            "Payment transactions endpoint is not available. This feature may require new Mobile API endpoints.",
+            "Payment transactions endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in get_payment_transactions: {e}")

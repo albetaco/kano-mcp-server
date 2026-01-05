@@ -3,6 +3,8 @@
 import logging
 from typing import Any, Dict, List, Optional
 
+from fastmcp import Context
+
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role, require_venue_access
 from mcp_server.utils.error_handlers import handle_api_error
@@ -13,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 @require_role([UserRoles.MANAGER])
 async def list_my_venues(
-    context: Dict[str, Any],
+    ctx: Context,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
 ) -> str:
@@ -21,7 +23,7 @@ async def list_my_venues(
     List venues managed by the current user.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
 
     Returns:
         List of venues managed by the user
@@ -46,7 +48,7 @@ async def list_my_venues(
 
 @require_venue_access("venue_slug")
 async def get_venue_details(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: str,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -55,7 +57,7 @@ async def get_venue_details(
     Get detailed information about a venue you manage.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Venue slug identifier
 
     Returns:
@@ -81,7 +83,7 @@ async def get_venue_details(
 
 @require_venue_access("venue_slug")
 async def update_venue(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: str,
     name: Optional[str] = None,
     description: Optional[str] = None,
@@ -94,7 +96,7 @@ async def update_venue(
     Update venue information.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Venue slug identifier
         name: New venue name (optional)
         description: New venue description (optional)
@@ -134,7 +136,7 @@ async def update_venue(
 
 @require_venue_access("venue_slug")
 async def get_venue_statistics(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: str,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -143,7 +145,7 @@ async def get_venue_statistics(
     Get performance metrics for a venue.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Venue slug identifier
 
     Returns:
@@ -166,7 +168,7 @@ async def get_venue_statistics(
 
 @require_venue_access("venue_slug")
 async def list_venue_spaces(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: str,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -175,7 +177,7 @@ async def list_venue_spaces(
     List all spaces for a venue.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Venue slug identifier
 
     Returns:
@@ -201,7 +203,7 @@ async def list_venue_spaces(
 
 @require_venue_access("venue_slug")
 async def list_venue_services(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: str,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -210,7 +212,7 @@ async def list_venue_services(
     List all services for a venue.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Venue slug identifier
 
     Returns:

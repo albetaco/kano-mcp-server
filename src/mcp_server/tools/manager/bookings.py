@@ -3,6 +3,8 @@
 import logging
 from typing import Any, Dict, Optional
 
+from fastmcp import Context
+
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
 from mcp_server.utils.error_handlers import handle_api_error
@@ -14,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 @require_role([UserRoles.MANAGER])
 async def list_bookings(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: Optional[str] = None,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
@@ -29,7 +31,7 @@ async def list_bookings(
     List bookings for your venues.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Filter by specific venue (optional)
         start_date: Filter bookings from this date (ISO format or natural language)
         end_date: Filter bookings until this date (ISO format or natural language)
@@ -77,7 +79,7 @@ async def list_bookings(
 
 @require_role([UserRoles.MANAGER])
 async def get_booking_details(
-    context: Dict[str, Any],
+    ctx: Context,
     booking_id: str,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -86,7 +88,7 @@ async def get_booking_details(
     Get detailed information about a booking.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         booking_id: Booking ID
 
     Returns:
@@ -112,7 +114,7 @@ async def get_booking_details(
 
 @require_role([UserRoles.MANAGER])
 async def update_booking_status(
-    context: Dict[str, Any],
+    ctx: Context,
     booking_id: str,
     status: str,
     reason: Optional[str] = None,
@@ -123,7 +125,7 @@ async def update_booking_status(
     Update the status of a booking (approve, reject, cancel).
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         booking_id: Booking ID
         status: New status (confirmed, cancelled, rejected)
         reason: Reason for status change (optional, recommended for rejections)
@@ -163,7 +165,7 @@ async def update_booking_status(
 
 @require_role([UserRoles.MANAGER])
 async def create_quick_booking(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: str,
     space_id: str,
     customer_name: str,
@@ -179,7 +181,7 @@ async def create_quick_booking(
     Create a quick booking for walk-in customers.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Venue slug identifier
         space_id: Space ID to book
         customer_name: Customer's name
@@ -213,7 +215,7 @@ async def create_quick_booking(
         response = await api_client.post("/manager/bookings/quick/", data=booking_data)
         created_booking = response.data
 
-        return f"Booking created successfully.\n\n{format_booking_detailed(created_booking)}"
+        return f"Booking created successfully.\n\n" f"{format_booking_detailed(created_booking)}"
     except APIError as e:
         return handle_api_error(e, "quick booking creation", logger)
     except Exception as e:
@@ -223,7 +225,7 @@ async def create_quick_booking(
 
 @require_role([UserRoles.MANAGER])
 async def search_bookings(
-    context: Dict[str, Any],
+    ctx: Context,
     query: str,
     venue_slug: Optional[str] = None,
     api_client: Any = None,
@@ -233,7 +235,7 @@ async def search_bookings(
     Search bookings by customer name, email, or phone.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         query: Search query (customer name, email, or phone)
         venue_slug: Filter by specific venue (optional)
 
@@ -254,7 +256,10 @@ async def search_bookings(
         if not bookings:
             return f"No bookings found matching '{query}'."
 
-        return f"Found {len(bookings)} booking(s) matching '{query}':\n\n{format_booking_list(bookings)}"
+        return (
+            f"Found {len(bookings)} booking(s) matching '{query}':\n\n"
+            f"{format_booking_list(bookings)}"
+        )
     except APIError as e:
         return handle_api_error(e, "booking search", logger)
     except Exception as e:

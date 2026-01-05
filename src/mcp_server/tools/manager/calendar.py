@@ -3,6 +3,8 @@
 import logging
 from typing import Any, Dict, List, Optional
 
+from fastmcp import Context
+
 from mcp_server.api.client import APIError
 from mcp_server.auth.permissions import UserRoles, require_role, require_venue_access
 from mcp_server.utils.error_handlers import handle_api_error
@@ -13,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 @require_role([UserRoles.MANAGER])
 async def get_calendar_events(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: Optional[str] = None,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
@@ -25,7 +27,7 @@ async def get_calendar_events(
     Get calendar events (bookings, closures, discounts) for your venues.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Filter by specific venue (optional)
         start_date: Start date for calendar view (ISO format or natural language)
         end_date: End date for calendar view (ISO format or natural language)
@@ -64,7 +66,7 @@ async def get_calendar_events(
 
 @require_venue_access("venue_slug")
 async def check_availability(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: str,
     date: str,
     space_id: Optional[str] = None,
@@ -75,7 +77,7 @@ async def check_availability(
     Check availability for a venue or specific space on a given date.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Venue slug identifier
         date: Date to check availability (ISO format or natural language)
         space_id: Specific space to check (optional)
@@ -93,13 +95,14 @@ async def check_availability(
 
         # Get calendar events for the day
         response = await api_client.get(
-            f"/manager/calendar/events/", params={"venue_slug": venue_slug, **params}
+            "/manager/calendar/events/",
+            params={"venue_slug": venue_slug, **params},
         )
         events = response.data.get("results", response.data.get("events", []))
 
         # Get closures
         closures_response = await api_client.get(
-            f"/manager/closures/", params={"venue_slug": venue_slug}
+            "/manager/closures/", params={"venue_slug": venue_slug}
         )
         closures = closures_response.data.get("results", [])
 
@@ -113,7 +116,7 @@ async def check_availability(
 
 @require_venue_access("venue_slug")
 async def add_closure(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: str,
     start_date: str,
     end_date: str,
@@ -126,7 +129,7 @@ async def add_closure(
     Add a closure period for a venue or specific space.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Venue slug identifier
         start_date: Closure start date (ISO format or natural language)
         end_date: Closure end date (ISO format or natural language)
@@ -164,7 +167,7 @@ async def add_closure(
 
 @require_role([UserRoles.MANAGER])
 async def list_discounts(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: Optional[str] = None,
     active_only: bool = True,
     api_client: Any = None,
@@ -174,7 +177,7 @@ async def list_discounts(
     List discounts for your venues.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Filter by specific venue (optional)
         active_only: Only show currently active discounts (default: True)
 
@@ -268,7 +271,8 @@ def format_availability(
         lines.append(f"\n**Existing Bookings:** {len(bookings)}")
         for booking in bookings:
             lines.append(
-                f"  • {booking.get('start_time', 'N/A')} - {booking.get('end_time', 'N/A')}: "
+                f"  • {booking.get('start_time', 'N/A')} - "
+                f"{booking.get('end_time', 'N/A')}: "
                 f"{booking.get('space_name', booking.get('space', 'N/A'))}"
             )
     else:
@@ -281,7 +285,7 @@ def format_closure_created(closure: Dict[str, Any]) -> str:
     """Format closure creation confirmation."""
     lines = ["✅ **Closure created successfully.**"]
     lines.append(
-        f"\n**Period:** {closure.get('start_date', 'N/A')} to {closure.get('end_date', 'N/A')}"
+        f"\n**Period:** {closure.get('start_date', 'N/A')} to " f"{closure.get('end_date', 'N/A')}"
     )
 
     if "reason" in closure:

@@ -3,6 +3,8 @@
 import logging
 from typing import Any, Dict, Optional
 
+from fastmcp import Context
+
 from mcp_server.api.client import APIError
 from mcp_server.auth.permissions import UserRoles, require_role, require_venue_access
 from mcp_server.utils.error_handlers import handle_api_error
@@ -14,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 @require_role([UserRoles.MANAGER])
 async def get_revenue(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: Optional[str] = None,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
@@ -26,7 +28,7 @@ async def get_revenue(
     Get revenue reports for your venues.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Filter by specific venue (optional)
         start_date: Start date for report (ISO format or natural language like "last month")
         end_date: End date for report (ISO format or natural language)
@@ -62,7 +64,7 @@ async def get_revenue(
 
 @require_role([UserRoles.MANAGER])
 async def get_statistics(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: Optional[str] = None,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
@@ -73,7 +75,7 @@ async def get_statistics(
     Get booking statistics and trends for your venues.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Filter by specific venue (optional)
         start_date: Start date for statistics (ISO format or natural language)
         end_date: End date for statistics (ISO format or natural language)
@@ -106,7 +108,7 @@ async def get_statistics(
 
 @require_venue_access("venue_slug")
 async def analyze_venue_performance(
-    context: Dict[str, Any],
+    ctx: Context,
     venue_slug: str,
     period: str = "last_month",
     api_client: Any = None,
@@ -116,7 +118,7 @@ async def analyze_venue_performance(
     Analyze venue performance metrics.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         venue_slug: Venue slug identifier
         period: Analysis period (last_week, last_month, last_quarter, last_year)
 
@@ -133,7 +135,8 @@ async def analyze_venue_performance(
 
         # Get revenue
         revenue_response = await api_client.get(
-            "/manager/revenue/", params={"venue_slug": venue_slug, "period": period}
+            "/manager/revenue/",
+            params={"venue_slug": venue_slug, "period": period},
         )
         revenue = revenue_response.data
 

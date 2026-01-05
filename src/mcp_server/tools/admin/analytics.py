@@ -3,6 +3,8 @@
 import logging
 from typing import Any, Dict, Optional
 
+from fastmcp import Context
+
 from mcp_server.api.client import APIError
 from mcp_server.api.generated import Client as GeneratedClient
 from mcp_server.api.generated.api.core import health_retrieve
@@ -17,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 @require_role([UserRoles.ADMIN])
 async def check_system_health(
-    context: Dict[str, Any],
+    ctx: Context,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
 ) -> str:
@@ -25,7 +27,7 @@ async def check_system_health(
     Check API health status.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
 
     Returns:
         System health status information
@@ -50,7 +52,7 @@ async def check_system_health(
 
 @require_role([UserRoles.ADMIN])
 async def get_platform_statistics(
-    context: Dict[str, Any],
+    ctx: Context,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
     api_client: Any = None,
@@ -60,7 +62,7 @@ async def get_platform_statistics(
     Get platform-wide statistics.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         start_date: Start date for statistics (ISO format or natural language)
         end_date: End date for statistics (ISO format or natural language)
 
@@ -87,7 +89,8 @@ async def get_platform_statistics(
             e,
             "platform statistics",
             logger,
-            "Platform statistics endpoint is not available. This feature may require new Mobile API endpoints.",
+            "Platform statistics endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in get_platform_statistics: {e}")
@@ -96,7 +99,7 @@ async def get_platform_statistics(
 
 @require_role([UserRoles.ADMIN])
 async def get_api_errors(
-    context: Dict[str, Any],
+    ctx: Context,
     hours: Optional[int] = 1,
     severity: Optional[str] = None,
     api_client: Any = None,
@@ -106,7 +109,7 @@ async def get_api_errors(
     Get recent API errors (if available).
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         hours: Number of hours to look back (default: 1)
         severity: Filter by error severity (error, warning, critical)
 
@@ -142,7 +145,8 @@ async def get_api_errors(
             e,
             "API errors",
             logger,
-            "API errors endpoint is not available. This feature may require new Mobile API endpoints.",
+            "API errors endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in get_api_errors: {e}")
@@ -151,7 +155,7 @@ async def get_api_errors(
 
 @require_role([UserRoles.ADMIN])
 async def generate_platform_report(
-    context: Dict[str, Any],
+    ctx: Context,
     report_type: str = "summary",
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
@@ -162,7 +166,7 @@ async def generate_platform_report(
     Generate reports on platform activity.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         report_type: Type of report (summary, detailed, revenue, bookings)
         start_date: Start date for report (ISO format or natural language)
         end_date: End date for report (ISO format or natural language)
@@ -200,7 +204,8 @@ async def generate_platform_report(
             e,
             "platform report",
             logger,
-            "Platform report endpoint is not available. This feature may require new Mobile API endpoints.",
+            "Platform report endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in generate_platform_report: {e}")

@@ -4,8 +4,10 @@ import logging
 from functools import wraps
 from typing import Any, Callable, Dict, List, Optional
 
+from fastmcp import Context
+from fastmcp.server.dependencies import get_access_token
+
 from mcp_server.api.client import APIError, BaseAPIClient
-from mcp_server.auth.jwt_handler import JWTHandler
 from mcp_server.config import settings
 
 logger = logging.getLogger(__name__)
@@ -69,32 +71,78 @@ def extract_user_roles(profile: Dict[str, Any]) -> List[str]:
     return roles
 
 
+def _extract_token_from_context(ctx: Optional[Context]) -> Optional[str]:
+    """
+    Extract authentication token from FastMCP context.
+
+    FastMCP injects Context via dependency injection. The token can be obtained:
+    1. From FastMCP's get_access_token() function (OAuth/Bearer auth)
+    2. From context state (set by middleware or client)
+    3. From environment variable fallback
+
+    Args:
+        ctx: FastMCP Context object (may be None)
+
+    Returns:
+        JWT token string or None
+    """
+    import os
+
+    # Try to get token from FastMCP's auth system
+    try:
+        access_token = get_access_token()
+        if access_token:
+            return access_token.token
+    except Exception:
+        # get_access_token may fail outside of request context
+        pass
+
+    # Try to get token from context state
+    if ctx:
+        token = ctx.get_state("access_token") or ctx.get_state("token")
+        if token:
+            return token
+
+    # Fallback to environment variable (for testing/CLI usage)
+    return os.getenv("KANOPARTY_ACCESS_TOKEN")
+
+
 def require_role(allowed_roles: List[str]):
     """
     Decorator to require specific user roles.
+
+    This decorator works with FastMCP's dependency injection. The decorated function
+    should have a `ctx: Context` parameter to receive the FastMCP context.
 
     Args:
         allowed_roles: List of allowed roles
 
     Example:
         @require_role([UserRoles.ADMIN, UserRoles.MANAGER])
-        async def admin_or_manager_tool(context, ...):
+        async def admin_or_manager_tool(ctx: Context, ...):
             ...
     """
 
     def decorator(func: Callable) -> Callable:
         @wraps(func)
         async def wrapper(*args, **kwargs):
-            # Extract context from args or kwargs
-            context = kwargs.get("context") or (args[0] if args else {})
-            if not isinstance(context, dict):
-                # If first arg is not a dict, try to get context from it
-                context = getattr(context, "__dict__", {})
+            # Extract Context from kwargs (FastMCP injects it based on type hint)
+            ctx: Optional[Context] = kwargs.get("ctx")
 
-            # Extract token from context
-            token = JWTHandler.extract_token_from_context(context)
+            # Also check args for Context (backup)
+            if not ctx:
+                for arg in args:
+                    if isinstance(arg, Context):
+                        ctx = arg
+                        break
+
+            # Extract token
+            token = _extract_token_from_context(ctx)
             if not token:
-                raise PermissionError("No authentication token provided")
+                raise PermissionError(
+                    "No authentication token provided. "
+                    "Please ensure you are authenticated with a valid token."
+                )
 
             # Create API client with token
             api_client = BaseAPIClient(access_token=token)
@@ -129,37 +177,41 @@ def require_venue_access(venue_slug_param: str = "venue_slug"):
     """
     Decorator to require venue access (for managers).
 
+    This decorator works with FastMCP's dependency injection. The decorated function
+    should have a `ctx: Context` parameter to receive the FastMCP context.
+
     Args:
         venue_slug_param: Name of parameter containing venue slug
 
     Example:
         @require_venue_access("venue_slug")
-        async def manager_venue_tool(context, venue_slug, ...):
+        async def manager_venue_tool(ctx: Context, venue_slug: str, ...):
             ...
     """
 
     def decorator(func: Callable) -> Callable:
         @wraps(func)
         async def wrapper(*args, **kwargs):
-            # Extract context
-            context = kwargs.get("context") or (args[0] if args else {})
-            if not isinstance(context, dict):
-                context = getattr(context, "__dict__", {})
+            # Extract Context from kwargs (FastMCP injects it based on type hint)
+            ctx: Optional[Context] = kwargs.get("ctx")
 
-            # Extract token
-            token = JWTHandler.extract_token_from_context(context)
-            if not token:
-                raise PermissionError("No authentication token provided")
-
-            # Get venue slug from kwargs or args
-            venue_slug = kwargs.get(venue_slug_param)
-            if not venue_slug and args:
-                # Try to find venue_slug in args (after context)
-                for arg in args[1:]:
-                    if isinstance(arg, str):
-                        venue_slug = arg
+            # Also check args for Context (backup)
+            if not ctx:
+                for arg in args:
+                    if isinstance(arg, Context):
+                        ctx = arg
                         break
 
+            # Extract token
+            token = _extract_token_from_context(ctx)
+            if not token:
+                raise PermissionError(
+                    "No authentication token provided. "
+                    "Please ensure you are authenticated with a valid token."
+                )
+
+            # Get venue slug from kwargs
+            venue_slug = kwargs.get(venue_slug_param)
             if not venue_slug:
                 raise ValueError(f"Venue slug parameter '{venue_slug_param}' is required")
 

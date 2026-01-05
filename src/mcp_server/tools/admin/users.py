@@ -3,6 +3,8 @@
 import logging
 from typing import Any, Dict, Optional
 
+from fastmcp import Context
+
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
 from mcp_server.utils.error_handlers import handle_api_error
@@ -14,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 @require_role([UserRoles.ADMIN])
 async def get_user_by_email(
-    context: Dict[str, Any],
+    ctx: Context,
     email: str,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -23,7 +25,7 @@ async def get_user_by_email(
     Find a user by email address.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         email: User's email address
 
     Returns:
@@ -61,7 +63,7 @@ async def get_user_by_email(
 
 @require_role([UserRoles.ADMIN])
 async def list_users(
-    context: Dict[str, Any],
+    ctx: Context,
     role: Optional[str] = None,
     search: Optional[str] = None,
     page: Optional[int] = None,
@@ -73,7 +75,7 @@ async def list_users(
     List users with filtering options.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         role: Filter by role (manager, partner, customer)
         search: Search term (email, name)
         page: Page number for pagination
@@ -109,7 +111,8 @@ async def list_users(
             e,
             "user listing",
             logger,
-            "User listing endpoint is not available. This feature may require new Mobile API endpoints.",
+            "User listing endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in list_users: {e}")
@@ -118,7 +121,7 @@ async def list_users(
 
 @require_role([UserRoles.ADMIN])
 async def get_user_details(
-    context: Dict[str, Any],
+    ctx: Context,
     user_id: str,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
@@ -127,7 +130,7 @@ async def get_user_details(
     Get detailed user information.
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
         user_id: User ID or email
 
     Returns:
@@ -140,7 +143,7 @@ async def get_user_details(
     try:
         # Try to get user by ID or email
         if validate_email(user_id):
-            return await get_user_by_email(context, user_id, api_client, user_profile)
+            return await get_user_by_email(ctx, user_id, api_client, user_profile)
 
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get(f"/admin/users/{user_id}/")
@@ -163,7 +166,7 @@ async def get_user_details(
 
 @require_role([UserRoles.ADMIN])
 async def get_user_statistics(
-    context: Dict[str, Any],
+    ctx: Context,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
 ) -> str:
@@ -171,7 +174,7 @@ async def get_user_statistics(
     Get user statistics (total users, active users, new registrations).
 
     Args:
-        context: MCP context (contains authentication token)
+        ctx: FastMCP context (injected by FastMCP)
 
     Returns:
         User statistics summary
@@ -190,7 +193,8 @@ async def get_user_statistics(
             e,
             "user statistics",
             logger,
-            "User statistics endpoint is not available. This feature may require new Mobile API endpoints.",
+            "User statistics endpoint is not available. "
+            "This feature may require new Mobile API endpoints.",
         )
     except Exception as e:
         logger.error(f"Unexpected error in get_user_statistics: {e}")
