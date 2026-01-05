@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/app
+      - poetry-cache:/root/.cache/pypoetry
+    environment:
+      - KANOPARTY_API_BASE_URL=${KANOPARTY_API_BASE_URL:-https://kanoparty.gr/api/v1/mobile}
+      - KANOPARTY_API_TIMEOUT=${KANOPARTY_API_TIMEOUT:-30}
+      - KANOPARTY_LOG_LEVEL=${KANOPARTY_LOG_LEVEL:-INFO}
+      - KANOPARTY_SERVER_NAME=${KANOPARTY_SERVER_NAME:-KanoParty MCP Server}
+      - KANOPARTY_SERVER_VERSION=${KANOPARTY_SERVER_VERSION:-0.1.0}
+      - KANOPARTY_JWT_SECRET_KEY=${KANOPARTY_JWT_SECRET_KEY:-}
+    env_file:
+      - .env
+    working_dir: /app
+    command: poetry run python -m mcp_server.main
+    stdin_open: true
+    tty: true
+
+volumes:
+  poetry-cache:
+
