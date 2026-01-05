@@ -5,8 +5,9 @@ from typing import Any, Dict, Optional
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
-from mcp_server.utils.formatters import format_error_message, format_statistics
-from mcp_server.utils.parsers import parse_date
+from mcp_server.utils.error_handlers import handle_api_error
+from mcp_server.utils.formatters import format_statistics
+from mcp_server.utils.parsers import parse_date_param
 
 logger = logging.getLogger(__name__)
 
@@ -46,17 +47,9 @@ async def list_quote_requests(
         if status:
             params["status"] = status
         if start_date:
-            parsed_date = parse_date(start_date)
-            if parsed_date:
-                params["start_date"] = parsed_date.isoformat()
-            else:
-                params["start_date"] = start_date
+            params["start_date"] = parse_date_param(start_date) or start_date
         if end_date:
-            parsed_date = parse_date(end_date)
-            if parsed_date:
-                params["end_date"] = parsed_date.isoformat()
-            else:
-                params["end_date"] = end_date
+            params["end_date"] = parse_date_param(end_date) or end_date
         if partner_email:
             params["partner_email"] = partner_email
         if page:
@@ -81,10 +74,12 @@ async def list_quote_requests(
 
         return "\n".join(lines)
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "Quote request listing endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error listing quote requests: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "quote request listing",
+            logger,
+            "Quote request listing endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in list_quote_requests: {e}")
         return f"An error occurred while listing quote requests: {str(e)}"
@@ -133,10 +128,12 @@ async def get_quote_request_details(
     except NotFoundError:
         return f"Quote request with ID '{quote_request_id}' not found."
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return f"Quote request with ID '{quote_request_id}' not found."
-        logger.error(f"Error fetching quote request details: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "quote request details",
+            logger,
+            f"Quote request with ID '{quote_request_id}' not found.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_quote_request_details: {e}")
         return f"An error occurred while fetching quote request details: {str(e)}"
@@ -167,17 +164,9 @@ async def get_quote_request_statistics(
     try:
         params = {}
         if start_date:
-            parsed_date = parse_date(start_date)
-            if parsed_date:
-                params["start_date"] = parsed_date.isoformat()
-            else:
-                params["start_date"] = start_date
+            params["start_date"] = parse_date_param(start_date) or start_date
         if end_date:
-            parsed_date = parse_date(end_date)
-            if parsed_date:
-                params["end_date"] = parsed_date.isoformat()
-            else:
-                params["end_date"] = end_date
+            params["end_date"] = parse_date_param(end_date) or end_date
 
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/quote-requests/statistics/", params=params)
@@ -185,10 +174,12 @@ async def get_quote_request_statistics(
 
         return format_statistics(stats)
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "Quote request statistics endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error fetching quote request statistics: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "quote request statistics",
+            logger,
+            "Quote request statistics endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_quote_request_statistics: {e}")
         return f"An error occurred while fetching quote request statistics: {str(e)}"

@@ -5,12 +5,8 @@ from typing import Any, Dict, Optional
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
-from mcp_server.utils.formatters import (
-    format_error_message,
-    format_statistics,
-    format_venue,
-    format_venue_list,
-)
+from mcp_server.utils.error_handlers import handle_api_error
+from mcp_server.utils.formatters import format_statistics, format_venue, format_venue_list
 from mcp_server.utils.parsers import parse_search_query
 
 logger = logging.getLogger(__name__)
@@ -66,10 +62,12 @@ async def list_venues(
 
         return format_venue_list(venues)
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "Venue listing endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error listing venues: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "venue listing",
+            logger,
+            "Venue listing endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in list_venues: {e}")
         return f"An error occurred while listing venues: {str(e)}"
@@ -105,10 +103,12 @@ async def get_venue_details(
     except NotFoundError:
         return f"Venue with slug '{venue_slug}' not found."
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return f"Venue with slug '{venue_slug}' not found."
-        logger.error(f"Error fetching venue details: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "venue details",
+            logger,
+            f"Venue with slug '{venue_slug}' not found.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_venue_details: {e}")
         return f"An error occurred while fetching venue details: {str(e)}"
@@ -145,10 +145,12 @@ async def get_venue_statistics(
 
         return format_statistics(stats)
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "Venue statistics endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error fetching venue statistics: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "venue statistics",
+            logger,
+            "Venue statistics endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_venue_statistics: {e}")
         return f"An error occurred while fetching venue statistics: {str(e)}"

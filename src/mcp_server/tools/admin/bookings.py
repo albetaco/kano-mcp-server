@@ -5,13 +5,9 @@ from typing import Any, Dict, Optional
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
-from mcp_server.utils.formatters import (
-    format_booking,
-    format_booking_list,
-    format_error_message,
-    format_statistics,
-)
-from mcp_server.utils.parsers import parse_date
+from mcp_server.utils.error_handlers import handle_api_error
+from mcp_server.utils.formatters import format_booking, format_booking_list, format_statistics
+from mcp_server.utils.parsers import parse_date_param
 
 logger = logging.getLogger(__name__)
 
@@ -82,10 +78,12 @@ async def list_bookings(
 
         return format_booking_list(bookings)
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "Booking listing endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error listing bookings: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "booking listing",
+            logger,
+            "Booking listing endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in list_bookings: {e}")
         return f"An error occurred while listing bookings: {str(e)}"
@@ -121,10 +119,12 @@ async def get_booking_details(
     except NotFoundError:
         return f"Booking with ID '{booking_id}' not found."
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return f"Booking with ID '{booking_id}' not found."
-        logger.error(f"Error fetching booking details: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "booking details",
+            logger,
+            f"Booking with ID '{booking_id}' not found.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_booking_details: {e}")
         return f"An error occurred while fetching booking details: {str(e)}"
@@ -155,17 +155,9 @@ async def get_booking_statistics(
     try:
         params = {}
         if start_date:
-            parsed_date = parse_date(start_date)
-            if parsed_date:
-                params["start_date"] = parsed_date.isoformat()
-            else:
-                params["start_date"] = start_date
+            params["start_date"] = parse_date_param(start_date) or start_date
         if end_date:
-            parsed_date = parse_date(end_date)
-            if parsed_date:
-                params["end_date"] = parsed_date.isoformat()
-            else:
-                params["end_date"] = end_date
+            params["end_date"] = parse_date_param(end_date) or end_date
 
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/bookings/statistics/", params=params)
@@ -173,10 +165,12 @@ async def get_booking_statistics(
 
         return format_statistics(stats)
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "Booking statistics endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error fetching booking statistics: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "booking statistics",
+            logger,
+            "Booking statistics endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_booking_statistics: {e}")
         return f"An error occurred while fetching booking statistics: {str(e)}"
@@ -213,17 +207,9 @@ async def get_payment_transactions(
     try:
         params = {}
         if start_date:
-            parsed_date = parse_date(start_date)
-            if parsed_date:
-                params["start_date"] = parsed_date.isoformat()
-            else:
-                params["start_date"] = start_date
+            params["start_date"] = parse_date_param(start_date) or start_date
         if end_date:
-            parsed_date = parse_date(end_date)
-            if parsed_date:
-                params["end_date"] = parsed_date.isoformat()
-            else:
-                params["end_date"] = end_date
+            params["end_date"] = parse_date_param(end_date) or end_date
         if status:
             params["status"] = status
         if page:
@@ -251,10 +237,12 @@ async def get_payment_transactions(
 
         return "\n".join(lines) if lines else "No transactions found."
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "Payment transactions endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error fetching payment transactions: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "payment transactions",
+            logger,
+            "Payment transactions endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_payment_transactions: {e}")
         return f"An error occurred while fetching payment transactions: {str(e)}"
