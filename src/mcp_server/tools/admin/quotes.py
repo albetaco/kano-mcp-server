@@ -47,9 +47,9 @@ async def list_quote_requests(
         if status:
             params["status"] = status
         if start_date:
-            params["start_date"] = parse_date_param(start_date) or start_date
+            params["start_date"] = parse_date_param(start_date)
         if end_date:
-            params["end_date"] = parse_date_param(end_date) or end_date
+            params["end_date"] = parse_date_param(end_date)
         if partner_email:
             params["partner_email"] = partner_email
         if page:
@@ -164,9 +164,9 @@ async def get_quote_request_statistics(
     try:
         params = {}
         if start_date:
-            params["start_date"] = parse_date_param(start_date) or start_date
+            params["start_date"] = parse_date_param(start_date)
         if end_date:
-            params["end_date"] = parse_date_param(end_date) or end_date
+            params["end_date"] = parse_date_param(end_date)
 
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/quote-requests/statistics/", params=params)

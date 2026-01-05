@@ -73,9 +73,9 @@ async def get_platform_statistics(
     try:
         params = {}
         if start_date:
-            params["start_date"] = parse_date_param(start_date) or start_date
+            params["start_date"] = parse_date_param(start_date)
         if end_date:
-            params["end_date"] = parse_date_param(end_date) or end_date
+            params["end_date"] = parse_date_param(end_date)
 
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/statistics/", params=params)
@@ -176,9 +176,9 @@ async def generate_platform_report(
     try:
         params = {"report_type": report_type}
         if start_date:
-            params["start_date"] = parse_date_param(start_date) or start_date
+            params["start_date"] = parse_date_param(start_date)
         if end_date:
-            params["end_date"] = parse_date_param(end_date) or end_date
+            params["end_date"] = parse_date_param(end_date)
 
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/reports/", params=params)

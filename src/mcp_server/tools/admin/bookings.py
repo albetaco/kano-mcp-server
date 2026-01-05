@@ -47,17 +47,9 @@ async def list_bookings(
     try:
         params = {}
         if start_date:
-            parsed_date = parse_date(start_date)
-            if parsed_date:
-                params["start_date"] = parsed_date.isoformat()
-            else:
-                params["start_date"] = start_date
+            params["start_date"] = parse_date_param(start_date)
         if end_date:
-            parsed_date = parse_date(end_date)
-            if parsed_date:
-                params["end_date"] = parsed_date.isoformat()
-            else:
-                params["end_date"] = end_date
+            params["end_date"] = parse_date_param(end_date)
         if status:
             params["status"] = status
         if venue_slug:
@@ -155,9 +147,9 @@ async def get_booking_statistics(
     try:
         params = {}
         if start_date:
-            params["start_date"] = parse_date_param(start_date) or start_date
+            params["start_date"] = parse_date_param(start_date)
         if end_date:
-            params["end_date"] = parse_date_param(end_date) or end_date
+            params["end_date"] = parse_date_param(end_date)
 
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/bookings/statistics/", params=params)
@@ -207,9 +199,9 @@ async def get_payment_transactions(
     try:
         params = {}
         if start_date:
-            params["start_date"] = parse_date_param(start_date) or start_date
+            params["start_date"] = parse_date_param(start_date)
         if end_date:
-            params["end_date"] = parse_date_param(end_date) or end_date
+            params["end_date"] = parse_date_param(end_date)
         if status:
             params["status"] = status
         if page:

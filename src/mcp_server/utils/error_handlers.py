@@ -1,5 +1,8 @@
 """Error handling utilities for admin tools."""
 
+import logging
+from typing import Optional
+
 from mcp_server.api.client import APIError
 from mcp_server.utils.formatters import format_error_message
 
@@ -7,8 +10,8 @@ from mcp_server.utils.formatters import format_error_message
 def handle_api_error(
     error: APIError,
     endpoint_name: str,
-    logger,
-    not_found_message: str = None,
+    logger: logging.Logger,
+    not_found_message: Optional[str] = None,
 ) -> str:
     """
     Handle API errors with consistent logic for 404/not found cases.
