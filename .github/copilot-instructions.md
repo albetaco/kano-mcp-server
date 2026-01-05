@@ -25,7 +25,8 @@ This is a FastMCP-based Model Context Protocol (MCP) server that provides AI ass
 - Line length: 100 characters
 - Use Black for formatting
 - Use isort with "black" profile for imports
-- Always run `make lint` before committing
+- **MANDATORY**: Always run `make lint` before committing - never skip this step
+- If linting fails, run `make format` and then `make lint` again
 
 ### Type Hints
 - Always use type hints for function parameters and return types
@@ -144,10 +145,12 @@ async def test_my_function():
 
 ## Docker Commands
 
-- `make install` - Install dependencies
+**IMPORTANT**: All Make commands use `docker compose` - never run commands directly outside Docker.
+
+- `make install` - Install dependencies (via docker compose)
 - `make build` - Build containers
 - `make up` - Start containers
-- `make test` - Run tests
-- `make lint` - Check formatting
-- `make format` - Format code
+- `make test` - Run tests (via docker compose)
+- `make lint` - Check formatting (via docker compose) - **MUST run before committing**
+- `make format` - Format code (via docker compose)
 

@@ -22,7 +22,9 @@ KanoParty MCP Server is a FastMCP-based Model Context Protocol server that provi
 - Use absolute imports, never relative imports
 
 ### Code Formatting
-- **ALWAYS run `make lint` before committing code**
+- **CRITICAL: ALWAYS run `make lint` before committing code**
+- **MANDATORY**: Never commit code without running `make lint` first
+- If linting fails, run `make format` to auto-fix issues
 - Use Black for code formatting (line length: 100)
 - Use isort for import sorting (profile: black)
 - Format code with `make format` before committing
@@ -53,7 +55,7 @@ src/mcp_server/
 1. **Start from fresh main**: `git checkout main && git pull origin main`
 2. **Create task branch**: `git checkout -b task/your-task-name`
 3. **Make changes and write tests**
-4. **Run linting**: `make lint`
+4. **MANDATORY: Run linting**: `make lint` (MUST pass before committing)
 5. **Format code**: `make format` (if linting fails)
 6. **Run tests**: `make test`
 7. **Commit and push**: Follow conventional commit format
@@ -95,16 +97,19 @@ src/mcp_server/
 
 ## Docker & Development
 
+- **CRITICAL**: All Make commands use `docker compose` - never run commands directly
 - Use `docker compose` for all development commands
-- Use `make` commands for common tasks
+- Use `make` commands for common tasks (all Make targets use docker-compose)
 - Never commit `.env` files
 - Use `.env.example` as a template
+- All development commands must run through Docker Compose
 
 ## Git Workflow
 
 - Use conventional commit format: `type(scope): description`
 - Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`
-- Always run `make lint` before committing
+- **MANDATORY: Always run `make lint` before committing - never skip this step**
+- If `make lint` fails, run `make format` and then `make lint` again
 - Write clear commit messages
 
 ## FastMCP Best Practices
