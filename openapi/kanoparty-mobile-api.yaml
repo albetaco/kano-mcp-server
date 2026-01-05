@@ -1,3 +1,12 @@
+# KanoParty Mobile API OpenAPI Specification
+# Source: https://www.kanoparty.gr/api/v1/mobile/schema/
+# Fetched: 2026-01-05T20:20:56Z
+# 
+# This file is auto-generated. Do not edit manually.
+# To update, run: ./scripts/fetch-openapi-spec.sh
+#
+---
+
 openapi: 3.0.3
 info:
   title: KanoParty Mobile API

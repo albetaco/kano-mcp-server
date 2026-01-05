@@ -12,6 +12,9 @@ from mcp_server.tools.manager import calendar as manager_calendar
 from mcp_server.tools.manager import notifications as manager_notifications
 from mcp_server.tools.manager import revenue as manager_revenue
 from mcp_server.tools.manager import venues as manager_venues
+from mcp_server.tools.partner import notifications as partner_notifications
+from mcp_server.tools.partner import quotes as partner_quotes
+from mcp_server.tools.partner import services as partner_services
 
 # Configure logging
 logging.basicConfig(
@@ -96,6 +99,25 @@ mcp.tool()(manager_revenue.analyze_venue_performance)
 # Manager Notification Tools
 mcp.tool()(manager_notifications.list_notifications)
 mcp.tool()(manager_notifications.mark_notification_read)
+
+# Register partner tools
+# Partner Quote Request Management Tools
+mcp.tool()(partner_quotes.list_quote_requests)
+mcp.tool()(partner_quotes.get_quote_request_details)
+mcp.tool()(partner_quotes.accept_quote_request)
+mcp.tool()(partner_quotes.reject_quote_request)
+mcp.tool()(partner_quotes.get_quote_request_statistics)
+
+# Partner Service Management Tools
+mcp.tool()(partner_services.list_services)
+mcp.tool()(partner_services.get_service_details)
+mcp.tool()(partner_services.create_service)
+mcp.tool()(partner_services.update_service)
+mcp.tool()(partner_services.delete_service)
+
+# Partner Notification Tools
+mcp.tool()(partner_notifications.list_notifications)
+mcp.tool()(partner_notifications.mark_notification_read)
 
 
 def main():
