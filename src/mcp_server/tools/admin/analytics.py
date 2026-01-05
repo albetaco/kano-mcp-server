@@ -8,8 +8,9 @@ from mcp_server.api.generated import Client as GeneratedClient
 from mcp_server.api.generated.api.core import health_retrieve
 from mcp_server.auth.permissions import UserRoles, require_role
 from mcp_server.config import settings
-from mcp_server.utils.formatters import format_error_message, format_statistics
-from mcp_server.utils.parsers import parse_date
+from mcp_server.utils.error_handlers import handle_api_error
+from mcp_server.utils.formatters import format_statistics
+from mcp_server.utils.parsers import parse_date_param
 
 logger = logging.getLogger(__name__)
 
@@ -72,17 +73,9 @@ async def get_platform_statistics(
     try:
         params = {}
         if start_date:
-            parsed_date = parse_date(start_date)
-            if parsed_date:
-                params["start_date"] = parsed_date.isoformat()
-            else:
-                params["start_date"] = start_date
+            params["start_date"] = parse_date_param(start_date)
         if end_date:
-            parsed_date = parse_date(end_date)
-            if parsed_date:
-                params["end_date"] = parsed_date.isoformat()
-            else:
-                params["end_date"] = end_date
+            params["end_date"] = parse_date_param(end_date)
 
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/statistics/", params=params)
@@ -90,10 +83,12 @@ async def get_platform_statistics(
 
         return format_statistics(stats)
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "Platform statistics endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error fetching platform statistics: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "platform statistics",
+            logger,
+            "Platform statistics endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_platform_statistics: {e}")
         return f"An error occurred while fetching platform statistics: {str(e)}"
@@ -143,10 +138,12 @@ async def get_api_errors(
 
         return "\n".join(lines)
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "API errors endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error fetching API errors: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "API errors",
+            logger,
+            "API errors endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_api_errors: {e}")
         return f"An error occurred while fetching API errors: {str(e)}"
@@ -179,17 +176,9 @@ async def generate_platform_report(
     try:
         params = {"report_type": report_type}
         if start_date:
-            parsed_date = parse_date(start_date)
-            if parsed_date:
-                params["start_date"] = parsed_date.isoformat()
-            else:
-                params["start_date"] = start_date
+            params["start_date"] = parse_date_param(start_date)
         if end_date:
-            parsed_date = parse_date(end_date)
-            if parsed_date:
-                params["end_date"] = parsed_date.isoformat()
-            else:
-                params["end_date"] = end_date
+            params["end_date"] = parse_date_param(end_date)
 
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/reports/", params=params)
@@ -207,10 +196,12 @@ async def generate_platform_report(
 
         return "\n".join(lines)
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "Platform report endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error generating platform report: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "platform report",
+            logger,
+            "Platform report endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in generate_platform_report: {e}")
         return f"An error occurred while generating platform report: {str(e)}"

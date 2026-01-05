@@ -5,12 +5,8 @@ from typing import Any, Dict, Optional
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
-from mcp_server.utils.formatters import (
-    format_error_message,
-    format_statistics,
-    format_user,
-    format_user_list,
-)
+from mcp_server.utils.error_handlers import handle_api_error
+from mcp_server.utils.formatters import format_statistics, format_user, format_user_list
 from mcp_server.utils.validators import validate_email
 
 logger = logging.getLogger(__name__)
@@ -52,10 +48,12 @@ async def get_user_by_email(
     except NotFoundError:
         return f"User with email '{email}' not found."
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return f"User with email '{email}' not found."
-        logger.error(f"Error fetching user by email: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "user by email",
+            logger,
+            f"User with email '{email}' not found.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_user_by_email: {e}")
         return f"An error occurred while fetching user: {str(e)}"
@@ -107,10 +105,12 @@ async def list_users(
 
         return format_user_list(users)
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "User listing endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error listing users: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "user listing",
+            logger,
+            "User listing endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in list_users: {e}")
         return f"An error occurred while listing users: {str(e)}"
@@ -150,10 +150,12 @@ async def get_user_details(
     except NotFoundError:
         return f"User with ID '{user_id}' not found."
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return f"User with ID '{user_id}' not found."
-        logger.error(f"Error fetching user details: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "user details",
+            logger,
+            f"User with ID '{user_id}' not found.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_user_details: {e}")
         return f"An error occurred while fetching user details: {str(e)}"
@@ -184,10 +186,12 @@ async def get_user_statistics(
 
         return format_statistics(stats)
     except APIError as e:
-        if "404" in str(e) or "not found" in str(e).lower():
-            return "User statistics endpoint is not available. This feature may require new Mobile API endpoints."
-        logger.error(f"Error fetching user statistics: {e}")
-        return format_error_message(e)
+        return handle_api_error(
+            e,
+            "user statistics",
+            logger,
+            "User statistics endpoint is not available. This feature may require new Mobile API endpoints.",
+        )
     except Exception as e:
         logger.error(f"Unexpected error in get_user_statistics: {e}")
         return f"An error occurred while fetching user statistics: {str(e)}"
