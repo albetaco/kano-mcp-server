@@ -196,4 +196,3 @@ def require_venue_access(venue_slug_param: str = "venue_slug"):
         return wrapper
 
     return decorator
-
