@@ -139,8 +139,38 @@ The project includes a Makefile with convenient commands:
 - `make shell` - Open shell in container
 - `make logs` - View container logs
 - `make clean` - Clean up containers and volumes
+- `make fetch-openapi-spec` - Fetch latest OpenAPI spec from KanoParty
+- `make generate-client` - Generate Python client from OpenAPI spec
+- `make update-openapi` - Fetch spec and generate client
 
 See [Docker Setup Guide](docs/docker-setup.md) for detailed documentation.
+
+## OpenAPI Client Generation
+
+The project uses OpenAPI specifications to generate type-safe Python clients for the KanoParty Mobile API.
+
+### Quick Start
+
+```bash
+# Fetch the latest OpenAPI spec and generate client
+make update-openapi
+```
+
+### Manual Steps
+
+1. **Fetch the OpenAPI spec:**
+   ```bash
+   make fetch-openapi-spec
+   ```
+
+2. **Generate the Python client:**
+   ```bash
+   make generate-client
+   ```
+
+The generated client is located in `src/mcp_server/api/generated/` and provides type-safe access to all KanoParty Mobile API endpoints.
+
+See [OpenAPI Documentation](openapi/README.md) for detailed information.
 
 ## Project Structure
 
@@ -153,7 +183,14 @@ kano-mcp-server/
 │       ├── config.py            # Configuration management
 │       ├── auth/                 # Authentication & authorization
 │       ├── api/                  # API client classes
+│       │   └── generated/        # Generated OpenAPI client (auto-generated)
 │       └── utils/                # Utility functions
+├── openapi/                      # OpenAPI specifications
+│   ├── kanoparty-mobile-api.yaml  # KanoParty Mobile API spec
+│   └── README.md                 # OpenAPI documentation
+├── scripts/                      # Utility scripts
+│   ├── fetch-openapi-spec.sh     # Fetch OpenAPI spec
+│   └── generate-client.sh        # Generate Python client
 ├── tests/                        # Test suite
 ├── docs/                         # Documentation
 │   ├── docker-setup.md          # Docker setup guide
@@ -171,5 +208,6 @@ kano-mcp-server/
 
 - [Docker Setup Guide](docs/docker-setup.md) - Detailed Docker setup and usage
 - [Architecture Documentation](docs/architecture.md) - System architecture overview
+- [OpenAPI Documentation](openapi/README.md) - OpenAPI spec and client generation
 - [Product & Technical Plan](docs/kanoparty-mcp-server-ticket.md) - Full project plan
 - [Epic #1](https://github.com/albetaco/kano-mcp-server/issues/1) - Main Epic issue
