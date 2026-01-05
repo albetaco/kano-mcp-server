@@ -19,7 +19,7 @@ class UserRoles:
     CUSTOMER = "customer"
 
 
-def get_user_profile(api_client: BaseAPIClient) -> Dict[str, Any]:
+async def get_user_profile(api_client: BaseAPIClient) -> Dict[str, Any]:
     """
     Get user profile from Mobile API.
 
@@ -33,7 +33,7 @@ def get_user_profile(api_client: BaseAPIClient) -> Dict[str, Any]:
         APIError: If API request fails
     """
     try:
-        response = api_client.get("/auth/user-profile/")
+        response = await api_client.get("/auth/user-profile/")
         return response.data
     except APIError as e:
         logger.error(f"Failed to get user profile: {e}")
@@ -101,7 +101,7 @@ def require_role(allowed_roles: List[str]):
 
             try:
                 # Get user profile
-                profile = get_user_profile(api_client)
+                profile = await get_user_profile(api_client)
                 user_roles = extract_user_roles(profile)
 
                 # Check if user has required role
@@ -170,7 +170,7 @@ def require_venue_access(venue_slug_param: str = "venue_slug"):
 
             try:
                 # Get user profile
-                profile = get_user_profile(api_client)
+                profile = await get_user_profile(api_client)
                 user_roles = extract_user_roles(profile)
 
                 # Check if user is manager
