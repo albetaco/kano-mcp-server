@@ -4,7 +4,7 @@ import re
 from datetime import datetime, timedelta
 from typing import Any, Dict, Optional
 
-logger = None
+from dateutil.relativedelta import relativedelta
 
 
 def parse_date(date_str: Optional[str]) -> Optional[datetime]:
@@ -40,11 +40,9 @@ def parse_date(date_str: Optional[str]) -> Optional[datetime]:
     elif date_str == "last week":
         return (now - timedelta(weeks=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     elif date_str == "next month":
-        # Approximate: add 30 days
-        return (now + timedelta(days=30)).replace(hour=0, minute=0, second=0, microsecond=0)
+        return (now + relativedelta(months=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     elif date_str == "last month":
-        # Approximate: subtract 30 days
-        return (now - timedelta(days=30)).replace(hour=0, minute=0, second=0, microsecond=0)
+        return (now - relativedelta(months=1)).replace(hour=0, minute=0, second=0, microsecond=0)
 
     # Try ISO format
     try:
@@ -114,6 +112,27 @@ def parse_date_range(date_range_str: Optional[str]) -> Optional[Dict[str, dateti
             return {"start": start, "end": end}
 
     return None
+
+
+def parse_date_param(date_str: Optional[str]) -> Optional[str]:
+    """
+    Parse date string and return ISO format string for API parameters.
+
+    This utility function reduces code duplication across admin tools.
+
+    Args:
+        date_str: Date string to parse (ISO format or natural language)
+
+    Returns:
+        ISO format date string or None if parsing fails
+    """
+    if not date_str:
+        return None
+
+    parsed_date = parse_date(date_str)
+    if parsed_date:
+        return parsed_date.isoformat()
+    return date_str  # Return original if parsing fails
 
 
 def parse_search_query(query: Optional[str]) -> Dict[str, Any]:

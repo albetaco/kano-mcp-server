@@ -6,6 +6,7 @@ import sys
 from fastmcp import FastMCP
 
 from mcp_server.config import settings
+from mcp_server.tools.admin import analytics, bookings, quotes, users, venues
 
 # Configure logging
 logging.basicConfig(
@@ -31,8 +32,6 @@ async def health_check() -> str:
 
 
 # Register admin tools
-from mcp_server.tools.admin import analytics, bookings, quotes, users, venues
-
 # User Management Tools
 mcp.tool()(users.get_user_by_email)
 mcp.tool()(users.list_users)

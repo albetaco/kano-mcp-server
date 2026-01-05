@@ -1,6 +1,6 @@
 """Response formatting utilities."""
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 
 def format_user(user_data: Dict[str, Any]) -> str:

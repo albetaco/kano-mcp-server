@@ -5,7 +5,8 @@ from typing import Any, Dict, Optional
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
-from mcp_server.utils.formatters import format_error_message
+from mcp_server.utils.formatters import format_error_message, format_statistics
+from mcp_server.utils.parsers import parse_date
 
 logger = logging.getLogger(__name__)
 
@@ -45,16 +46,12 @@ async def list_quote_requests(
         if status:
             params["status"] = status
         if start_date:
-            from mcp_server.utils.parsers import parse_date
-
             parsed_date = parse_date(start_date)
             if parsed_date:
                 params["start_date"] = parsed_date.isoformat()
             else:
                 params["start_date"] = start_date
         if end_date:
-            from mcp_server.utils.parsers import parse_date
-
             parsed_date = parse_date(end_date)
             if parsed_date:
                 params["end_date"] = parsed_date.isoformat()
@@ -170,16 +167,12 @@ async def get_quote_request_statistics(
     try:
         params = {}
         if start_date:
-            from mcp_server.utils.parsers import parse_date
-
             parsed_date = parse_date(start_date)
             if parsed_date:
                 params["start_date"] = parsed_date.isoformat()
             else:
                 params["start_date"] = start_date
         if end_date:
-            from mcp_server.utils.parsers import parse_date
-
             parsed_date = parse_date(end_date)
             if parsed_date:
                 params["end_date"] = parsed_date.isoformat()
@@ -189,8 +182,6 @@ async def get_quote_request_statistics(
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/quote-requests/statistics/", params=params)
         stats = response.data
-
-        from mcp_server.utils.formatters import format_statistics
 
         return format_statistics(stats)
     except APIError as e:

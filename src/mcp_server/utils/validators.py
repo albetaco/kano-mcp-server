@@ -3,10 +3,18 @@
 import re
 from typing import Any, Dict, Optional
 
+from mcp_server.utils.parsers import parse_date
+
 
 def validate_email(email: Optional[str]) -> bool:
     """
     Validate email address format.
+
+    NOTE: This is a deliberately simplified email validation pattern.
+    It does not support all RFC-compliant email formats, such as quoted
+    local parts (e.g., '"user@domain"@example.com') or IP-literal
+    domains (e.g., 'user@[192.0.2.1]'). For strict validation, use a
+    dedicated email validation library.
 
     Args:
         email: Email address string
@@ -34,8 +42,6 @@ def validate_date_range(start_date: Optional[str], end_date: Optional[str]) -> b
     """
     if not start_date or not end_date:
         return True  # If either is missing, let the parser handle it
-
-    from mcp_server.utils.parsers import parse_date
 
     start = parse_date(start_date)
     end = parse_date(end_date)

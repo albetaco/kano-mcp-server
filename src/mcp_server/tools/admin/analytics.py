@@ -5,9 +5,11 @@ from typing import Any, Dict, Optional
 
 from mcp_server.api.client import APIError
 from mcp_server.api.generated import Client as GeneratedClient
-from mcp_server.api.generated.api.core.health_retrieve import asyncio as health_check_async
+from mcp_server.api.generated.api.core import health_retrieve
 from mcp_server.auth.permissions import UserRoles, require_role
+from mcp_server.config import settings
 from mcp_server.utils.formatters import format_error_message, format_statistics
+from mcp_server.utils.parsers import parse_date
 
 logger = logging.getLogger(__name__)
 
@@ -32,13 +34,11 @@ async def check_system_health(
     """
     try:
         # Use the generated client for health check (no auth required)
-        from mcp_server.config import settings
-
         generated_client = GeneratedClient(base_url=settings.api_url)
-        health_data = await health_check_async(client=generated_client)
+        response = await health_retrieve.asyncio_detailed(client=generated_client)
 
-        if health_data:
-            status = health_data.status if hasattr(health_data, "status") else "unknown"
+        if response.parsed:
+            status = response.parsed.status if hasattr(response.parsed, "status") else "unknown"
             return f"System health: {status}\nAPI is operational."
         else:
             return "System health check completed. API is operational."
@@ -72,16 +72,12 @@ async def get_platform_statistics(
     try:
         params = {}
         if start_date:
-            from mcp_server.utils.parsers import parse_date
-
             parsed_date = parse_date(start_date)
             if parsed_date:
                 params["start_date"] = parsed_date.isoformat()
             else:
                 params["start_date"] = start_date
         if end_date:
-            from mcp_server.utils.parsers import parse_date
-
             parsed_date = parse_date(end_date)
             if parsed_date:
                 params["end_date"] = parsed_date.isoformat()
@@ -183,16 +179,12 @@ async def generate_platform_report(
     try:
         params = {"report_type": report_type}
         if start_date:
-            from mcp_server.utils.parsers import parse_date
-
             parsed_date = parse_date(start_date)
             if parsed_date:
                 params["start_date"] = parsed_date.isoformat()
             else:
                 params["start_date"] = start_date
         if end_date:
-            from mcp_server.utils.parsers import parse_date
-
             parsed_date = parse_date(end_date)
             if parsed_date:
                 params["end_date"] = parsed_date.isoformat()

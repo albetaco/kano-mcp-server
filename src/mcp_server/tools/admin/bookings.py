@@ -5,8 +5,13 @@ from typing import Any, Dict, Optional
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
-from mcp_server.utils.formatters import format_booking, format_booking_list, format_error_message
-from mcp_server.utils.parsers import parse_date, parse_date_range
+from mcp_server.utils.formatters import (
+    format_booking,
+    format_booking_list,
+    format_error_message,
+    format_statistics,
+)
+from mcp_server.utils.parsers import parse_date
 
 logger = logging.getLogger(__name__)
 
@@ -165,8 +170,6 @@ async def get_booking_statistics(
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/bookings/statistics/", params=params)
         stats = response.data
-
-        from mcp_server.utils.formatters import format_statistics
 
         return format_statistics(stats)
     except APIError as e:
