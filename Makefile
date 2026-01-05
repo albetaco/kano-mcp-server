@@ -38,3 +38,11 @@ logs: ## View container logs
 clean: ## Clean up containers, volumes, and images
 	docker compose down -v --rmi local
 
+fetch-openapi-spec: ## Fetch latest OpenAPI spec from KanoParty
+	docker compose run --rm mcp-server ./scripts/fetch-openapi-spec.sh
+
+generate-client: ## Generate Python client from OpenAPI spec
+	docker compose run --rm mcp-server ./scripts/generate-client.sh
+
+update-openapi: fetch-openapi-spec generate-client ## Fetch spec and generate client
+
