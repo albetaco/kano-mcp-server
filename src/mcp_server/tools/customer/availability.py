@@ -1,5 +1,6 @@
 """Customer availability checking tools."""
 
+import asyncio
 import logging
 from typing import Any, Dict, List, Optional
 
@@ -192,22 +193,24 @@ async def check_multiple_venues_availability(
             return "Please limit your request to 10 venues at a time."
 
         parsed_date = parse_date_param(date)
-        results = []
 
-        for slug in slugs:
+        async def fetch_venue_availability(slug: str) -> Dict[str, Any]:
+            """Fetch availability for a single venue."""
             try:
                 params = {"date": parsed_date or date}
                 if guest_count:
                     params["guest_count"] = guest_count
-
                 response = await api_client.get(f"/venues/{slug}/availability/", params=params)
-                results.append({"venue_slug": slug, "available": True, "data": response.data})
+                return {"venue_slug": slug, "available": True, "data": response.data}
             except NotFoundError:
-                results.append({"venue_slug": slug, "available": False, "error": "Not found"})
+                return {"venue_slug": slug, "available": False, "error": "Not found"}
             except APIError as e:
-                results.append({"venue_slug": slug, "available": False, "error": str(e)})
+                return {"venue_slug": slug, "available": False, "error": str(e)}
 
-        return format_multiple_availability(results, parsed_date or date)
+        # Fetch all venues concurrently for better performance
+        results = await asyncio.gather(*[fetch_venue_availability(slug) for slug in slugs])
+
+        return format_multiple_availability(list(results), parsed_date or date)
     except Exception as e:
         logger.error(f"Unexpected error in check_multiple_venues_availability: {e}")
         return f"An error occurred while checking availability: {str(e)}"
@@ -323,7 +326,10 @@ def format_space_availability(
         if "capacity" in space:
             lines.append(f"  👥 Capacity: {space['capacity']}")
         if "description" in space:
-            lines.append(f"  📝 {space['description'][:100]}...")
+            description = str(space["description"])
+            if len(description) > 100:
+                description = f"{description[:100]}..."
+            lines.append(f"  📝 {description}")
 
     # Availability status
     is_available = availability.get("available", availability.get("is_available", False))
@@ -367,7 +373,6 @@ def format_multiple_availability(results: List[Dict[str, Any]], date: str) -> st
     unavailable_venues = []
 
     for result in results:
-        venue = result["venue_slug"]
         if result.get("available") and not result.get("error"):
             available_venues.append(result)
         else:

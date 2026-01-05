@@ -8,6 +8,7 @@ from fastmcp import Context
 from mcp_server.api.client import APIError
 from mcp_server.auth.permissions import UserRoles, require_role
 from mcp_server.utils.error_handlers import handle_api_error
+from mcp_server.utils.validators import is_valid_email
 
 logger = logging.getLogger(__name__)
 
@@ -92,8 +93,8 @@ async def update_profile(
         if email is not None:
             if not email.strip():
                 return "Email cannot be empty."
-            # Basic email validation
-            if "@" not in email or "." not in email:
+            # Use proper email validation
+            if not is_valid_email(email.strip()):
                 return "Please provide a valid email address."
             data["email"] = email.strip().lower()
 
@@ -204,7 +205,10 @@ def format_profile(profile: Dict[str, Any]) -> str:
 
     # Account dates
     if "date_joined" in profile:
-        lines.append(f"\n📅 **Member since:** {profile['date_joined'][:10]}")
+        date_joined = str(profile["date_joined"])
+        # Safely extract date portion (YYYY-MM-DD)
+        date_str = date_joined[:10] if len(date_joined) >= 10 else date_joined
+        lines.append(f"\n📅 **Member since:** {date_str}")
 
     # Verification status
     if "email_verified" in profile:
