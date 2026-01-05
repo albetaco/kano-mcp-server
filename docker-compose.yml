@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   mcp-server:
     build:
@@ -15,8 +13,6 @@ services:
       - KANOPARTY_SERVER_NAME=${KANOPARTY_SERVER_NAME:-KanoParty MCP Server}
       - KANOPARTY_SERVER_VERSION=${KANOPARTY_SERVER_VERSION:-0.1.0}
       - KANOPARTY_JWT_SECRET_KEY=${KANOPARTY_JWT_SECRET_KEY:-}
-    env_file:
-      - .env
     working_dir: /app
     command: poetry run python -m mcp_server.main
     stdin_open: true
