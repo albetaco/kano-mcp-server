@@ -40,7 +40,7 @@ def mock_user_profile():
 
 @pytest.fixture
 def mock_admin_profile():
-    """Mock admin user profile."""
+    """Mock admin user profile with all roles for testing."""
     return {
         "id": "admin-123",
         "email": "admin@example.com",
@@ -50,8 +50,29 @@ def mock_admin_profile():
             "is_staff": True,
             "is_superuser": True,
             "is_admin": True,
-            "is_manager": False,
+            "is_manager": True,  # Allow testing manager tools
+            "is_partner": True,  # Allow testing partner tools
+            "manager_venues": ["kids-party-zone", "birthday-palace"],  # For venue access checks
+            "partner_slug": "test-partner",  # For partner tools
+        },
+    }
+
+
+@pytest.fixture
+def mock_manager_profile():
+    """Mock manager user profile."""
+    return {
+        "id": "manager-123",
+        "email": "manager@example.com",
+        "first_name": "Manager",
+        "last_name": "User",
+        "roles": {
+            "is_staff": False,
+            "is_superuser": False,
+            "is_admin": False,
+            "is_manager": True,
             "is_partner": False,
+            "manager_venues": ["kids-party-zone", "birthday-palace"],
         },
     }
 
