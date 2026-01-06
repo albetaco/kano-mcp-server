@@ -124,6 +124,21 @@ poetry run black --check .
 poetry run isort --check-only .
 ```
 
+### Test Coverage
+
+```bash
+# Run tests with coverage report
+make test-cov
+
+# Generate HTML coverage report
+make coverage-html
+
+# Run tests with coverage threshold enforcement
+make coverage-report
+```
+
+See [Testing Guide](docs/testing.md) for comprehensive testing documentation.
+
 ## Makefile Commands
 
 The project includes a Makefile with convenient commands:
@@ -198,6 +213,9 @@ kano-mcp-server/
 │   ├── fetch-openapi-spec.sh     # Fetch OpenAPI spec
 │   └── generate-client.sh        # Generate Python client
 ├── tests/                        # Test suite
+│   ├── conftest.py               # Shared test fixtures
+│   ├── tools/                    # Tool tests (admin, manager, etc.)
+│   └── utils/                    # Utility function tests
 ├── docs/                         # Documentation
 │   ├── user-guides/             # User documentation
 │   │   ├── admin.md             # Admin user guide
@@ -241,6 +259,7 @@ kano-mcp-server/
 - [Docker Setup Guide](docs/docker-setup.md) - Docker Compose setup and usage
 - [OpenAPI Client Guide](docs/openapi-client.md) - Working with OpenAPI specs and generated clients
 - [OpenAPI Documentation](openapi/README.md) - OpenAPI spec management
+- [Testing Guide](docs/testing.md) - Test patterns, coverage, and CI/CD
 
 ### Project Resources
 

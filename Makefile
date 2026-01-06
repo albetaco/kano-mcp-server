@@ -1,4 +1,4 @@
-.PHONY: help install build up down test lint shell logs clean format
+.PHONY: help install build up down test test-cov lint shell logs clean format coverage-report coverage-html
 
 help: ## Show this help message
 	@echo 'Usage: make [target]'
@@ -20,6 +20,16 @@ down: ## Stop containers
 
 test: ## Run tests
 	docker compose run --rm mcp-server poetry run pytest
+
+test-cov: ## Run tests with coverage
+	docker compose run --rm mcp-server poetry run pytest --cov=src/mcp_server --cov-report=term-missing --cov-report=xml:coverage.xml
+
+coverage-report: ## Run tests and show coverage report
+	docker compose run --rm mcp-server poetry run pytest --cov=src/mcp_server --cov-report=term-missing
+
+coverage-html: ## Generate HTML coverage report
+	docker compose run --rm mcp-server poetry run pytest --cov=src/mcp_server --cov-report=html:htmlcov
+	@echo "HTML coverage report generated in htmlcov/"
 
 lint: ## Run linting (black and isort checks)
 	docker compose run --rm mcp-server poetry run black --check .

@@ -5,7 +5,7 @@ import logging
 from typing import Any, Dict, Optional
 
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from mcp_server.config import settings
 
@@ -39,9 +39,9 @@ class NotFoundError(APIError):
 class APIResponse(BaseModel):
     """Standard API response format."""
 
-    data: Dict[str, Any] = {}
-    meta: Dict[str, Any] = {}
-    errors: list = []
+    data: Dict[str, Any] = Field(default_factory=dict)
+    meta: Dict[str, Any] = Field(default_factory=dict)
+    errors: list = Field(default_factory=list)
 
 
 class BaseAPIClient:

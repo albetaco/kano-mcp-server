@@ -50,3 +50,6 @@ dmypy.json
 
 # Generated OpenAPI clients (optional - uncomment if you don't want to commit generated code)
 # src/mcp_server/api/generated/
+coverage.xml
+htmlcov/
+.coverage

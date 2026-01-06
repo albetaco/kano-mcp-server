@@ -18,6 +18,7 @@ pyjwt = "^2.10.1"
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0.0"
 pytest-asyncio = "^0.23.0"
+pytest-cov = "^4.1.0"
 black = "^24.0.0"
 isort = "^5.13.0"
 mypy = "^1.8.0"
@@ -40,4 +41,30 @@ python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = false
+
+[tool.coverage.run]
+source = ["src/mcp_server"]
+branch = true
+omit = [
+    "*/api/generated/*",
+    "*/__pycache__/*",
+    "*/.pytest_cache/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
+# Coverage threshold temporarily disabled - reporting only
+# Target: 80% by end of Phase 6
+# fail_under = 80
+show_missing = true
+skip_covered = false
+
+[tool.coverage.html]
+directory = "htmlcov"
 
