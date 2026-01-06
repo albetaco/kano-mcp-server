@@ -19,17 +19,7 @@ jobs:
   lint:
     runs-on: self-hosted
     steps:
-      - name: Clean up Docker-created files
-        run: |
-          # Docker containers run as root and create files the runner can't delete
-          # Clean up any leftover files from previous runs
-          if [ -d "${{ github.workspace }}" ]; then
-            sudo chown -R $(id -u):$(id -g) "${{ github.workspace }}" || true
-          fi
-
       - uses: actions/checkout@v4
-        with:
-          clean: true
 
       - name: Create .env file for CI
         run: touch .env
@@ -38,27 +28,19 @@ jobs:
         run: docker compose build
 
       - name: Install dependencies
-        run: docker compose run --rm mcp-server poetry install --with dev --no-interaction
+        run: docker compose run --rm --user $(id -u):$(id -g) mcp-server poetry install --with dev --no-interaction
 
       - name: Run linting
-        run: docker compose run --rm mcp-server poetry run black --check .
+        run: docker compose run --rm --user $(id -u):$(id -g) mcp-server poetry run black --check .
 
       - name: Check import sorting
-        run: docker compose run --rm mcp-server poetry run isort --check-only .
+        run: docker compose run --rm --user $(id -u):$(id -g) mcp-server poetry run isort --check-only .
 
   test:
     runs-on: self-hosted
     needs: lint
     steps:
-      - name: Clean up Docker-created files
-        run: |
-          if [ -d "${{ github.workspace }}" ]; then
-            sudo chown -R $(id -u):$(id -g) "${{ github.workspace }}" || true
-          fi
-
       - uses: actions/checkout@v4
-        with:
-          clean: true
 
       - name: Create .env file for CI
         run: touch .env
@@ -67,13 +49,13 @@ jobs:
         run: docker compose build
 
       - name: Install dependencies
-        run: docker compose run --rm mcp-server poetry install --with dev --no-interaction
+        run: docker compose run --rm --user $(id -u):$(id -g) mcp-server poetry install --with dev --no-interaction
 
       - name: Run tests with coverage
         run: |
           # Coverage reporting only - threshold enforcement disabled until more tests added
           # See issue #35 for re-enabling: https://github.com/albetaco/kano-mcp-server/issues/35
-          docker compose run --rm mcp-server poetry run pytest \
+          docker compose run --rm --user $(id -u):$(id -g) mcp-server poetry run pytest \
             --cov=src/mcp_server \
             --cov-report=term-missing \
             --cov-report=xml:coverage.xml
@@ -91,15 +73,7 @@ jobs:
     needs: test
     if: github.event_name == 'pull_request'
     steps:
-      - name: Clean up Docker-created files
-        run: |
-          if [ -d "${{ github.workspace }}" ]; then
-            sudo chown -R $(id -u):$(id -g) "${{ github.workspace }}" || true
-          fi
-
       - uses: actions/checkout@v4
-        with:
-          clean: true
 
       - name: Download coverage report
         uses: actions/download-artifact@v4
