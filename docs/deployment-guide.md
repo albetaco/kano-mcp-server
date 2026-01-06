@@ -24,25 +24,26 @@ This guide covers deploying the KanoParty MCP Server to production.
 
 ### Required Environment Variables
 
-| Variable | Description | Default | Required |
-|----------|-------------|---------|----------|
-| `KANOPARTY_ENVIRONMENT` | Deployment environment | `development` | Yes |
-| `KANOPARTY_API_BASE_URL` | Mobile API base URL | `https://kanoparty.gr/api/v1/mobile` | Yes |
+| Variable                 | Description            | Default                              | Required |
+| ------------------------ | ---------------------- | ------------------------------------ | -------- |
+| `KANOPARTY_ENVIRONMENT`  | Deployment environment | `development`                        | Yes      |
+| `KANOPARTY_API_BASE_URL` | Mobile API base URL    | `https://kanoparty.gr/api/v1/mobile` | Yes      |
 
 ### Optional Environment Variables
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `KANOPARTY_API_TIMEOUT` | API timeout (seconds) | `30` |
-| `KANOPARTY_API_MAX_RETRIES` | Max retry attempts | `3` |
-| `KANOPARTY_LOG_LEVEL` | Logging level | `INFO` |
-| `KANOPARTY_CACHE_PROFILE_TTL` | Profile cache TTL (seconds) | `300` |
-| `KANOPARTY_CACHE_VENUE_TTL` | Venue cache TTL (seconds) | `600` |
-| `KANOPARTY_MAX_CONCURRENT_REQUESTS` | Max concurrent API calls | `10` |
+| Variable                            | Description                 | Default |
+| ----------------------------------- | --------------------------- | ------- |
+| `KANOPARTY_API_TIMEOUT`             | API timeout (seconds)       | `30`    |
+| `KANOPARTY_API_MAX_RETRIES`         | Max retry attempts          | `3`     |
+| `KANOPARTY_LOG_LEVEL`               | Logging level               | `INFO`  |
+| `KANOPARTY_CACHE_PROFILE_TTL`       | Profile cache TTL (seconds) | `300`   |
+| `KANOPARTY_CACHE_VENUE_TTL`         | Venue cache TTL (seconds)   | `600`   |
+| `KANOPARTY_MAX_CONCURRENT_REQUESTS` | Max concurrent API calls    | `10`    |
 
 ### Environment-Specific Settings
 
 **Development:**
+
 ```bash
 KANOPARTY_ENVIRONMENT=development
 KANOPARTY_LOG_LEVEL=DEBUG
@@ -50,6 +51,7 @@ KANOPARTY_API_BASE_URL=https://staging.kanoparty.gr/api/v1/mobile
 ```
 
 **Staging:**
+
 ```bash
 KANOPARTY_ENVIRONMENT=staging
 KANOPARTY_LOG_LEVEL=INFO
@@ -57,6 +59,7 @@ KANOPARTY_API_BASE_URL=https://staging.kanoparty.gr/api/v1/mobile
 ```
 
 **Production:**
+
 ```bash
 KANOPARTY_ENVIRONMENT=production
 KANOPARTY_LOG_LEVEL=WARNING
@@ -156,41 +159,41 @@ spec:
         app: kanoparty-mcp
     spec:
       containers:
-      - name: mcp-server
-        image: kanoparty-mcp-server:latest
-        resources:
-          requests:
-            memory: "256Mi"
-            cpu: "250m"
-          limits:
-            memory: "512Mi"
-            cpu: "500m"
-        env:
-        - name: KANOPARTY_ENVIRONMENT
-          value: "production"
-        - name: KANOPARTY_API_BASE_URL
-          valueFrom:
-            configMapKeyRef:
-              name: kanoparty-config
-              key: api-base-url
-        - name: KANOPARTY_LOG_LEVEL
-          value: "INFO"
-        livenessProbe:
-          exec:
-            command:
-            - python
-            - -c
-            - "from mcp_server.config import settings; print('OK')"
-          initialDelaySeconds: 10
-          periodSeconds: 30
-        readinessProbe:
-          exec:
-            command:
-            - python
-            - -c
-            - "from mcp_server.config import settings; print('OK')"
-          initialDelaySeconds: 5
-          periodSeconds: 10
+        - name: mcp-server
+          image: kanoparty-mcp-server:latest
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          env:
+            - name: KANOPARTY_ENVIRONMENT
+              value: "production"
+            - name: KANOPARTY_API_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: kanoparty-config
+                  key: api-base-url
+            - name: KANOPARTY_LOG_LEVEL
+              value: "INFO"
+          livenessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "from mcp_server.config import settings; print('OK')"
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "from mcp_server.config import settings; print('OK')"
+            initialDelaySeconds: 5
+            periodSeconds: 10
 ```
 
 ### ConfigMap
@@ -236,12 +239,12 @@ async def health_check() -> str:
 
 ### Alerting Recommendations
 
-| Metric | Warning | Critical |
-|--------|---------|----------|
-| Response time | > 3s | > 10s |
-| Error rate | > 1% | > 5% |
-| Cache hit rate | < 80% | < 50% |
-| Memory usage | > 80% | > 95% |
+| Metric         | Warning | Critical |
+| -------------- | ------- | -------- |
+| Response time  | > 3s    | > 10s    |
+| Error rate     | > 1%    | > 5%     |
+| Cache hit rate | < 80%   | < 50%    |
+| Memory usage   | > 80%   | > 95%    |
 
 ## Security Considerations
 
@@ -295,6 +298,7 @@ kubectl rollout undo deployment/kanoparty-mcp-server --to-revision=2
 ### Rollback Triggers
 
 Initiate rollback if:
+
 - Error rate > 10% for 5 minutes
 - Response time > 30s for 5 minutes
 - Health check failures > 3 consecutive
@@ -309,6 +313,7 @@ Initiate rollback if:
 **Symptoms**: `ConnectionError`, `TimeoutError`
 
 **Solutions**:
+
 - Check `KANOPARTY_API_BASE_URL` is correct
 - Verify network connectivity to Mobile API
 - Increase `KANOPARTY_API_TIMEOUT` if needed
@@ -319,6 +324,7 @@ Initiate rollback if:
 **Symptoms**: `401 Unauthorized`, `Invalid token`
 
 **Solutions**:
+
 - Verify JWT token is valid and not expired
 - Check token format (Bearer prefix)
 - Ensure token has required permissions
@@ -328,6 +334,7 @@ Initiate rollback if:
 **Symptoms**: OOM errors, slow responses
 
 **Solutions**:
+
 - Reduce `KANOPARTY_CACHE_MAX_SIZE`
 - Lower `KANOPARTY_RESPONSE_MAX_ITEMS`
 - Increase container memory limits
@@ -337,6 +344,7 @@ Initiate rollback if:
 **Symptoms**: Response times > 5s
 
 **Solutions**:
+
 - Enable caching (check TTL settings)
 - Reduce `KANOPARTY_RESPONSE_MAX_ITEMS`
 - Increase `KANOPARTY_MAX_CONCURRENT_REQUESTS`
@@ -355,4 +363,3 @@ KANOPARTY_LOG_LEVEL=DEBUG
 - **Technical Issues**: [GitHub Issues](https://github.com/albetaco/kano-mcp-server/issues)
 - **Security Issues**: security@albetaco.com
 - **API Questions**: api-support@kanoparty.gr
-
