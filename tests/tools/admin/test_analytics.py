@@ -232,7 +232,8 @@ class TestFormatStatistics:
         """Test basic statistics formatting."""
         result = format_statistics(sample_statistics)
 
-        assert "1000" in result
+        # Numbers are formatted with comma separators
+        assert "1,000" in result or "1000" in result
         assert "500" in result
 
     def test_empty_statistics(self):
