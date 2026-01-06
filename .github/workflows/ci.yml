@@ -76,12 +76,11 @@ jobs:
 
       - name: Run tests with coverage
         run: |
-          # Coverage reporting only - threshold enforcement disabled until more tests added
-          # See issue #35 for re-enabling: https://github.com/albetaco/kano-mcp-server/issues/35
           docker compose run --rm mcp-server poetry run pytest \
             --cov=src/mcp_server \
             --cov-report=term-missing \
-            --cov-report=xml:coverage.xml
+            --cov-report=xml:coverage.xml \
+            --cov-fail-under=80
 
       - name: Fix workspace permissions after Docker
         if: always()
@@ -120,7 +119,7 @@ jobs:
           badge: true
           format: markdown
           output: both
-          fail_below_min: false
+          fail_below_min: true
           thresholds: '60 80'
 
       - name: Add Coverage PR Comment

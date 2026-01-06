@@ -24,8 +24,8 @@ test: ## Run tests
 test-cov: ## Run tests with coverage
 	docker compose run --rm mcp-server poetry run pytest --cov=src/mcp_server --cov-report=term-missing --cov-report=xml:coverage.xml
 
-coverage-report: ## Run tests and show coverage report
-	docker compose run --rm mcp-server poetry run pytest --cov=src/mcp_server --cov-report=term-missing
+coverage-report: ## Run tests and show coverage report (fails if below 80%)
+	docker compose run --rm mcp-server poetry run pytest --cov=src/mcp_server --cov-report=term-missing --cov-fail-under=80
 
 coverage-html: ## Generate HTML coverage report
 	docker compose run --rm mcp-server poetry run pytest --cov=src/mcp_server --cov-report=html:htmlcov
