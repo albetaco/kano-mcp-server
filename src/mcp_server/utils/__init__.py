@@ -1,5 +1,6 @@
 """Utility functions module."""
 
+from mcp_server.utils.cache import TTLCache, cache_key, cached, get_profile_cache, get_venue_cache
 from mcp_server.utils.error_handlers import (
     ErrorCode,
     MCPError,
@@ -32,6 +33,16 @@ from mcp_server.utils.formatters import (
     format_venue_list,
     truncate_text,
 )
+from mcp_server.utils.parallel import (
+    ParallelExecutionError,
+    ParallelTaskBuilder,
+    first_successful,
+    gather_with_errors,
+    gather_with_results,
+    parallel_batch,
+    parallel_map,
+    parallel_tasks,
+)
 from mcp_server.utils.parsers import (
     detect_query_ambiguity,
     parse_capacity,
@@ -56,6 +67,12 @@ from mcp_server.utils.validators import (
 )
 
 __all__ = [
+    # Cache
+    "TTLCache",
+    "cache_key",
+    "cached",
+    "get_profile_cache",
+    "get_venue_cache",
     # Error handlers
     "ErrorCode",
     "MCPError",
@@ -106,4 +123,13 @@ __all__ = [
     "validate_email",
     "validate_pagination_params",
     "validate_uuid",
+    # Parallel
+    "ParallelExecutionError",
+    "ParallelTaskBuilder",
+    "first_successful",
+    "gather_with_errors",
+    "gather_with_results",
+    "parallel_batch",
+    "parallel_map",
+    "parallel_tasks",
 ]
