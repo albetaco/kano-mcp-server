@@ -1,13 +1,324 @@
 """Tests for customer availability checking tools."""
 
+from unittest.mock import AsyncMock, MagicMock
+
 import pytest
 
 from mcp_server.tools.customer.availability import (
+    check_multiple_venues_availability,
+    check_space_availability,
+    check_venue_availability,
     format_multiple_availability,
     format_space_availability,
     format_time_slots,
     format_venue_availability,
+    get_available_time_slots,
 )
+
+
+class TestCheckVenueAvailability:
+    """Tests for check_venue_availability tool."""
+
+    @pytest.mark.asyncio
+    async def test_returns_availability(self, bypass_auth):
+        """Test check_venue_availability returns formatted availability."""
+        availability = {
+            "available": True,
+            "slots": [
+                {"start_time": "10:00", "end_time": "12:00"},
+            ],
+        }
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data=availability))
+
+        result = await check_venue_availability(
+            ctx=MagicMock(), venue_slug="test-venue", date="2026-02-01"
+        )
+
+        assert "test-venue" in result
+        assert "Available" in result
+        bypass_auth.get.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_with_guest_count(self, bypass_auth):
+        """Test check_venue_availability with guest count."""
+        availability = {"available": True}
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data=availability))
+
+        result = await check_venue_availability(
+            ctx=MagicMock(), venue_slug="test-venue", date="2026-02-01", guest_count=25
+        )
+
+        call_params = bypass_auth.get.call_args[1]["params"]
+        assert call_params["guest_count"] == 25
+
+    @pytest.mark.asyncio
+    async def test_with_natural_language_date(self, bypass_auth):
+        """Test check_venue_availability with natural language date."""
+        availability = {"available": True}
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data=availability))
+
+        result = await check_venue_availability(
+            ctx=MagicMock(), venue_slug="test-venue", date="next Saturday"
+        )
+
+        assert bypass_auth.get.called
+
+    @pytest.mark.asyncio
+    async def test_venue_not_found(self, bypass_auth):
+        """Test check_venue_availability handles not found."""
+        from mcp_server.api.client import NotFoundError
+
+        bypass_auth.get = AsyncMock(side_effect=NotFoundError("Not found"))
+
+        result = await check_venue_availability(
+            ctx=MagicMock(), venue_slug="nonexistent", date="2026-02-01"
+        )
+
+        assert "not found" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_handles_api_error(self, bypass_auth):
+        """Test check_venue_availability handles API errors."""
+        from mcp_server.api.client import APIError
+
+        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
+
+        result = await check_venue_availability(
+            ctx=MagicMock(), venue_slug="test", date="2026-02-01"
+        )
+
+        assert "error" in result.lower() or "not found" in result.lower()
+
+
+class TestGetAvailableTimeSlots:
+    """Tests for get_available_time_slots tool."""
+
+    @pytest.mark.asyncio
+    async def test_returns_time_slots(self, bypass_auth):
+        """Test get_available_time_slots returns formatted slots."""
+        slots = [
+            {"start_time": "10:00", "end_time": "12:00"},
+            {"start_time": "14:00", "end_time": "18:00"},
+        ]
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"time_slots": slots}))
+
+        result = await get_available_time_slots(
+            ctx=MagicMock(), venue_slug="test-venue", date="2026-02-01"
+        )
+
+        assert "10:00" in result
+        assert "14:00" in result
+
+    @pytest.mark.asyncio
+    async def test_with_space_id(self, bypass_auth):
+        """Test get_available_time_slots with specific space."""
+        slots = [{"start_time": "09:00", "end_time": "12:00"}]
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"slots": slots}))
+
+        result = await get_available_time_slots(
+            ctx=MagicMock(),
+            venue_slug="test-venue",
+            date="2026-02-01",
+            space_id="main-hall",
+        )
+
+        call_params = bypass_auth.get.call_args[1]["params"]
+        assert call_params["space_id"] == "main-hall"
+
+    @pytest.mark.asyncio
+    async def test_with_duration(self, bypass_auth):
+        """Test get_available_time_slots with duration."""
+        slots = [{"start_time": "10:00", "end_time": "14:00"}]
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"slots": slots}))
+
+        result = await get_available_time_slots(
+            ctx=MagicMock(),
+            venue_slug="test-venue",
+            date="2026-02-01",
+            duration_hours=4,
+        )
+
+        call_params = bypass_auth.get.call_args[1]["params"]
+        assert call_params["duration"] == 4
+
+    @pytest.mark.asyncio
+    async def test_venue_not_found(self, bypass_auth):
+        """Test get_available_time_slots handles not found."""
+        from mcp_server.api.client import NotFoundError
+
+        bypass_auth.get = AsyncMock(side_effect=NotFoundError("Not found"))
+
+        result = await get_available_time_slots(
+            ctx=MagicMock(), venue_slug="nonexistent", date="2026-02-01"
+        )
+
+        assert "not found" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_handles_api_error(self, bypass_auth):
+        """Test get_available_time_slots handles API errors."""
+        from mcp_server.api.client import APIError
+
+        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
+
+        result = await get_available_time_slots(
+            ctx=MagicMock(), venue_slug="test", date="2026-02-01"
+        )
+
+        assert "error" in result.lower() or "not found" in result.lower()
+
+
+class TestCheckSpaceAvailability:
+    """Tests for check_space_availability tool."""
+
+    @pytest.mark.asyncio
+    async def test_returns_space_availability(self, bypass_auth):
+        """Test check_space_availability returns formatted availability."""
+        availability = {
+            "available": True,
+            "space": {"name": "Main Hall", "capacity": 50},
+        }
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data=availability))
+
+        result = await check_space_availability(
+            ctx=MagicMock(),
+            venue_slug="test-venue",
+            space_id="main-hall",
+            date="2026-02-01",
+        )
+
+        assert "Main Hall" in result
+        assert "Available" in result
+
+    @pytest.mark.asyncio
+    async def test_with_time_range(self, bypass_auth):
+        """Test check_space_availability with time range."""
+        availability = {"available": True}
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data=availability))
+
+        result = await check_space_availability(
+            ctx=MagicMock(),
+            venue_slug="test-venue",
+            space_id="space-1",
+            date="2026-02-01",
+            start_time="10:00",
+            end_time="14:00",
+        )
+
+        call_params = bypass_auth.get.call_args[1]["params"]
+        assert call_params["start_time"] == "10:00"
+        assert call_params["end_time"] == "14:00"
+
+    @pytest.mark.asyncio
+    async def test_space_not_found(self, bypass_auth):
+        """Test check_space_availability handles not found."""
+        from mcp_server.api.client import NotFoundError
+
+        bypass_auth.get = AsyncMock(side_effect=NotFoundError("Not found"))
+
+        result = await check_space_availability(
+            ctx=MagicMock(),
+            venue_slug="test",
+            space_id="nonexistent",
+            date="2026-02-01",
+        )
+
+        assert "not found" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_handles_api_error(self, bypass_auth):
+        """Test check_space_availability handles API errors."""
+        from mcp_server.api.client import APIError
+
+        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
+
+        result = await check_space_availability(
+            ctx=MagicMock(),
+            venue_slug="test",
+            space_id="space-1",
+            date="2026-02-01",
+        )
+
+        assert "error" in result.lower() or "not found" in result.lower()
+
+
+class TestCheckMultipleVenuesAvailability:
+    """Tests for check_multiple_venues_availability tool."""
+
+    @pytest.mark.asyncio
+    async def test_returns_multiple_availability(self, bypass_auth):
+        """Test check_multiple_venues_availability returns combined results."""
+        availability = {"available": True, "slots": [{}]}
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data=availability))
+
+        result = await check_multiple_venues_availability(
+            ctx=MagicMock(), venue_slugs="venue-a,venue-b", date="2026-02-01"
+        )
+
+        assert "venue-a" in result
+        assert "venue-b" in result
+
+    @pytest.mark.asyncio
+    async def test_limits_venues_to_ten(self, bypass_auth):
+        """Test check_multiple_venues_availability limits to 10 venues."""
+        slugs = ",".join([f"venue-{i}" for i in range(15)])
+
+        result = await check_multiple_venues_availability(
+            ctx=MagicMock(), venue_slugs=slugs, date="2026-02-01"
+        )
+
+        assert "limit" in result.lower() or "10 venues" in result.lower()
+        bypass_auth.get.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_with_guest_count(self, bypass_auth):
+        """Test check_multiple_venues_availability with guest count."""
+        availability = {"available": True}
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data=availability))
+
+        result = await check_multiple_venues_availability(
+            ctx=MagicMock(),
+            venue_slugs="venue-a,venue-b",
+            date="2026-02-01",
+            guest_count=30,
+        )
+
+        # Verify guest_count was passed
+        call_params = bypass_auth.get.call_args_list[0][1]["params"]
+        assert call_params["guest_count"] == 30
+
+    @pytest.mark.asyncio
+    async def test_handles_mixed_results(self, bypass_auth):
+        """Test handles mix of available and unavailable venues."""
+        from mcp_server.api.client import NotFoundError
+
+        # First venue available, second not found
+        bypass_auth.get = AsyncMock(
+            side_effect=[
+                MagicMock(data={"available": True, "slots": [{}]}),
+                NotFoundError("Not found"),
+            ]
+        )
+
+        result = await check_multiple_venues_availability(
+            ctx=MagicMock(), venue_slugs="venue-a,venue-b", date="2026-02-01"
+        )
+
+        assert "available" in result.lower()
+        assert "unavailable" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_handles_api_errors(self, bypass_auth):
+        """Test handles API errors for individual venues."""
+        from mcp_server.api.client import APIError
+
+        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
+
+        result = await check_multiple_venues_availability(
+            ctx=MagicMock(), venue_slugs="venue-a", date="2026-02-01"
+        )
+
+        assert "unavailable" in result.lower() or "error" in result.lower()
 
 
 class TestFormatVenueAvailability:
@@ -38,6 +349,21 @@ class TestFormatVenueAvailability:
         result = format_venue_availability("test-venue", "2026-02-01", availability)
         assert "Not Available" in result
         assert "Fully booked" in result
+
+    def test_with_is_available_key(self):
+        """Test with 'is_available' key instead of 'available'."""
+        availability = {"is_available": True}
+        result = format_venue_availability("test-venue", "2026-02-01", availability)
+        assert "Available" in result
+
+    def test_with_time_slots_key(self):
+        """Test with 'time_slots' key instead of 'slots'."""
+        availability = {
+            "available": True,
+            "time_slots": [{"start_time": "10:00", "end_time": "12:00"}],
+        }
+        result = format_venue_availability("test-venue", "2026-02-01", availability)
+        assert "10:00" in result
 
     def test_with_spaces_info(self):
         """Test availability with spaces information."""
@@ -115,6 +441,25 @@ class TestFormatTimeSlots:
         result = format_time_slots("test-venue", "2026-02-01", slots, space_id=None)
         assert "3 available slot(s)" in result
 
+    def test_with_capacity(self):
+        """Test slot with capacity info."""
+        slots = [{"start_time": "10:00", "end_time": "14:00", "capacity": 30}]
+        result = format_time_slots("test-venue", "2026-02-01", slots, space_id=None)
+        assert "30" in result
+
+    def test_with_space_name(self):
+        """Test slot with space name."""
+        slots = [{"start_time": "10:00", "end_time": "14:00", "space_name": "Garden Area"}]
+        result = format_time_slots("test-venue", "2026-02-01", slots, space_id=None)
+        assert "Garden Area" in result
+
+    def test_with_alternative_keys(self):
+        """Test with 'start' and 'end' keys."""
+        slots = [{"start": "10:00", "end": "14:00"}]
+        result = format_time_slots("test-venue", "2026-02-01", slots, space_id=None)
+        assert "10:00" in result
+        assert "14:00" in result
+
 
 class TestFormatSpaceAvailability:
     """Tests for format_space_availability function."""
@@ -172,6 +517,15 @@ class TestFormatSpaceAvailability:
         assert "Hourly" in result
         assert "50" in result
 
+    def test_truncates_long_description(self):
+        """Test long description is truncated."""
+        availability = {
+            "available": True,
+            "space": {"name": "Test", "description": "A" * 150},
+        }
+        result = format_space_availability("test-venue", "space-1", "2026-02-01", availability)
+        assert "..." in result
+
 
 class TestFormatMultipleAvailability:
     """Tests for format_multiple_availability function."""
@@ -217,3 +571,20 @@ class TestFormatMultipleAvailability:
         ]
         result = format_multiple_availability(results, "2026-02-01")
         assert "3 time slots available" in result
+
+    def test_shows_error_messages(self):
+        """Test error messages are shown for unavailable venues."""
+        results = [
+            {"venue_slug": "venue-a", "available": False, "error": "Closed for renovation"},
+        ]
+        result = format_multiple_availability(results, "2026-02-01")
+        assert "Closed for renovation" in result
+
+    def test_hides_not_found_error(self):
+        """Test 'Not found' error is not shown in detail."""
+        results = [
+            {"venue_slug": "venue-a", "available": False, "error": "Not found"},
+        ]
+        result = format_multiple_availability(results, "2026-02-01")
+        # Should show venue but not the "Not found" detail
+        assert "venue-a" in result

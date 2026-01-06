@@ -1,16 +1,331 @@
 """Tests for customer booking tools."""
 
+from unittest.mock import AsyncMock, MagicMock
+
 import pytest
 
 from mcp_server.tools.customer.bookings import (
+    cancel_booking,
     format_booking_details,
     format_booking_history,
     format_booking_list,
     format_booking_reminders,
     format_cancellation_result,
+    get_booking_details,
+    get_booking_history,
+    get_booking_reminders,
     get_status_emoji,
+    list_my_bookings,
     safe_float,
 )
+
+
+class TestListMyBookings:
+    """Tests for list_my_bookings tool."""
+
+    @pytest.mark.asyncio
+    async def test_returns_booking_list(self, bypass_auth, sample_bookings):
+        """Test list_my_bookings returns formatted booking list."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_bookings}))
+
+        result = await list_my_bookings(ctx=MagicMock())
+
+        assert "booking-1" in result
+        assert "booking-2" in result
+        bypass_auth.get.assert_called_once_with("/bookings/my/", params={})
+
+    @pytest.mark.asyncio
+    async def test_returns_message_when_no_bookings(self, bypass_auth):
+        """Test list_my_bookings returns message when no bookings found."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+
+        result = await list_my_bookings(ctx=MagicMock())
+
+        assert "don't have any bookings" in result
+
+    @pytest.mark.asyncio
+    async def test_with_status_filter(self, bypass_auth, sample_bookings):
+        """Test list_my_bookings with status filter."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_bookings}))
+
+        result = await list_my_bookings(ctx=MagicMock(), status="confirmed")
+
+        bypass_auth.get.assert_called_once_with("/bookings/my/", params={"status": "confirmed"})
+
+    @pytest.mark.asyncio
+    async def test_with_upcoming_only(self, bypass_auth, sample_bookings):
+        """Test list_my_bookings with upcoming_only filter."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_bookings}))
+
+        result = await list_my_bookings(ctx=MagicMock(), upcoming_only=True)
+
+        bypass_auth.get.assert_called_once_with("/bookings/my/", params={"upcoming": "true"})
+
+    @pytest.mark.asyncio
+    async def test_with_past_only(self, bypass_auth, sample_bookings):
+        """Test list_my_bookings with past_only filter."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_bookings}))
+
+        result = await list_my_bookings(ctx=MagicMock(), past_only=True)
+
+        bypass_auth.get.assert_called_once_with("/bookings/my/", params={"past": "true"})
+
+    @pytest.mark.asyncio
+    async def test_with_pagination(self, bypass_auth, sample_bookings):
+        """Test list_my_bookings with pagination."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_bookings}))
+
+        result = await list_my_bookings(ctx=MagicMock(), page=2, page_size=10)
+
+        bypass_auth.get.assert_called_once_with(
+            "/bookings/my/", params={"page": 2, "page_size": 10}
+        )
+
+    @pytest.mark.asyncio
+    async def test_handles_alternative_data_key(self, bypass_auth, sample_bookings):
+        """Test list_my_bookings handles 'bookings' key."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"bookings": sample_bookings}))
+
+        result = await list_my_bookings(ctx=MagicMock())
+
+        assert "booking-1" in result
+
+    @pytest.mark.asyncio
+    async def test_no_upcoming_bookings_message(self, bypass_auth):
+        """Test message for no upcoming bookings."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+
+        result = await list_my_bookings(ctx=MagicMock(), upcoming_only=True)
+
+        assert "upcoming" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_no_past_bookings_message(self, bypass_auth):
+        """Test message for no past bookings."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+
+        result = await list_my_bookings(ctx=MagicMock(), past_only=True)
+
+        assert "past" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_handles_api_error(self, bypass_auth):
+        """Test list_my_bookings handles API errors gracefully."""
+        from mcp_server.api.client import APIError
+
+        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
+
+        result = await list_my_bookings(ctx=MagicMock())
+
+        assert "error" in result.lower()
+
+
+class TestGetBookingDetails:
+    """Tests for get_booking_details tool."""
+
+    @pytest.mark.asyncio
+    async def test_returns_booking_details(self, bypass_auth):
+        """Test get_booking_details returns formatted details."""
+        booking_data = {
+            "id": "B123",
+            "status": "confirmed",
+            "venue": {"name": "Test Venue", "address": "123 Test St"},
+            "date": "2026-02-01",
+            "total_price": "150.00",
+        }
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data=booking_data))
+
+        result = await get_booking_details(ctx=MagicMock(), booking_id="B123")
+
+        assert "B123" in result
+        assert "Test Venue" in result
+        bypass_auth.get.assert_called_once_with("/bookings/B123/")
+
+    @pytest.mark.asyncio
+    async def test_booking_not_found(self, bypass_auth):
+        """Test get_booking_details handles not found."""
+        from mcp_server.api.client import NotFoundError
+
+        bypass_auth.get = AsyncMock(side_effect=NotFoundError("Not found"))
+
+        result = await get_booking_details(ctx=MagicMock(), booking_id="B999")
+
+        assert "not found" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_handles_api_error(self, bypass_auth):
+        """Test get_booking_details handles API errors gracefully."""
+        from mcp_server.api.client import APIError
+
+        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
+
+        result = await get_booking_details(ctx=MagicMock(), booking_id="B123")
+
+        assert "error" in result.lower() or "not found" in result.lower()
+
+
+class TestCancelBooking:
+    """Tests for cancel_booking tool."""
+
+    @pytest.mark.asyncio
+    async def test_requires_confirmation(self, bypass_auth):
+        """Test cancel_booking requires confirmation."""
+        result = await cancel_booking(ctx=MagicMock(), booking_id="B123", confirm=False)
+
+        assert "confirmation" in result.lower()
+        bypass_auth.post.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_cancels_booking_with_confirmation(self, bypass_auth):
+        """Test cancel_booking cancels when confirmed."""
+        response_data = {"refund": {"amount": "100.00"}}
+        bypass_auth.post = AsyncMock(return_value=MagicMock(data=response_data))
+
+        result = await cancel_booking(ctx=MagicMock(), booking_id="B123", confirm=True)
+
+        assert "B123" in result
+        assert "Cancelled" in result
+        bypass_auth.post.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_cancels_with_reason(self, bypass_auth):
+        """Test cancel_booking with reason."""
+        bypass_auth.post = AsyncMock(return_value=MagicMock(data={}))
+
+        result = await cancel_booking(
+            ctx=MagicMock(),
+            booking_id="B123",
+            reason="Change of plans",
+            confirm=True,
+        )
+
+        call_data = bypass_auth.post.call_args[1]["data"]
+        assert call_data["reason"] == "Change of plans"
+
+    @pytest.mark.asyncio
+    async def test_booking_not_found(self, bypass_auth):
+        """Test cancel_booking handles not found."""
+        from mcp_server.api.client import NotFoundError
+
+        bypass_auth.post = AsyncMock(side_effect=NotFoundError("Not found"))
+
+        result = await cancel_booking(ctx=MagicMock(), booking_id="B999", confirm=True)
+
+        assert "not found" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_handles_policy_violation(self, bypass_auth):
+        """Test cancel_booking handles policy violations."""
+        from mcp_server.api.client import APIError
+
+        bypass_auth.post = AsyncMock(side_effect=APIError("Cannot cancel - policy violation", 400))
+
+        result = await cancel_booking(ctx=MagicMock(), booking_id="B123", confirm=True)
+
+        assert "cannot cancel" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_handles_api_error(self, bypass_auth):
+        """Test cancel_booking handles API errors gracefully."""
+        from mcp_server.api.client import APIError
+
+        bypass_auth.post = AsyncMock(side_effect=APIError("Server error", 500))
+
+        result = await cancel_booking(ctx=MagicMock(), booking_id="B123", confirm=True)
+
+        assert "error" in result.lower() or "not found" in result.lower()
+
+
+class TestGetBookingHistory:
+    """Tests for get_booking_history tool."""
+
+    @pytest.mark.asyncio
+    async def test_returns_booking_history(self, bypass_auth, sample_bookings):
+        """Test get_booking_history returns formatted history."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_bookings}))
+
+        result = await get_booking_history(ctx=MagicMock())
+
+        assert "Booking History" in result
+
+    @pytest.mark.asyncio
+    async def test_with_date_filters(self, bypass_auth, sample_bookings):
+        """Test get_booking_history with date filters."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_bookings}))
+
+        result = await get_booking_history(
+            ctx=MagicMock(), start_date="2026-01-01", end_date="2026-01-31"
+        )
+
+        call_params = bypass_auth.get.call_args[1]["params"]
+        assert "start_date" in call_params
+        assert "end_date" in call_params
+
+    @pytest.mark.asyncio
+    async def test_with_venue_filter(self, bypass_auth, sample_bookings):
+        """Test get_booking_history with venue filter."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_bookings}))
+
+        result = await get_booking_history(ctx=MagicMock(), venue_slug="test-venue")
+
+        bypass_auth.get.assert_called_once()
+        call_params = bypass_auth.get.call_args[1]["params"]
+        assert call_params["venue_slug"] == "test-venue"
+
+    @pytest.mark.asyncio
+    async def test_with_pagination(self, bypass_auth, sample_bookings):
+        """Test get_booking_history with pagination."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_bookings}))
+
+        result = await get_booking_history(ctx=MagicMock(), page=2, page_size=10)
+
+        call_params = bypass_auth.get.call_args[1]["params"]
+        assert call_params["page"] == 2
+        assert call_params["page_size"] == 10
+
+    @pytest.mark.asyncio
+    async def test_handles_api_error(self, bypass_auth):
+        """Test get_booking_history handles API errors gracefully."""
+        from mcp_server.api.client import APIError
+
+        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
+
+        result = await get_booking_history(ctx=MagicMock())
+
+        assert "error" in result.lower()
+
+
+class TestGetBookingReminders:
+    """Tests for get_booking_reminders tool."""
+
+    @pytest.mark.asyncio
+    async def test_returns_reminders(self, bypass_auth, sample_bookings):
+        """Test get_booking_reminders returns formatted reminders."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_bookings}))
+
+        result = await get_booking_reminders(ctx=MagicMock())
+
+        assert "Reminder" in result or "booking" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_no_upcoming_bookings_message(self, bypass_auth):
+        """Test message when no upcoming bookings."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+
+        result = await get_booking_reminders(ctx=MagicMock())
+
+        assert "No upcoming" in result or "Ready to book" in result
+
+    @pytest.mark.asyncio
+    async def test_handles_api_error(self, bypass_auth):
+        """Test get_booking_reminders handles API errors gracefully."""
+        from mcp_server.api.client import APIError
+
+        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
+
+        result = await get_booking_reminders(ctx=MagicMock())
+
+        assert "error" in result.lower()
 
 
 class TestSafeFloat:
@@ -75,6 +390,14 @@ class TestGetStatusEmoji:
     def test_cancelled_status(self):
         """Test cancelled status emoji."""
         assert get_status_emoji("cancelled") == "❌"
+
+    def test_refunded_status(self):
+        """Test refunded status emoji."""
+        assert get_status_emoji("refunded") == "💸"
+
+    def test_no_show_status(self):
+        """Test no_show status emoji."""
+        assert get_status_emoji("no_show") == "👻"
 
     def test_unknown_status(self):
         """Test unknown status returns default emoji."""
@@ -188,6 +511,40 @@ class TestFormatBookingDetails:
         }
         result = format_booking_details(booking)
         assert "25" in result
+
+    def test_booking_with_space(self):
+        """Test booking with space information."""
+        booking = {
+            "id": "B123",
+            "status": "confirmed",
+            "venue": {"name": "Test"},
+            "space": {"name": "Main Hall", "capacity": 50},
+        }
+        result = format_booking_details(booking)
+        assert "Main Hall" in result
+
+    def test_booking_with_payment_status(self):
+        """Test booking with payment status."""
+        booking = {
+            "id": "B123",
+            "status": "confirmed",
+            "venue": {"name": "Test"},
+            "payment_status": "paid",
+        }
+        result = format_booking_details(booking)
+        assert "✅" in result
+        assert "Paid" in result
+
+    def test_booking_with_special_requests(self):
+        """Test booking with special requests."""
+        booking = {
+            "id": "B123",
+            "status": "confirmed",
+            "venue": {"name": "Test"},
+            "special_requests": "Vegetarian food only",
+        }
+        result = format_booking_details(booking)
+        assert "Vegetarian food only" in result
 
 
 class TestFormatBookingHistory:
@@ -312,12 +669,24 @@ class TestFormatCancellationResult:
         assert "Credit Card" in result
         assert "5 business days" in result
 
+    def test_cancellation_with_simple_refund(self):
+        """Test cancellation with simple refund value."""
+        result_data = {"refund": "100.00"}
+        result = format_cancellation_result("B123", result_data)
+        assert "100.00" in result
+
     def test_cancellation_with_fee(self):
         """Test cancellation with fee."""
         result_data = {"cancellation_fee": "25.00"}
         result = format_cancellation_result("B789", result_data)
         assert "25.00" in result
         assert "Fee" in result
+
+    def test_cancellation_with_message(self):
+        """Test cancellation with message."""
+        result_data = {"message": "Booking successfully cancelled"}
+        result = format_cancellation_result("B123", result_data)
+        assert "Booking successfully cancelled" in result
 
 
 class TestFormatBookingReminders:
@@ -367,6 +736,20 @@ class TestFormatBookingReminders:
         result = format_booking_reminders(bookings)
         assert "TOMORROW" in result
 
+    def test_reminder_future_days(self):
+        """Test reminder for booking in future days."""
+        bookings = [
+            {
+                "id": "123",
+                "venue": {"name": "Test"},
+                "date": "2026-01-15",
+                "days_until": 10,
+                "status": "confirmed",
+            }
+        ]
+        result = format_booking_reminders(bookings)
+        assert "In 10 days" in result
+
     def test_pending_payment_warning(self):
         """Test warning for pending payment."""
         bookings = [
@@ -393,3 +776,16 @@ class TestFormatBookingReminders:
         ]
         result = format_booking_reminders(bookings)
         assert "4 more upcoming" in result
+
+    def test_string_venue_format(self):
+        """Test reminder with string venue format."""
+        bookings = [
+            {
+                "id": "123",
+                "venue": "Simple Venue Name",
+                "date": "2026-02-01",
+                "status": "confirmed",
+            }
+        ]
+        result = format_booking_reminders(bookings)
+        assert "Simple Venue Name" in result
