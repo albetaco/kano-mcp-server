@@ -9,6 +9,7 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, BaseAPIClient
 from mcp_server.config import settings
+from mcp_server.utils.cache import cache_key, cached, get_profile_cache
 
 logger = logging.getLogger(__name__)
 
@@ -22,12 +23,16 @@ class UserRoles:
     CUSTOMER = "customer"
 
 
-async def get_user_profile(api_client: BaseAPIClient) -> Dict[str, Any]:
+async def get_user_profile(
+    api_client: BaseAPIClient,
+    use_cache: bool = True,
+) -> Dict[str, Any]:
     """
-    Get user profile from Mobile API.
+    Get user profile from Mobile API with optional caching.
 
     Args:
         api_client: Authenticated API client
+        use_cache: Whether to use caching (default True)
 
     Returns:
         User profile data with roles
@@ -35,12 +40,37 @@ async def get_user_profile(api_client: BaseAPIClient) -> Dict[str, Any]:
     Raises:
         APIError: If API request fails
     """
-    try:
+
+    async def fetch_profile() -> Dict[str, Any]:
         response = await api_client.get("/auth/user-profile/")
         return response.data
+
+    try:
+        if use_cache and api_client.access_token:
+            # Use token as cache key (profiles are user-specific)
+            key = cache_key("profile", api_client.access_token[:16])
+            return await cached(
+                get_profile_cache(),
+                key,
+                fetch_profile,
+                ttl=300,  # 5 minute cache
+            )
+        else:
+            return await fetch_profile()
     except APIError as e:
         logger.error(f"Failed to get user profile: {e}")
         raise
+
+
+async def invalidate_profile_cache(token: str) -> None:
+    """
+    Invalidate cached profile for a token.
+
+    Args:
+        token: Access token
+    """
+    key = cache_key("profile", token[:16])
+    await get_profile_cache().delete(key)
 
 
 def extract_user_roles(profile: Dict[str, Any]) -> List[str]:
