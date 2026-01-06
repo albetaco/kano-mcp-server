@@ -12,13 +12,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import httpx
 import pytest
 
-from mcp_server.api.client import (
-    APIError,
-    AuthenticationError,
-    BaseAPIClient,
-    NotFoundError,
-    PermissionError as APIPermissionError,
-)
+from mcp_server.api.client import APIError, AuthenticationError, BaseAPIClient, NotFoundError
+from mcp_server.api.client import PermissionError as APIPermissionError
 from mcp_server.auth.permissions import UserRoles, require_role
 from mcp_server.utils.formatters import format_error_message
 
@@ -170,9 +165,7 @@ class TestE2ENetworkErrorHandling:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
-            mock_client.get = AsyncMock(
-                side_effect=httpx.ConnectError("Connection refused")
-            )
+            mock_client.get = AsyncMock(side_effect=httpx.ConnectError("Connection refused"))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
 
@@ -189,9 +182,7 @@ class TestE2ENetworkErrorHandling:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
-            mock_client.get = AsyncMock(
-                side_effect=httpx.TimeoutException("Request timed out")
-            )
+            mock_client.get = AsyncMock(side_effect=httpx.TimeoutException("Request timed out"))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
 
@@ -208,9 +199,7 @@ class TestE2ENetworkErrorHandling:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
-            mock_client.get = AsyncMock(
-                side_effect=httpx.ConnectError("Name or service not known")
-            )
+            mock_client.get = AsyncMock(side_effect=httpx.ConnectError("Name or service not known"))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
 
@@ -294,9 +283,7 @@ class TestE2EErrorInformationLeakage:
 
     def test_internal_path_no_leak(self):
         """Test internal file paths are not leaked in errors."""
-        path_error = Exception(
-            "Error loading /var/www/kanoparty/secret_config.py: No such file"
-        )
+        path_error = Exception("Error loading /var/www/kanoparty/secret_config.py: No such file")
         message = format_error_message(path_error)
         # Should return a generic message, path might still be in it but
         # format_error_message is meant for display, not sanitization
@@ -352,9 +339,7 @@ class TestE2EClientCleanupOnError:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
-            mock_client.get = AsyncMock(
-                side_effect=httpx.ConnectError("Connection refused")
-            )
+            mock_client.get = AsyncMock(side_effect=httpx.ConnectError("Connection refused"))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
 
@@ -382,4 +367,3 @@ class TestE2EClientCleanupOnError:
                 await admin_tool(ctx=mock_context)
 
             mock_client.close.assert_called_once()
-
