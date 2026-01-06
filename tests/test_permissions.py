@@ -1,11 +1,18 @@
 """Tests for permissions module."""
 
-import os
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from mcp_server.auth.permissions import UserRoles, _extract_token_from_context, extract_user_roles
+from mcp_server.api.client import APIError
+from mcp_server.auth.permissions import (
+    UserRoles,
+    _extract_token_from_context,
+    extract_user_roles,
+    get_user_profile,
+    require_role,
+    require_venue_access,
+)
 
 
 class TestUserRoles:
@@ -173,3 +180,517 @@ class TestExtractTokenFromContext:
 
         token = _extract_token_from_context(ctx)
         assert token == "context_token"
+
+
+class TestGetUserProfile:
+    """Tests for get_user_profile function."""
+
+    @pytest.mark.asyncio
+    async def test_get_user_profile_success(self):
+        """Test successful profile retrieval."""
+        mock_client = MagicMock()
+        mock_response = MagicMock()
+        mock_response.data = {
+            "id": "user-123",
+            "email": "test@example.com",
+            "roles": {"is_manager": True},
+        }
+        mock_client.get = AsyncMock(return_value=mock_response)
+
+        result = await get_user_profile(mock_client)
+
+        assert result["id"] == "user-123"
+        assert result["email"] == "test@example.com"
+        mock_client.get.assert_called_once_with("/auth/user-profile/")
+
+    @pytest.mark.asyncio
+    async def test_get_user_profile_api_error(self):
+        """Test profile retrieval handles API error."""
+        mock_client = MagicMock()
+        mock_client.get = AsyncMock(side_effect=APIError("Network error", 500))
+
+        with pytest.raises(APIError):
+            await get_user_profile(mock_client)
+
+    @pytest.mark.asyncio
+    async def test_get_user_profile_not_authenticated(self):
+        """Test profile retrieval handles 401 error."""
+        mock_client = MagicMock()
+        mock_client.get = AsyncMock(side_effect=APIError("Not authenticated"))
+
+        with pytest.raises(APIError) as exc_info:
+            await get_user_profile(mock_client)
+        assert "Not authenticated" in str(exc_info.value)
+
+
+class TestRequireRoleDecorator:
+    """Tests for require_role decorator."""
+
+    @pytest.fixture
+    def mock_context(self, monkeypatch):
+        """Create mock context with token."""
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "test-token")
+        ctx = MagicMock()
+        ctx.get_state.return_value = None  # Force env fallback
+        return ctx
+
+    @pytest.mark.asyncio
+    async def test_require_role_admin_allowed(self, mock_context):
+        """Test admin role is allowed when required."""
+        admin_profile = {
+            "id": "admin-123",
+            "roles": {"is_staff": True},
+        }
+
+        @require_role([UserRoles.ADMIN])
+        async def admin_tool(ctx=None, user_profile=None, api_client=None):
+            return f"Admin: {user_profile['id']}"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=admin_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            result = await admin_tool(ctx=mock_context)
+            assert "admin-123" in result
+
+    @pytest.mark.asyncio
+    async def test_require_role_denied(self, mock_context):
+        """Test access denied when user lacks required role."""
+        customer_profile = {
+            "id": "customer-123",
+            "roles": {},  # No special roles = customer
+        }
+
+        @require_role([UserRoles.ADMIN])
+        async def admin_only_tool(ctx=None, user_profile=None, api_client=None):
+            return "Should not reach here"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=customer_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            with pytest.raises(PermissionError) as exc_info:
+                await admin_only_tool(ctx=mock_context)
+            assert "Access denied" in str(exc_info.value)
+            assert "admin" in str(exc_info.value).lower()
+
+    @pytest.mark.asyncio
+    async def test_require_role_multiple_allowed(self, mock_context):
+        """Test multiple roles can be allowed."""
+        manager_profile = {
+            "id": "manager-123",
+            "roles": {"is_manager": True},
+        }
+
+        @require_role([UserRoles.ADMIN, UserRoles.MANAGER])
+        async def admin_or_manager_tool(ctx=None, user_profile=None, api_client=None):
+            return f"Manager: {user_profile['id']}"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            result = await admin_or_manager_tool(ctx=mock_context)
+            assert "manager-123" in result
+
+    @pytest.mark.asyncio
+    async def test_require_role_no_token(self, monkeypatch):
+        """Test error when no token provided."""
+        monkeypatch.delenv("KANOPARTY_ACCESS_TOKEN", raising=False)
+        ctx = MagicMock()
+        ctx.get_state.return_value = None
+
+        @require_role([UserRoles.ADMIN])
+        async def admin_tool(ctx=None, user_profile=None, api_client=None):
+            return "Should not reach here"
+
+        with pytest.raises(PermissionError) as exc_info:
+            await admin_tool(ctx=ctx)
+        assert "No authentication token" in str(exc_info.value)
+
+    @pytest.mark.asyncio
+    async def test_require_role_injects_profile_and_client(self, mock_context):
+        """Test that decorator injects user_profile and api_client."""
+        admin_profile = {
+            "id": "admin-123",
+            "roles": {"is_staff": True},
+        }
+        injected_profile = None
+        injected_client = None
+
+        @require_role([UserRoles.ADMIN])
+        async def capture_injected(ctx=None, user_profile=None, api_client=None):
+            nonlocal injected_profile, injected_client
+            injected_profile = user_profile
+            injected_client = api_client
+            return "ok"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=admin_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            await capture_injected(ctx=mock_context)
+            assert injected_profile == admin_profile
+            assert injected_client is not None
+
+    @pytest.mark.asyncio
+    async def test_require_role_closes_client_on_success(self, mock_context):
+        """Test that API client is closed after successful execution."""
+        admin_profile = {"id": "admin-123", "roles": {"is_staff": True}}
+
+        @require_role([UserRoles.ADMIN])
+        async def admin_tool(ctx=None, user_profile=None, api_client=None):
+            return "success"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=admin_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            await admin_tool(ctx=mock_context)
+            mock_client.close.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_require_role_closes_client_on_error(self, mock_context):
+        """Test that API client is closed even when permission is denied."""
+        customer_profile = {"id": "customer-123", "roles": {}}
+
+        @require_role([UserRoles.ADMIN])
+        async def admin_tool(ctx=None, user_profile=None, api_client=None):
+            return "should not reach"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=customer_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            with pytest.raises(PermissionError):
+                await admin_tool(ctx=mock_context)
+            mock_client.close.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_require_role_context_from_args(self, monkeypatch):
+        """Test decorator extracts context from args if not in kwargs."""
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "test-token")
+        ctx = MagicMock()
+        # Make context return None to force env fallback
+        ctx.get_state.return_value = None
+
+        admin_profile = {"id": "admin-123", "roles": {"is_staff": True}}
+
+        @require_role([UserRoles.ADMIN])
+        async def tool_with_ctx_arg(ctx, user_profile=None, api_client=None):
+            return "ok"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=admin_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            # Pass context as positional arg
+            result = await tool_with_ctx_arg(ctx)
+            assert result == "ok"
+
+    @pytest.mark.asyncio
+    async def test_require_role_partner_allowed(self, mock_context):
+        """Test partner role is allowed when required."""
+        partner_profile = {
+            "id": "partner-123",
+            "roles": {"is_partner": True},
+        }
+
+        @require_role([UserRoles.PARTNER])
+        async def partner_tool(ctx=None, user_profile=None, api_client=None):
+            return f"Partner: {user_profile['id']}"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=partner_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            result = await partner_tool(ctx=mock_context)
+            assert "partner-123" in result
+
+    @pytest.mark.asyncio
+    async def test_require_role_customer_allowed(self, mock_context):
+        """Test customer role is allowed when required."""
+        customer_profile = {
+            "id": "customer-123",
+            "roles": {},  # No specific roles = customer
+        }
+
+        @require_role([UserRoles.CUSTOMER])
+        async def customer_tool(ctx=None, user_profile=None, api_client=None):
+            return f"Customer: {user_profile['id']}"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=customer_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            result = await customer_tool(ctx=mock_context)
+            assert "customer-123" in result
+
+
+class TestRequireVenueAccessDecorator:
+    """Tests for require_venue_access decorator."""
+
+    @pytest.fixture
+    def mock_context(self, monkeypatch):
+        """Create mock context with token."""
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "test-token")
+        ctx = MagicMock()
+        ctx.get_state.return_value = None
+        return ctx
+
+    @pytest.mark.asyncio
+    async def test_venue_access_allowed(self, mock_context):
+        """Test access allowed when manager has venue access."""
+        manager_profile = {
+            "id": "manager-123",
+            "roles": {
+                "is_manager": True,
+                "manager_venues": ["venue-1", "venue-2"],
+            },
+        }
+
+        @require_venue_access("venue_slug")
+        async def venue_tool(venue_slug, ctx=None, user_profile=None, api_client=None):
+            return f"Access to {venue_slug}"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            result = await venue_tool(venue_slug="venue-1", ctx=mock_context)
+            assert "venue-1" in result
+
+    @pytest.mark.asyncio
+    async def test_venue_access_denied_no_permission(self, mock_context):
+        """Test access denied when manager doesn't have venue access."""
+        manager_profile = {
+            "id": "manager-123",
+            "roles": {
+                "is_manager": True,
+                "manager_venues": ["venue-1"],  # Only has access to venue-1
+            },
+        }
+
+        @require_venue_access("venue_slug")
+        async def venue_tool(venue_slug, ctx=None, user_profile=None, api_client=None):
+            return "Should not reach"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            with pytest.raises(PermissionError) as exc_info:
+                await venue_tool(venue_slug="venue-3", ctx=mock_context)
+            assert "venue-3" in str(exc_info.value)
+
+    @pytest.mark.asyncio
+    async def test_venue_access_denied_not_manager(self, mock_context):
+        """Test access denied when user is not a manager."""
+        customer_profile = {
+            "id": "customer-123",
+            "roles": {},  # Not a manager
+        }
+
+        @require_venue_access("venue_slug")
+        async def venue_tool(venue_slug, ctx=None, user_profile=None, api_client=None):
+            return "Should not reach"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=customer_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            with pytest.raises(PermissionError) as exc_info:
+                await venue_tool(venue_slug="venue-1", ctx=mock_context)
+            assert "Manager role required" in str(exc_info.value)
+
+    @pytest.mark.asyncio
+    async def test_venue_access_no_token(self, monkeypatch):
+        """Test error when no token provided."""
+        monkeypatch.delenv("KANOPARTY_ACCESS_TOKEN", raising=False)
+        ctx = MagicMock()
+        ctx.get_state.return_value = None
+
+        @require_venue_access("venue_slug")
+        async def venue_tool(venue_slug, ctx=None, user_profile=None, api_client=None):
+            return "Should not reach"
+
+        with pytest.raises(PermissionError) as exc_info:
+            await venue_tool(venue_slug="venue-1", ctx=ctx)
+        assert "No authentication token" in str(exc_info.value)
+
+    @pytest.mark.asyncio
+    async def test_venue_access_missing_venue_slug(self, mock_context):
+        """Test error when venue_slug parameter is missing."""
+        manager_profile = {
+            "id": "manager-123",
+            "roles": {
+                "is_manager": True,
+                "manager_venues": ["venue-1"],
+            },
+        }
+
+        @require_venue_access("venue_slug")
+        async def venue_tool(ctx=None, user_profile=None, api_client=None):
+            return "Should not reach"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            with pytest.raises(ValueError) as exc_info:
+                await venue_tool(ctx=mock_context)
+            assert "venue_slug" in str(exc_info.value)
+
+    @pytest.mark.asyncio
+    async def test_venue_access_custom_param_name(self, mock_context):
+        """Test venue access with custom parameter name."""
+        manager_profile = {
+            "id": "manager-123",
+            "roles": {
+                "is_manager": True,
+                "manager_venues": ["my-venue"],
+            },
+        }
+
+        @require_venue_access("custom_venue")
+        async def venue_tool(custom_venue, ctx=None, user_profile=None, api_client=None):
+            return f"Access to {custom_venue}"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            result = await venue_tool(custom_venue="my-venue", ctx=mock_context)
+            assert "my-venue" in result
+
+    @pytest.mark.asyncio
+    async def test_venue_access_injects_profile_and_client(self, mock_context):
+        """Test that decorator injects user_profile and api_client."""
+        manager_profile = {
+            "id": "manager-123",
+            "roles": {
+                "is_manager": True,
+                "manager_venues": ["venue-1"],
+            },
+        }
+        injected_profile = None
+        injected_client = None
+
+        @require_venue_access("venue_slug")
+        async def capture_injected(venue_slug, ctx=None, user_profile=None, api_client=None):
+            nonlocal injected_profile, injected_client
+            injected_profile = user_profile
+            injected_client = api_client
+            return "ok"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            await capture_injected(venue_slug="venue-1", ctx=mock_context)
+            assert injected_profile == manager_profile
+            assert injected_client is not None
+
+    @pytest.mark.asyncio
+    async def test_venue_access_closes_client_on_success(self, mock_context):
+        """Test that API client is closed after successful execution."""
+        manager_profile = {
+            "id": "manager-123",
+            "roles": {
+                "is_manager": True,
+                "manager_venues": ["venue-1"],
+            },
+        }
+
+        @require_venue_access("venue_slug")
+        async def venue_tool(venue_slug, ctx=None, user_profile=None, api_client=None):
+            return "success"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            await venue_tool(venue_slug="venue-1", ctx=mock_context)
+            mock_client.close.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_venue_access_closes_client_on_error(self, mock_context):
+        """Test that API client is closed even when permission is denied."""
+        manager_profile = {
+            "id": "manager-123",
+            "roles": {
+                "is_manager": True,
+                "manager_venues": ["venue-1"],
+            },
+        }
+
+        @require_venue_access("venue_slug")
+        async def venue_tool(venue_slug, ctx=None, user_profile=None, api_client=None):
+            return "should not reach"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            with pytest.raises(PermissionError):
+                await venue_tool(venue_slug="venue-3", ctx=mock_context)
+            mock_client.close.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_venue_access_empty_venues_list(self, mock_context):
+        """Test access denied when manager has empty venues list."""
+        manager_profile = {
+            "id": "manager-123",
+            "roles": {
+                "is_manager": True,
+                "manager_venues": [],  # Empty list
+            },
+        }
+
+        @require_venue_access("venue_slug")
+        async def venue_tool(venue_slug, ctx=None, user_profile=None, api_client=None):
+            return "Should not reach"
+
+        with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
+            mock_client.close = AsyncMock()
+            mock_client_class.return_value = mock_client
+
+            with pytest.raises(PermissionError) as exc_info:
+                await venue_tool(venue_slug="any-venue", ctx=mock_context)
+            assert "don't have permission" in str(exc_info.value)
