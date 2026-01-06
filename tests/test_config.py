@@ -17,9 +17,19 @@ class TestSettings:
 
         assert settings.api_base_url == "https://kanoparty.gr/api/v1/mobile"
         assert settings.api_timeout == 30
+        assert settings.api_max_retries == 3
+        assert settings.api_retry_delay == 1.0
         assert settings.server_name == "KanoParty MCP Server"
-        assert settings.server_version == "0.1.0"
+        assert settings.server_version == "1.0.0"
         assert settings.log_level == "INFO"
+        assert settings.environment == "development"
+        assert settings.cache_profile_ttl == 300
+        assert settings.cache_venue_ttl == 600
+        assert settings.cache_max_size == 1000
+        assert settings.max_concurrent_requests == 10
+        assert settings.response_max_items == 50
+        assert settings.response_max_chars == 5000
+        assert settings.health_check_enabled is True
         # jwt_secret_key defaults to None, but may be empty string from env
         assert settings.jwt_secret_key is None or settings.jwt_secret_key == ""
 
@@ -55,11 +65,11 @@ class TestSettings:
         settings = Settings()
         assert settings.server_name == "Custom MCP Server"
 
-    @patch.dict(os.environ, {"KANOPARTY_SERVER_VERSION": "1.0.0"})
+    @patch.dict(os.environ, {"KANOPARTY_SERVER_VERSION": "2.0.0"})
     def test_env_var_override_server_version(self):
         """Test environment variable overrides server_version."""
         settings = Settings()
-        assert settings.server_version == "1.0.0"
+        assert settings.server_version == "2.0.0"
 
     @patch.dict(os.environ, {"KANOPARTY_LOG_LEVEL": "DEBUG"})
     def test_env_var_override_log_level(self):
@@ -110,6 +120,7 @@ class TestSettings:
             server_version="2.0.0",
             log_level="ERROR",
             jwt_secret_key="test-secret",
+            environment="production",
         )
 
         assert settings.api_base_url == "https://test.api.com"
@@ -118,6 +129,42 @@ class TestSettings:
         assert settings.server_version == "2.0.0"
         assert settings.log_level == "ERROR"
         assert settings.jwt_secret_key == "test-secret"
+        assert settings.environment == "production"
+
+    def test_is_production_property(self):
+        """Test is_production property."""
+        settings = Settings(environment="production")
+        assert settings.is_production is True
+        assert settings.is_development is False
+
+        settings = Settings(environment="development")
+        assert settings.is_production is False
+        assert settings.is_development is True
+
+    def test_debug_enabled_property(self):
+        """Test debug_enabled property."""
+        settings = Settings(log_level="DEBUG")
+        assert settings.debug_enabled is True
+
+        settings = Settings(log_level="INFO")
+        assert settings.debug_enabled is False
+
+    def test_log_level_uppercase_validator(self):
+        """Test log level is automatically uppercased."""
+        settings = Settings(log_level="debug")
+        assert settings.log_level == "DEBUG"
+
+    @patch.dict(os.environ, {"KANOPARTY_ENVIRONMENT": "staging"})
+    def test_env_var_override_environment(self):
+        """Test environment variable overrides environment."""
+        settings = Settings()
+        assert settings.environment == "staging"
+
+    @patch.dict(os.environ, {"KANOPARTY_CACHE_PROFILE_TTL": "600"})
+    def test_env_var_override_cache_ttl(self):
+        """Test environment variable overrides cache TTL."""
+        settings = Settings()
+        assert settings.cache_profile_ttl == 600
 
 
 class TestGlobalSettings:

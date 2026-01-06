@@ -88,8 +88,9 @@ class TestJWTHandlerExtractToken:
         result = JWTHandler.extract_token_from_context(context)
         assert result is None
 
-    def test_empty_nested_auth(self):
+    def test_empty_nested_auth(self, monkeypatch):
         """Test empty auth dict returns None."""
+        monkeypatch.delenv("KANOPARTY_ACCESS_TOKEN", raising=False)
         context = {"auth": {}}
         result = JWTHandler.extract_token_from_context(context)
         assert result is None

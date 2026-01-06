@@ -1,0 +1,358 @@
+# Deployment Guide
+
+This guide covers deploying the KanoParty MCP Server to production.
+
+## Table of Contents
+
+1. [Prerequisites](#prerequisites)
+2. [Environment Configuration](#environment-configuration)
+3. [Deployment Options](#deployment-options)
+4. [Docker Deployment](#docker-deployment)
+5. [Kubernetes Deployment](#kubernetes-deployment)
+6. [Monitoring & Logging](#monitoring--logging)
+7. [Security Considerations](#security-considerations)
+8. [Rollback Procedures](#rollback-procedures)
+9. [Troubleshooting](#troubleshooting)
+
+## Prerequisites
+
+- Docker 20.10+ or Python 3.12+
+- Access to KanoParty Mobile API
+- Valid JWT tokens for testing
+
+## Environment Configuration
+
+### Required Environment Variables
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
+| `KANOPARTY_ENVIRONMENT` | Deployment environment | `development` | Yes |
+| `KANOPARTY_API_BASE_URL` | Mobile API base URL | `https://kanoparty.gr/api/v1/mobile` | Yes |
+
+### Optional Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `KANOPARTY_API_TIMEOUT` | API timeout (seconds) | `30` |
+| `KANOPARTY_API_MAX_RETRIES` | Max retry attempts | `3` |
+| `KANOPARTY_LOG_LEVEL` | Logging level | `INFO` |
+| `KANOPARTY_CACHE_PROFILE_TTL` | Profile cache TTL (seconds) | `300` |
+| `KANOPARTY_CACHE_VENUE_TTL` | Venue cache TTL (seconds) | `600` |
+| `KANOPARTY_MAX_CONCURRENT_REQUESTS` | Max concurrent API calls | `10` |
+
+### Environment-Specific Settings
+
+**Development:**
+```bash
+KANOPARTY_ENVIRONMENT=development
+KANOPARTY_LOG_LEVEL=DEBUG
+KANOPARTY_API_BASE_URL=https://staging.kanoparty.gr/api/v1/mobile
+```
+
+**Staging:**
+```bash
+KANOPARTY_ENVIRONMENT=staging
+KANOPARTY_LOG_LEVEL=INFO
+KANOPARTY_API_BASE_URL=https://staging.kanoparty.gr/api/v1/mobile
+```
+
+**Production:**
+```bash
+KANOPARTY_ENVIRONMENT=production
+KANOPARTY_LOG_LEVEL=WARNING
+KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile
+```
+
+## Deployment Options
+
+### Option 1: Docker (Recommended)
+
+```bash
+# Build image
+docker build -t kanoparty-mcp-server:latest .
+
+# Run container
+docker run -d \
+  --name kanoparty-mcp \
+  -e KANOPARTY_ENVIRONMENT=production \
+  -e KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile \
+  -e KANOPARTY_LOG_LEVEL=INFO \
+  kanoparty-mcp-server:latest
+```
+
+### Option 2: Docker Compose
+
+```bash
+# Production deployment
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+```
+
+### Option 3: Direct Python
+
+```bash
+# Install dependencies
+poetry install --only main
+
+# Run server
+poetry run python -m mcp_server.main
+```
+
+## Docker Deployment
+
+### Building the Image
+
+```bash
+# Standard build
+docker build -t kanoparty-mcp-server:$(git rev-parse --short HEAD) .
+
+# Multi-platform build
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  -t kanoparty-mcp-server:latest \
+  --push .
+```
+
+### Running the Container
+
+```bash
+docker run -d \
+  --name kanoparty-mcp \
+  --restart unless-stopped \
+  --memory 512m \
+  --cpus 0.5 \
+  -e KANOPARTY_ENVIRONMENT=production \
+  -e KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile \
+  kanoparty-mcp-server:latest
+```
+
+### Health Checks
+
+The container includes a health check:
+
+```bash
+# Check health
+docker exec kanoparty-mcp python -c "from mcp_server.config import settings; print('OK')"
+```
+
+## Kubernetes Deployment
+
+### Deployment Manifest
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kanoparty-mcp-server
+  labels:
+    app: kanoparty-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kanoparty-mcp
+  template:
+    metadata:
+      labels:
+        app: kanoparty-mcp
+    spec:
+      containers:
+      - name: mcp-server
+        image: kanoparty-mcp-server:latest
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        env:
+        - name: KANOPARTY_ENVIRONMENT
+          value: "production"
+        - name: KANOPARTY_API_BASE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: kanoparty-config
+              key: api-base-url
+        - name: KANOPARTY_LOG_LEVEL
+          value: "INFO"
+        livenessProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - "from mcp_server.config import settings; print('OK')"
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - "from mcp_server.config import settings; print('OK')"
+          initialDelaySeconds: 5
+          periodSeconds: 10
+```
+
+### ConfigMap
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kanoparty-config
+data:
+  api-base-url: "https://kanoparty.gr/api/v1/mobile"
+```
+
+## Monitoring & Logging
+
+### Log Configuration
+
+For production, configure structured JSON logging:
+
+```bash
+KANOPARTY_LOG_LEVEL=INFO
+KANOPARTY_LOG_FORMAT={"time":"%(asctime)s","name":"%(name)s","level":"%(levelname)s","message":"%(message)s"}
+```
+
+### Key Metrics to Monitor
+
+1. **Response Times** - Target < 2s for simple queries, < 5s for complex
+2. **Error Rates** - Target < 1% errors
+3. **Cache Hit Rate** - Target > 90% for profile cache
+4. **Memory Usage** - Monitor for leaks
+5. **API Latency** - Time spent waiting for Mobile API
+
+### Health Check Endpoint
+
+The MCP server includes a `health_check` tool:
+
+```python
+@mcp.tool()
+async def health_check() -> str:
+    """Check if the MCP server is running."""
+    return "MCP Server is running and ready to process requests."
+```
+
+### Alerting Recommendations
+
+| Metric | Warning | Critical |
+|--------|---------|----------|
+| Response time | > 3s | > 10s |
+| Error rate | > 1% | > 5% |
+| Cache hit rate | < 80% | < 50% |
+| Memory usage | > 80% | > 95% |
+
+## Security Considerations
+
+### Authentication
+
+1. **JWT Tokens**: All API requests require valid JWT tokens
+2. **Token Validation**: Tokens are validated against Mobile API
+3. **Token Caching**: Profile data is cached (not tokens)
+
+### Best Practices
+
+1. **Never log sensitive data** (tokens, passwords)
+2. **Use HTTPS** for all API communication
+3. **Rotate credentials** regularly
+4. **Limit network access** to required services only
+5. **Set resource limits** to prevent DoS
+
+### Security Checklist
+
+- [ ] Environment variables secured (not in code)
+- [ ] HTTPS enabled for API communication
+- [ ] Logging configured to exclude sensitive data
+- [ ] Resource limits configured
+- [ ] Network access restricted
+- [ ] Container runs as non-root user
+
+## Rollback Procedures
+
+### Docker Rollback
+
+```bash
+# Stop current container
+docker stop kanoparty-mcp
+
+# Start previous version
+docker run -d \
+  --name kanoparty-mcp \
+  kanoparty-mcp-server:previous-tag
+```
+
+### Kubernetes Rollback
+
+```bash
+# Rollback to previous revision
+kubectl rollout undo deployment/kanoparty-mcp-server
+
+# Rollback to specific revision
+kubectl rollout undo deployment/kanoparty-mcp-server --to-revision=2
+```
+
+### Rollback Triggers
+
+Initiate rollback if:
+- Error rate > 10% for 5 minutes
+- Response time > 30s for 5 minutes
+- Health check failures > 3 consecutive
+- Critical security issue discovered
+
+## Troubleshooting
+
+### Common Issues
+
+#### 1. API Connection Failures
+
+**Symptoms**: `ConnectionError`, `TimeoutError`
+
+**Solutions**:
+- Check `KANOPARTY_API_BASE_URL` is correct
+- Verify network connectivity to Mobile API
+- Increase `KANOPARTY_API_TIMEOUT` if needed
+- Check API rate limits
+
+#### 2. Authentication Errors
+
+**Symptoms**: `401 Unauthorized`, `Invalid token`
+
+**Solutions**:
+- Verify JWT token is valid and not expired
+- Check token format (Bearer prefix)
+- Ensure token has required permissions
+
+#### 3. High Memory Usage
+
+**Symptoms**: OOM errors, slow responses
+
+**Solutions**:
+- Reduce `KANOPARTY_CACHE_MAX_SIZE`
+- Lower `KANOPARTY_RESPONSE_MAX_ITEMS`
+- Increase container memory limits
+
+#### 4. Slow Responses
+
+**Symptoms**: Response times > 5s
+
+**Solutions**:
+- Enable caching (check TTL settings)
+- Reduce `KANOPARTY_RESPONSE_MAX_ITEMS`
+- Increase `KANOPARTY_MAX_CONCURRENT_REQUESTS`
+- Check Mobile API latency
+
+### Debug Mode
+
+Enable debug logging for troubleshooting:
+
+```bash
+KANOPARTY_LOG_LEVEL=DEBUG
+```
+
+### Support Contacts
+
+- **Technical Issues**: [GitHub Issues](https://github.com/albetaco/kano-mcp-server/issues)
+- **Security Issues**: security@albetaco.com
+- **API Questions**: api-support@kanoparty.gr
+
