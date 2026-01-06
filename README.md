@@ -257,6 +257,7 @@ kano-mcp-server/
 ### Setup & Configuration
 
 - [Docker Setup Guide](docs/docker-setup.md) - Docker Compose setup and usage
+- [Obtaining a JWT Token](docs/obtaining-jwt-token.md) - How to get and use authentication tokens
 - [OpenAPI Client Guide](docs/openapi-client.md) - Working with OpenAPI specs and generated clients
 - [OpenAPI Documentation](openapi/README.md) - OpenAPI spec management
 - [Testing Guide](docs/testing.md) - Test patterns, coverage, and CI/CD
