@@ -1,5 +1,11 @@
 # KanoParty MCP Server
 
+[![CI](https://github.com/albetaco/kano-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/albetaco/kano-mcp-server/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-91%25-brightgreen)](https://github.com/albetaco/kano-mcp-server/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Proprietary-blue)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
+[![FastMCP](https://img.shields.io/badge/FastMCP-2.0-purple)](https://github.com/jlowin/fastmcp)
+
 Model Context Protocol (MCP) server for KanoParty using FastMCP 2.0 framework.
 
 ## Overview
@@ -63,7 +69,7 @@ Set the following environment variables (or create a `.env` file):
 - `KANOPARTY_API_TIMEOUT` - API request timeout in seconds (default: 30)
 - `KANOPARTY_LOG_LEVEL` - Logging level: DEBUG, INFO, WARNING, ERROR, CRITICAL (default: `INFO`)
 - `KANOPARTY_SERVER_NAME` - Server name (default: `KanoParty MCP Server`)
-- `KANOPARTY_SERVER_VERSION` - Server version (default: `0.1.0`)
+- `KANOPARTY_SERVER_VERSION` - Server version (default: `1.0.0`)
 - `KANOPARTY_JWT_SECRET_KEY` - JWT secret key for token validation (optional)
 
 Copy `.env.example` to `.env` and update with your values.

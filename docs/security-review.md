@@ -16,12 +16,12 @@ The KanoParty MCP Server has been reviewed for security vulnerabilities and best
 
 ### JWT Token Handling ✅
 
-| Control | Status | Notes |
-|---------|--------|-------|
-| Token validation | ✅ Implemented | Via Mobile API or local validation |
-| Token expiration check | ✅ Implemented | Expired tokens rejected |
-| Secure token storage | ✅ Implemented | Tokens in memory only, not persisted |
-| Token in headers only | ✅ Implemented | Authorization: Bearer format |
+| Control                | Status         | Notes                                |
+| ---------------------- | -------------- | ------------------------------------ |
+| Token validation       | ✅ Implemented | Via Mobile API or local validation   |
+| Token expiration check | ✅ Implemented | Expired tokens rejected              |
+| Secure token storage   | ✅ Implemented | Tokens in memory only, not persisted |
+| Token in headers only  | ✅ Implemented | Authorization: Bearer format         |
 
 **Implementation Details:**
 
@@ -49,12 +49,12 @@ def _extract_token_from_context(ctx: Optional[Context]) -> Optional[str]:
 
 ### Role-Based Access Control ✅
 
-| Role | Permissions | Scope |
-|------|-------------|-------|
-| Admin | Full access to admin tools | Platform-wide |
-| Manager | Venue management | Own venues only |
-| Partner | Quote/service management | Own resources only |
-| Customer | Booking/profile management | Own data only |
+| Role     | Permissions                | Scope              |
+| -------- | -------------------------- | ------------------ |
+| Admin    | Full access to admin tools | Platform-wide      |
+| Manager  | Venue management           | Own venues only    |
+| Partner  | Quote/service management   | Own resources only |
+| Customer | Booking/profile management | Own data only      |
 
 ### Permission Decorators
 
@@ -70,23 +70,23 @@ async def venue_manager_tool(...):
 
 ### Permission Verification ✅
 
-| Check | Status | Implementation |
-|-------|--------|----------------|
-| Role verification | ✅ | `require_role` decorator |
-| Venue access | ✅ | `require_venue_access` decorator |
-| Resource ownership | ✅ | Via Mobile API permissions |
-| Cross-role boundary | ✅ | Separate tool sets per role |
+| Check               | Status | Implementation                   |
+| ------------------- | ------ | -------------------------------- |
+| Role verification   | ✅     | `require_role` decorator         |
+| Venue access        | ✅     | `require_venue_access` decorator |
+| Resource ownership  | ✅     | Via Mobile API permissions       |
+| Cross-role boundary | ✅     | Separate tool sets per role      |
 
 ## Data Protection
 
 ### Sensitive Data Handling ✅
 
-| Data Type | Protection | Status |
-|-----------|------------|--------|
-| JWT tokens | Memory only, not logged | ✅ |
-| User passwords | Never exposed | ✅ |
-| Personal data | Filtered in responses | ✅ |
-| API keys | Environment variables | ✅ |
+| Data Type      | Protection              | Status |
+| -------------- | ----------------------- | ------ |
+| JWT tokens     | Memory only, not logged | ✅     |
+| User passwords | Never exposed           | ✅     |
+| Personal data  | Filtered in responses   | ✅     |
+| API keys       | Environment variables   | ✅     |
 
 ### Data Logging Policy
 
@@ -96,6 +96,7 @@ key = cache_key("profile", token[:16])  # Only first 16 chars
 ```
 
 **Prohibited from logging:**
+
 - Full JWT tokens
 - User passwords
 - Personal identification numbers
@@ -111,12 +112,12 @@ key = cache_key("profile", token[:16])  # Only first 16 chars
 
 ### HTTP Client Security ✅
 
-| Control | Status | Notes |
-|---------|--------|-------|
-| HTTPS only | ✅ | API URL validated |
-| Timeout configured | ✅ | Default 30s, configurable |
-| Retry with backoff | ✅ | Exponential backoff for transient errors |
-| Connection pooling | ✅ | Via httpx AsyncClient |
+| Control            | Status | Notes                                    |
+| ------------------ | ------ | ---------------------------------------- |
+| HTTPS only         | ✅     | API URL validated                        |
+| Timeout configured | ✅     | Default 30s, configurable                |
+| Retry with backoff | ✅     | Exponential backoff for transient errors |
+| Connection pooling | ✅     | Via httpx AsyncClient                    |
 
 ### Error Handling
 
@@ -133,13 +134,13 @@ def _handle_error(self, response: httpx.Response) -> None:
 
 ### Validation Framework ✅
 
-| Input Type | Validation | Status |
-|------------|------------|--------|
-| UUIDs | Format validation | ✅ |
-| Emails | Regex pattern | ✅ |
-| Dates | Natural language parsing | ✅ |
-| Slugs | Alphanumeric + hyphens | ✅ |
-| Pagination | Range limits | ✅ |
+| Input Type | Validation               | Status |
+| ---------- | ------------------------ | ------ |
+| UUIDs      | Format validation        | ✅     |
+| Emails     | Regex pattern            | ✅     |
+| Dates      | Natural language parsing | ✅     |
+| Slugs      | Alphanumeric + hyphens   | ✅     |
+| Pagination | Range limits             | ✅     |
 
 ### Example Validators
 
@@ -147,7 +148,7 @@ def _handle_error(self, response: httpx.Response) -> None:
 class InputValidator:
     EMAIL_PATTERN = re.compile(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
     SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-    
+
     @classmethod
     def validate_uuid(cls, value: str, field_name: str) -> Optional[ValidationError]:
         try:
@@ -161,15 +162,16 @@ class InputValidator:
 
 ### Client-Side Rate Limiting ✅
 
-| Control | Implementation | Status |
-|---------|----------------|--------|
-| Concurrent request limit | `KANOPARTY_MAX_CONCURRENT_REQUESTS` | ✅ |
-| Retry backoff | Exponential backoff on 429 | ✅ |
-| Request timeout | Configurable timeout | ✅ |
+| Control                  | Implementation                      | Status |
+| ------------------------ | ----------------------------------- | ------ |
+| Concurrent request limit | `KANOPARTY_MAX_CONCURRENT_REQUESTS` | ✅     |
+| Retry backoff            | Exponential backoff on 429          | ✅     |
+| Request timeout          | Configurable timeout                | ✅     |
 
 ### Server-Side (Mobile API)
 
 Rate limiting is enforced by the Mobile API:
+
 - DRF throttling on all endpoints
 - Per-user and per-IP limits
 - 429 responses handled gracefully
@@ -185,12 +187,12 @@ poetry run pip-audit
 
 **Key Dependencies:**
 
-| Package | Version | Security Status |
-|---------|---------|-----------------|
-| fastmcp | latest | ✅ No known vulnerabilities |
-| httpx | latest | ✅ No known vulnerabilities |
-| pydantic | latest | ✅ No known vulnerabilities |
-| pyjwt | latest | ✅ No known vulnerabilities |
+| Package  | Version | Security Status             |
+| -------- | ------- | --------------------------- |
+| fastmcp  | latest  | ✅ No known vulnerabilities |
+| httpx    | latest  | ✅ No known vulnerabilities |
+| pydantic | latest  | ✅ No known vulnerabilities |
+| pyjwt    | latest  | ✅ No known vulnerabilities |
 
 ## Configuration Security
 
@@ -213,12 +215,12 @@ KANOPARTY_API_TIMEOUT=30     # Prevent long-running requests
 
 ### Docker Security ✅
 
-| Control | Status | Implementation |
-|---------|--------|----------------|
-| Non-root user | ⚠️ Recommended | Add `USER` directive |
+| Control              | Status         | Implementation         |
+| -------------------- | -------------- | ---------------------- |
+| Non-root user        | ⚠️ Recommended | Add `USER` directive   |
 | Read-only filesystem | ⚠️ Recommended | Use `--read-only` flag |
-| Resource limits | ✅ | Memory and CPU limits |
-| Minimal base image | ✅ | Python slim image |
+| Resource limits      | ✅             | Memory and CPU limits  |
+| Minimal base image   | ✅             | Python slim image      |
 
 ### Recommended Dockerfile Improvements
 
@@ -235,12 +237,12 @@ RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 ### Test Coverage
 
-| Test Category | Status | Tests |
-|---------------|--------|-------|
-| Authentication | ✅ | 27 tests |
-| Authorization | ✅ | 23 tests |
-| Input validation | ✅ | 45+ tests |
-| Error handling | ✅ | 17 tests |
+| Test Category    | Status | Tests     |
+| ---------------- | ------ | --------- |
+| Authentication   | ✅     | 27 tests  |
+| Authorization    | ✅     | 23 tests  |
+| Input validation | ✅     | 45+ tests |
+| Error handling   | ✅     | 17 tests  |
 
 ### Security Test Examples
 
@@ -279,17 +281,17 @@ async def test_cross_role_boundary():
 
 ## Compliance Checklist
 
-| Requirement | Status |
-|-------------|--------|
-| Authentication required | ✅ |
-| Authorization enforced | ✅ |
-| Input validation | ✅ |
-| Output encoding | ✅ |
-| Error handling | ✅ |
-| Logging configured | ✅ |
-| Secrets management | ✅ |
-| Dependency security | ✅ |
-| Container security | ⚠️ Partial |
+| Requirement             | Status     |
+| ----------------------- | ---------- |
+| Authentication required | ✅         |
+| Authorization enforced  | ✅         |
+| Input validation        | ✅         |
+| Output encoding         | ✅         |
+| Error handling          | ✅         |
+| Logging configured      | ✅         |
+| Secrets management      | ✅         |
+| Dependency security     | ✅         |
+| Container security      | ⚠️ Partial |
 
 ## Conclusion
 
@@ -305,5 +307,4 @@ The KanoParty MCP Server implements appropriate security controls for a producti
 
 ---
 
-*Security review conducted by the development team.*
-
+_Security review conducted by the development team._

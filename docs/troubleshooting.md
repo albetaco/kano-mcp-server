@@ -32,6 +32,7 @@ print(f'Cache TTL: {settings.cache_profile_ttl}s')
 ### 1. Authentication Errors
 
 #### Symptoms
+
 - `401 Unauthorized` responses
 - `Authentication failed. Invalid or expired token.`
 - `No authentication token provided.`
@@ -39,12 +40,14 @@ print(f'Cache TTL: {settings.cache_profile_ttl}s')
 #### Causes & Solutions
 
 **No token provided:**
+
 ```bash
 # Set token via environment variable
 export KANOPARTY_ACCESS_TOKEN="your-jwt-token"
 ```
 
 **Token expired:**
+
 ```bash
 # Check token expiration
 python -c "
@@ -56,12 +59,14 @@ print(f'Expires: {decoded.get(\"exp\")}')
 ```
 
 **Invalid token format:**
+
 - Ensure token doesn't have `Bearer ` prefix when setting via environment
 - Token should be the raw JWT string
 
 ### 2. Permission Denied
 
 #### Symptoms
+
 - `403 Forbidden` responses
 - `Access denied. Required roles: [...], User roles: [...]`
 - `You don't have permission to access venue 'xxx'`
@@ -69,6 +74,7 @@ print(f'Expires: {decoded.get(\"exp\")}')
 #### Causes & Solutions
 
 **Wrong user role:**
+
 ```python
 # Check user roles
 from mcp_server.auth.permissions import get_user_profile, extract_user_roles
@@ -79,12 +85,14 @@ print(f"User roles: {roles}")
 ```
 
 **Not a venue manager:**
+
 - Ensure user has `is_manager: true` in their profile
 - Verify venue is in user's `manager_venues` list
 
 ### 3. API Connection Issues
 
 #### Symptoms
+
 - `Connection refused`
 - `Timeout` errors
 - `Network error after X attempts`
@@ -92,18 +100,21 @@ print(f"User roles: {roles}")
 #### Causes & Solutions
 
 **Wrong API URL:**
+
 ```bash
 # Check URL is accessible
 curl -v https://kanoparty.gr/api/v1/mobile/health/
 ```
 
 **Timeout too short:**
+
 ```bash
 # Increase timeout
 export KANOPARTY_API_TIMEOUT=60
 ```
 
 **Network issues:**
+
 ```bash
 # Test DNS resolution
 nslookup kanoparty.gr
@@ -115,6 +126,7 @@ curl -I https://kanoparty.gr
 ### 4. High Response Times
 
 #### Symptoms
+
 - Responses > 5 seconds
 - Timeouts on complex queries
 - Slow list operations
@@ -122,6 +134,7 @@ curl -I https://kanoparty.gr
 #### Causes & Solutions
 
 **Check cache hit rate:**
+
 ```python
 from mcp_server.utils.cache import get_profile_cache
 cache = get_profile_cache()
@@ -130,12 +143,14 @@ print(cache.get_stats())
 ```
 
 **Reduce response size:**
+
 ```bash
 # Limit items returned
 export KANOPARTY_RESPONSE_MAX_ITEMS=20
 ```
 
 **Increase parallelism:**
+
 ```bash
 export KANOPARTY_MAX_CONCURRENT_REQUESTS=15
 ```
@@ -143,6 +158,7 @@ export KANOPARTY_MAX_CONCURRENT_REQUESTS=15
 ### 5. Memory Issues
 
 #### Symptoms
+
 - Out of memory errors
 - Increasing memory usage over time
 - Slow garbage collection
@@ -150,16 +166,19 @@ export KANOPARTY_MAX_CONCURRENT_REQUESTS=15
 #### Causes & Solutions
 
 **Reduce cache size:**
+
 ```bash
 export KANOPARTY_CACHE_MAX_SIZE=500
 ```
 
 **Limit response sizes:**
+
 ```bash
 export KANOPARTY_RESPONSE_MAX_CHARS=2000
 ```
 
 **Check for memory leaks:**
+
 ```python
 import tracemalloc
 tracemalloc.start()
@@ -174,6 +193,7 @@ print(f"Peak memory: {peak / 1024 / 1024:.1f} MB")
 ### 6. Rate Limiting
 
 #### Symptoms
+
 - `429 Too Many Requests`
 - Exponential backoff messages in logs
 - Slow responses due to retries
@@ -181,16 +201,19 @@ print(f"Peak memory: {peak / 1024 / 1024:.1f} MB")
 #### Causes & Solutions
 
 **Reduce concurrent requests:**
+
 ```bash
 export KANOPARTY_MAX_CONCURRENT_REQUESTS=5
 ```
 
 **Increase retry delay:**
+
 ```bash
 export KANOPARTY_API_RETRY_DELAY=2.0
 ```
 
 **Check rate limit headers:**
+
 ```python
 # Mobile API returns rate limit info
 # X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset
@@ -199,6 +222,7 @@ export KANOPARTY_API_RETRY_DELAY=2.0
 ### 7. Validation Errors
 
 #### Symptoms
+
 - `Invalid UUID format`
 - `Invalid email format`
 - `Date parsing failed`
@@ -206,12 +230,14 @@ export KANOPARTY_API_RETRY_DELAY=2.0
 #### Causes & Solutions
 
 **UUID format:**
+
 ```python
 # Valid: "550e8400-e29b-41d4-a716-446655440000"
 # Invalid: "550e8400", "not-a-uuid"
 ```
 
 **Date formats supported:**
+
 ```python
 # ISO format: "2025-01-15"
 # Natural: "tomorrow", "next Saturday", "January 15th"
@@ -219,6 +245,7 @@ export KANOPARTY_API_RETRY_DELAY=2.0
 ```
 
 **Email format:**
+
 ```python
 # Valid: "user@example.com"
 # Invalid: "user@", "@example.com", "user"
@@ -238,6 +265,7 @@ docker restart kanoparty-mcp
 ### Debug Log Examples
 
 **Successful request:**
+
 ```
 DEBUG - Making GET request to https://kanoparty.gr/api/v1/mobile/auth/user-profile/
 DEBUG - Cache miss for key: profile:abc123, fetching...
@@ -245,6 +273,7 @@ DEBUG - Cache set for key: profile:abc123
 ```
 
 **Failed request:**
+
 ```
 WARNING - Rate limited. Retrying in 1.0s (attempt 1/4)
 WARNING - Rate limited. Retrying in 2.0s (attempt 2/4)
@@ -385,4 +414,3 @@ echo ""
 echo "--- Container Status ---"
 docker ps -f name=kanoparty-mcp
 ```
-
