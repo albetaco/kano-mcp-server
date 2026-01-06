@@ -149,10 +149,15 @@ def _parse_month_day(text: str) -> Optional[Tuple[int, int]]:
     text_lower = text.lower().strip()
 
     # Try "Month Day" format (January 15th, Jan 15)
+    # Use word boundaries to avoid matching substrings (e.g., "may" in "maybe")
     for month_name, month_num in MONTH_NAMES.items():
-        if month_name in text_lower:
-            # Extract day from the remaining text
-            remaining = text_lower.replace(month_name, "").strip()
+        pattern = r"\b" + re.escape(month_name) + r"\b"
+        month_match = re.search(pattern, text_lower)
+        if month_match:
+            # Extract day from the remaining text (before and after the matched month)
+            before = text_lower[: month_match.start()].strip()
+            after = text_lower[month_match.end() :].strip()
+            remaining = (before + " " + after).strip()
             day = _parse_ordinal_day(remaining)
             if day:
                 return (month_num, day)
@@ -205,17 +210,33 @@ def parse_date(date_str: Optional[str]) -> Optional[datetime]:
         return _normalize_date_start(now - relativedelta(years=1))
 
     # Day names with modifiers (next Saturday, this Friday, last Monday)
+    # Use word boundary matching to avoid false positives
     for day_name, weekday_num in DAY_NAMES.items():
-        if day_name in date_lower:
-            if "next" in date_lower:
+        # Ensure we only match whole day name words
+        day_pattern = rf"\b{day_name}\b"
+        if not re.search(day_pattern, date_lower):
+            continue
+
+        # Look for temporal modifiers immediately adjacent to the day name,
+        # e.g. "next thursday", "this friday", "monday next", "tuesday last".
+        modifier_pattern_before = rf"\b(?P<modifier>next|this|last)\s+{day_name}\b"
+        modifier_pattern_after = rf"\b{day_name}\s+(?P<modifier>next|this|last)\b"
+
+        match = re.search(modifier_pattern_before, date_lower)
+        if not match:
+            match = re.search(modifier_pattern_after, date_lower)
+
+        if match:
+            modifier = match.group("modifier")
+            if modifier == "next":
                 return _get_next_weekday(weekday_num, now)
-            elif "this" in date_lower:
+            if modifier == "this":
                 return _get_this_weekday(weekday_num, now)
-            elif "last" in date_lower:
+            if modifier == "last":
                 return _get_last_weekday(weekday_num, now)
-            else:
-                # Just the day name - assume next occurrence
-                return _get_next_weekday(weekday_num, now)
+
+        # Just the day name (no nearby modifier) - assume next occurrence
+        return _get_next_weekday(weekday_num, now)
 
     # Natural dates (January 15th, 15th January)
     month_day = _parse_month_day(date_str)
@@ -435,10 +456,15 @@ def parse_price_range(text: str) -> Optional[Dict[str, Optional[float]]]:
         value = float(around_match.group(1))
         return {"min": value * 0.8, "max": value * 1.2}
 
-    # Just a number (treat as max)
-    number_match = re.search(r"(\d+(?:\.\d+)?)", text_clean)
-    if number_match:
-        return {"min": None, "max": float(number_match.group(1))}
+    # Fallback: number with explicit currency context only (treat as max)
+    # Require currency symbol or keyword to avoid matching unrelated numbers
+    currency_number_match = re.search(
+        r"(?:[€$£]\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:euros?|eur|dollars?|usd|pounds?|gbp))",
+        text_lower,
+    )
+    if currency_number_match:
+        number_str = currency_number_match.group(1) or currency_number_match.group(2)
+        return {"min": None, "max": float(number_str)}
 
     return None
 
@@ -464,12 +490,12 @@ def parse_capacity(text: str) -> Optional[Dict[str, Optional[int]]]:
 
     text_lower = text.lower()
 
-    # Named sizes
-    if "small" in text_lower:
+    # Named sizes (match as whole words to avoid false positives like "largely" or "smallest")
+    if re.search(r"\bsmall\b", text_lower):
         return {"min": 5, "max": 15}
-    elif "medium" in text_lower:
+    elif re.search(r"\bmedium\b", text_lower):
         return {"min": 15, "max": 30}
-    elif "large" in text_lower:
+    elif re.search(r"\blarge\b", text_lower):
         return {"min": 30, "max": None}
 
     # Remove common words
@@ -535,9 +561,9 @@ def parse_search_query(query: Optional[str]) -> Dict[str, Any]:
         re.IGNORECASE,
     )
     if not location_match:
-        # Try pattern that captures until end of string
+        # Try pattern that captures until end of string (allow multiple words)
         location_match = re.search(
-            r"(?:in|at|near|around)\s+([A-Za-zΑ-Ωα-ω]+(?:\s+[A-Za-zΑ-Ωα-ω]+)?)\s*$",
+            r"(?:in|at|near|around)\s+([A-Za-zΑ-Ωα-ω]+(?:\s+[A-Za-zΑ-Ωα-ω]+)*)\s*$",
             query,
             re.IGNORECASE,
         )
@@ -579,7 +605,7 @@ def parse_search_query(query: Optional[str]) -> Dict[str, Any]:
                 remaining_query = re.sub(pattern, " ", remaining_query, flags=re.IGNORECASE)
                 break
 
-    # Extract amenities
+    # Extract amenities (use word boundaries to avoid false positives like "pool" in "Liverpool")
     amenity_keywords = {
         "pool": ["pool", "swimming"],
         "parking": ["parking", "car park"],
@@ -595,7 +621,8 @@ def parse_search_query(query: Optional[str]) -> Dict[str, Any]:
     amenities = []
     for amenity, keywords in amenity_keywords.items():
         for keyword in keywords:
-            if keyword in query_lower:
+            pattern = r"\b" + re.escape(keyword.lower()) + r"\b"
+            if re.search(pattern, query_lower):
                 amenities.append(amenity)
                 break
     if amenities:
@@ -666,9 +693,9 @@ def detect_query_ambiguity(query: str) -> List[str]:
     ):
         clarifications.append("How many guests are you expecting?")
 
-    # Ambiguous date reference
-    ambiguous_dates = ["weekend", "sometime", "soon", "later"]
-    if any(word in query_lower for word in ambiguous_dates):
+    # Ambiguous date reference (use word boundaries to avoid false positives)
+    ambiguous_dates_pattern = re.compile(r"\b(weekend|sometime|soon|later)\b")
+    if ambiguous_dates_pattern.search(query_lower):
         clarifications.append("Could you specify a more exact date or date range?")
 
     return clarifications

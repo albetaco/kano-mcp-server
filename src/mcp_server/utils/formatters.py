@@ -20,9 +20,20 @@ def truncate_text(text: str, max_chars: int = DEFAULT_MAX_CHARS, suffix: str = "
     Returns:
         Truncated text
     """
+    # If the text already fits, return it unchanged.
     if len(text) <= max_chars:
         return text
-    return text[: max_chars - len(suffix)] + suffix
+
+    # If no characters are allowed, return an empty string.
+    if max_chars <= 0:
+        return ""
+
+    # If the suffix is longer than or equal to the limit, return a truncated suffix.
+    if len(suffix) >= max_chars:
+        return suffix[:max_chars]
+
+    visible_len = max_chars - len(suffix)
+    return text[:visible_len] + suffix
 
 
 def format_datetime(dt: Optional[datetime], format_str: str = "%B %d, %Y at %H:%M") -> str:
@@ -30,7 +41,7 @@ def format_datetime(dt: Optional[datetime], format_str: str = "%B %d, %Y at %H:%
     Format datetime object to human-readable string.
 
     Args:
-        dt: datetime object
+        dt: datetime object, ISO format string, or None
         format_str: strftime format string
 
     Returns:
@@ -51,7 +62,7 @@ def format_date(dt: Optional[datetime], format_str: str = "%B %d, %Y") -> str:
     Format datetime object to date-only string.
 
     Args:
-        dt: datetime object
+        dt: datetime object, ISO format string, or None
         format_str: strftime format string
 
     Returns:
