@@ -13,6 +13,12 @@ from mcp_server.tools.manager.bookings import (
     update_booking_status,
 )
 
+# Valid UUIDs for testing
+VALID_BOOKING_ID = "550e8400-e29b-41d4-a716-446655440000"
+VALID_BOOKING_ID_2 = "550e8400-e29b-41d4-a716-446655440001"
+VALID_SPACE_ID = "660e8400-e29b-41d4-a716-446655440000"
+INVALID_UUID = "not-a-valid-uuid"
+
 
 class TestListBookings:
     """Tests for list_bookings tool."""
@@ -24,7 +30,8 @@ class TestListBookings:
 
         result = await list_bookings(ctx=MagicMock())
 
-        assert "BK001" in result or "confirmed" in result.lower()
+        # Check for booking IDs from fixture or status indicators
+        assert "booking-1" in result or "Kids Party Zone" in result or "✅" in result
         bypass_auth.get.assert_called_once_with("/manager/bookings/", params={})
 
     @pytest.mark.asyncio
@@ -88,6 +95,15 @@ class TestListBookings:
 
         assert "error" in result.lower()
 
+    @pytest.mark.asyncio
+    async def test_invalid_status(self, bypass_auth):
+        """Test list_bookings rejects invalid status."""
+        result = await list_bookings(ctx=MagicMock(), status="invalid_status")
+
+        assert "Error" in result
+        assert "not a valid status" in result.lower()
+        bypass_auth.get.assert_not_called()
+
 
 class TestGetBookingDetails:
     """Tests for get_booking_details tool."""
@@ -96,7 +112,7 @@ class TestGetBookingDetails:
     async def test_returns_booking_details(self, bypass_auth):
         """Test get_booking_details returns formatted booking details."""
         booking_data = {
-            "id": "BK001",
+            "id": VALID_BOOKING_ID,
             "customer": {"name": "John Doe", "email": "john@example.com"},
             "venue": {"name": "Kids Party Zone"},
             "space": {"name": "Main Hall"},
@@ -107,12 +123,12 @@ class TestGetBookingDetails:
         }
         bypass_auth.get = AsyncMock(return_value=MagicMock(data=booking_data))
 
-        result = await get_booking_details(ctx=MagicMock(), booking_id="BK001")
+        result = await get_booking_details(ctx=MagicMock(), booking_id=VALID_BOOKING_ID)
 
-        assert "BK001" in result
+        assert VALID_BOOKING_ID in result
         assert "John Doe" in result
         assert "confirmed" in result
-        bypass_auth.get.assert_called_once_with("/manager/bookings/BK001/")
+        bypass_auth.get.assert_called_once_with(f"/manager/bookings/{VALID_BOOKING_ID}/")
 
     @pytest.mark.asyncio
     async def test_booking_not_found(self, bypass_auth):
@@ -121,9 +137,18 @@ class TestGetBookingDetails:
 
         bypass_auth.get = AsyncMock(side_effect=NotFoundError("Not found"))
 
-        result = await get_booking_details(ctx=MagicMock(), booking_id="INVALID")
+        result = await get_booking_details(ctx=MagicMock(), booking_id=VALID_BOOKING_ID)
 
         assert "not found" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_invalid_booking_id(self, bypass_auth):
+        """Test get_booking_details rejects invalid UUID."""
+        result = await get_booking_details(ctx=MagicMock(), booking_id=INVALID_UUID)
+
+        assert "Error" in result
+        assert "not a valid UUID" in result
+        bypass_auth.get.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_handles_api_error(self, bypass_auth):
@@ -132,7 +157,7 @@ class TestGetBookingDetails:
 
         bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
 
-        result = await get_booking_details(ctx=MagicMock(), booking_id="BK001")
+        result = await get_booking_details(ctx=MagicMock(), booking_id=VALID_BOOKING_ID)
 
         assert "error" in result.lower()
 
@@ -144,11 +169,11 @@ class TestUpdateBookingStatus:
     async def test_updates_status_successfully(self, bypass_auth):
         """Test update_booking_status updates status successfully."""
         bypass_auth.patch = AsyncMock(
-            return_value=MagicMock(data={"id": "BK001", "status": "confirmed"})
+            return_value=MagicMock(data={"id": VALID_BOOKING_ID, "status": "confirmed"})
         )
 
         result = await update_booking_status(
-            ctx=MagicMock(), booking_id="BK001", status="confirmed"
+            ctx=MagicMock(), booking_id=VALID_BOOKING_ID, status="confirmed"
         )
 
         assert "updated" in result.lower() or "confirmed" in result.lower()
@@ -160,12 +185,12 @@ class TestUpdateBookingStatus:
     async def test_with_reason(self, bypass_auth):
         """Test update_booking_status includes reason."""
         bypass_auth.patch = AsyncMock(
-            return_value=MagicMock(data={"id": "BK001", "status": "cancelled"})
+            return_value=MagicMock(data={"id": VALID_BOOKING_ID, "status": "cancelled"})
         )
 
         result = await update_booking_status(
             ctx=MagicMock(),
-            booking_id="BK001",
+            booking_id=VALID_BOOKING_ID,
             status="cancelled",
             reason="Customer requested cancellation",
         )
@@ -178,21 +203,22 @@ class TestUpdateBookingStatus:
     async def test_invalid_status(self, bypass_auth):
         """Test update_booking_status rejects invalid status."""
         result = await update_booking_status(
-            ctx=MagicMock(), booking_id="BK001", status="invalid_status"
+            ctx=MagicMock(), booking_id=VALID_BOOKING_ID, status="invalid_status"
         )
 
-        assert "Invalid status" in result
+        assert "Error" in result
+        assert "not a valid status" in result.lower()
         bypass_auth.patch.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_valid_statuses(self, bypass_auth):
         """Test all valid statuses are accepted."""
         bypass_auth.patch = AsyncMock(
-            return_value=MagicMock(data={"id": "BK001", "status": "completed"})
+            return_value=MagicMock(data={"id": VALID_BOOKING_ID, "status": "completed"})
         )
 
         for status in ["confirmed", "cancelled", "rejected", "completed"]:
-            await update_booking_status(ctx=MagicMock(), booking_id="BK001", status=status)
+            await update_booking_status(ctx=MagicMock(), booking_id=VALID_BOOKING_ID, status=status)
 
         assert bypass_auth.patch.call_count == 4
 
@@ -204,10 +230,21 @@ class TestUpdateBookingStatus:
         bypass_auth.patch = AsyncMock(side_effect=NotFoundError("Not found"))
 
         result = await update_booking_status(
-            ctx=MagicMock(), booking_id="INVALID", status="confirmed"
+            ctx=MagicMock(), booking_id=VALID_BOOKING_ID, status="confirmed"
         )
 
         assert "not found" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_invalid_booking_id(self, bypass_auth):
+        """Test update_booking_status rejects invalid UUID."""
+        result = await update_booking_status(
+            ctx=MagicMock(), booking_id=INVALID_UUID, status="confirmed"
+        )
+
+        assert "Error" in result
+        assert "not a valid UUID" in result
+        bypass_auth.patch.assert_not_called()
 
 
 class TestCreateQuickBooking:
@@ -217,8 +254,8 @@ class TestCreateQuickBooking:
     async def test_creates_booking_successfully(self, bypass_auth):
         """Test create_quick_booking creates booking successfully."""
         created_booking = {
-            "id": "BK002",
-            "customer": {"name": "Jane Doe", "phone": "+30 123 456 789"},
+            "id": VALID_BOOKING_ID_2,
+            "customer": {"name": "Jane Doe", "phone": "+306912345678"},
             "venue": {"name": "Kids Party Zone"},
             "start_time": "2026-01-20T14:00:00Z",
             "end_time": "2026-01-20T16:00:00Z",
@@ -229,32 +266,32 @@ class TestCreateQuickBooking:
         result = await create_quick_booking(
             ctx=MagicMock(),
             venue_slug="kids-party-zone",
-            space_id="space-123",
+            space_id=VALID_SPACE_ID,
             customer_name="Jane Doe",
-            customer_phone="+30 123 456 789",
-            start_time="2026-01-20T14:00:00Z",
-            end_time="2026-01-20T16:00:00Z",
+            customer_phone="+306912345678",
+            start_time="2026-01-20",
+            end_time="2026-01-21",
         )
 
         assert "created successfully" in result.lower()
         bypass_auth.post.assert_called_once()
         call_data = bypass_auth.post.call_args[1]["data"]
         assert call_data["customer_name"] == "Jane Doe"
-        assert call_data["customer_phone"] == "+30 123 456 789"
+        assert call_data["customer_phone"] == "+306912345678"
 
     @pytest.mark.asyncio
     async def test_with_optional_fields(self, bypass_auth):
         """Test create_quick_booking with optional fields."""
-        bypass_auth.post = AsyncMock(return_value=MagicMock(data={"id": "BK003"}))
+        bypass_auth.post = AsyncMock(return_value=MagicMock(data={"id": VALID_BOOKING_ID_2}))
 
         await create_quick_booking(
             ctx=MagicMock(),
             venue_slug="kids-party-zone",
-            space_id="space-123",
+            space_id=VALID_SPACE_ID,
             customer_name="Jane Doe",
-            customer_phone="+30 123 456 789",
-            start_time="2026-01-20T14:00:00Z",
-            end_time="2026-01-20T16:00:00Z",
+            customer_phone="+306912345678",
+            start_time="2026-01-20",
+            end_time="2026-01-21",
             customer_email="jane@example.com",
             notes="Birthday party for 10 kids",
         )
@@ -273,14 +310,48 @@ class TestCreateQuickBooking:
         result = await create_quick_booking(
             ctx=MagicMock(),
             venue_slug="kids-party-zone",
-            space_id="space-123",
+            space_id=VALID_SPACE_ID,
             customer_name="Jane Doe",
-            customer_phone="+30 123 456 789",
-            start_time="2026-01-20T14:00:00Z",
-            end_time="2026-01-20T16:00:00Z",
+            customer_phone="+306912345678",
+            start_time="2026-01-20",
+            end_time="2026-01-21",
         )
 
         assert "error" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_invalid_space_id(self, bypass_auth):
+        """Test create_quick_booking rejects invalid space UUID."""
+        result = await create_quick_booking(
+            ctx=MagicMock(),
+            venue_slug="kids-party-zone",
+            space_id="invalid-space-id",
+            customer_name="Jane Doe",
+            customer_phone="+306912345678",
+            start_time="2026-01-20",
+            end_time="2026-01-21",
+        )
+
+        assert "Error" in result
+        assert "not a valid UUID" in result
+        bypass_auth.post.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_invalid_phone(self, bypass_auth):
+        """Test create_quick_booking rejects invalid phone."""
+        result = await create_quick_booking(
+            ctx=MagicMock(),
+            venue_slug="kids-party-zone",
+            space_id=VALID_SPACE_ID,
+            customer_name="Jane Doe",
+            customer_phone="123",  # Too short
+            start_time="2026-01-20",
+            end_time="2026-01-21",
+        )
+
+        assert "Error" in result
+        assert "phone" in result.lower()
+        bypass_auth.post.assert_not_called()
 
 
 class TestSearchBookings:
@@ -331,22 +402,31 @@ class TestSearchBookings:
 
         assert "error" in result.lower()
 
+    @pytest.mark.asyncio
+    async def test_query_too_short(self, bypass_auth):
+        """Test search_bookings rejects query that is too short."""
+        result = await search_bookings(ctx=MagicMock(), query="a")
+
+        assert "Error" in result
+        assert "at least" in result.lower()
+        bypass_auth.get.assert_not_called()
+
 
 class TestFormatBookingDetailed:
     """Tests for format_booking_detailed helper."""
 
     def test_basic_formatting(self):
         """Test basic booking formatting."""
-        booking = {"id": "BK001", "status": "confirmed"}
+        booking = {"id": VALID_BOOKING_ID, "status": "confirmed"}
         result = format_booking_detailed(booking)
 
-        assert "BK001" in result
+        assert VALID_BOOKING_ID in result
         assert "confirmed" in result
 
     def test_with_customer_dict(self):
         """Test formatting with customer as dict."""
         booking = {
-            "id": "BK001",
+            "id": VALID_BOOKING_ID,
             "customer": {
                 "name": "John Doe",
                 "email": "john@example.com",
@@ -361,21 +441,21 @@ class TestFormatBookingDetailed:
 
     def test_with_customer_string(self):
         """Test formatting with customer as string."""
-        booking = {"id": "BK001", "customer": "John Doe"}
+        booking = {"id": VALID_BOOKING_ID, "customer": "John Doe"}
         result = format_booking_detailed(booking)
 
         assert "John Doe" in result
 
     def test_with_venue_dict(self):
         """Test formatting with venue as dict."""
-        booking = {"id": "BK001", "venue": {"name": "Kids Party Zone"}}
+        booking = {"id": VALID_BOOKING_ID, "venue": {"name": "Kids Party Zone"}}
         result = format_booking_detailed(booking)
 
         assert "Kids Party Zone" in result
 
     def test_with_space_dict(self):
         """Test formatting with space as dict."""
-        booking = {"id": "BK001", "space": {"name": "Main Hall"}}
+        booking = {"id": VALID_BOOKING_ID, "space": {"name": "Main Hall"}}
         result = format_booking_detailed(booking)
 
         assert "Main Hall" in result
@@ -383,7 +463,7 @@ class TestFormatBookingDetailed:
     def test_with_payment_info(self):
         """Test formatting with payment info."""
         booking = {
-            "id": "BK001",
+            "id": VALID_BOOKING_ID,
             "total_price": "150.00",
             "payment_status": "paid",
         }
@@ -395,7 +475,7 @@ class TestFormatBookingDetailed:
     def test_with_notes(self):
         """Test formatting with notes."""
         booking = {
-            "id": "BK001",
+            "id": VALID_BOOKING_ID,
             "notes": "Birthday party",
         }
         result = format_booking_detailed(booking)
@@ -405,7 +485,7 @@ class TestFormatBookingDetailed:
     def test_customer_full_name_fallback(self):
         """Test formatting uses full_name when name is not available."""
         booking = {
-            "id": "BK001",
+            "id": VALID_BOOKING_ID,
             "customer": {"full_name": "Jane Smith"},
         }
         result = format_booking_detailed(booking)
