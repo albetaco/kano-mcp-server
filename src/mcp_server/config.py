@@ -1,19 +1,24 @@
 """Configuration management for MCP server."""
 
-import os
-from typing import Optional
+from typing import Literal, Optional
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application settings."""
+    """Application settings with production-ready configuration."""
 
     model_config = SettingsConfigDict(
         env_prefix="KANOPARTY_",
         case_sensitive=False,
         extra="ignore",
+    )
+
+    # Environment
+    environment: Literal["development", "staging", "production"] = Field(
+        default="development",
+        description="Deployment environment",
     )
 
     # API Configuration
@@ -23,7 +28,21 @@ class Settings(BaseSettings):
     )
     api_timeout: int = Field(
         default=30,
+        ge=1,
+        le=300,
         description="API request timeout in seconds",
+    )
+    api_max_retries: int = Field(
+        default=3,
+        ge=0,
+        le=10,
+        description="Maximum number of API retry attempts",
+    )
+    api_retry_delay: float = Field(
+        default=1.0,
+        ge=0.1,
+        le=60.0,
+        description="Initial delay between retries in seconds (exponential backoff)",
     )
 
     # Server Configuration
@@ -32,26 +51,97 @@ class Settings(BaseSettings):
         description="MCP server name",
     )
     server_version: str = Field(
-        default="0.1.0",
+        default="1.0.0",
         description="MCP server version",
     )
 
     # Logging
-    log_level: str = Field(
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = Field(
         default="INFO",
         description="Logging level",
     )
+    log_format: str = Field(
+        default="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        description="Log message format",
+    )
 
-    # JWT Configuration (if needed for token validation)
+    # JWT Configuration
     jwt_secret_key: Optional[str] = Field(
         default=None,
         description="JWT secret key for token validation (optional)",
     )
 
+    # Cache Configuration
+    cache_profile_ttl: int = Field(
+        default=300,
+        ge=0,
+        le=3600,
+        description="Profile cache TTL in seconds (0 to disable)",
+    )
+    cache_venue_ttl: int = Field(
+        default=600,
+        ge=0,
+        le=3600,
+        description="Venue cache TTL in seconds (0 to disable)",
+    )
+    cache_max_size: int = Field(
+        default=1000,
+        ge=100,
+        le=10000,
+        description="Maximum cache entries",
+    )
+
+    # Performance
+    max_concurrent_requests: int = Field(
+        default=10,
+        ge=1,
+        le=100,
+        description="Maximum concurrent API requests",
+    )
+    response_max_items: int = Field(
+        default=50,
+        ge=10,
+        le=500,
+        description="Maximum items in list responses",
+    )
+    response_max_chars: int = Field(
+        default=5000,
+        ge=1000,
+        le=50000,
+        description="Maximum characters in text responses",
+    )
+
+    # Health Check
+    health_check_enabled: bool = Field(
+        default=True,
+        description="Enable health check endpoint",
+    )
+
+    @field_validator("log_level", mode="before")
+    @classmethod
+    def uppercase_log_level(cls, v: str) -> str:
+        """Ensure log level is uppercase."""
+        return v.upper() if isinstance(v, str) else v
+
     @property
     def api_url(self) -> str:
         """Get full API base URL."""
         return self.api_base_url.rstrip("/")
+
+    @property
+    def is_production(self) -> bool:
+        """Check if running in production environment."""
+        return self.environment == "production"
+
+    @property
+    def is_development(self) -> bool:
+        """Check if running in development environment."""
+        return self.environment == "development"
+
+    @property
+    def debug_enabled(self) -> bool:
+        """Check if debug mode is enabled."""
+        return self.log_level == "DEBUG"
 
 
 # Global settings instance
