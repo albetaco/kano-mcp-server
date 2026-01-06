@@ -29,6 +29,10 @@ def validate_email(email: Optional[str]) -> bool:
     return bool(re.match(pattern, email))
 
 
+# Alias for compatibility
+is_valid_email = validate_email
+
+
 def validate_date_range(start_date: Optional[str], end_date: Optional[str]) -> bool:
     """
     Validate that start_date is before end_date.
