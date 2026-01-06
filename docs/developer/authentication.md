@@ -4,6 +4,17 @@
 
 The KanoParty MCP Server uses JWT (JSON Web Token) authentication with role-based access control (RBAC). This document explains how authentication works and how to implement secure tools.
 
+> **Need a token?** See [Obtaining a JWT Token](../obtaining-jwt-token.md) for step-by-step instructions on how to get and use authentication tokens.
+
+## Quick Start
+
+1. **Get a JWT token** from KanoParty (see [Obtaining a JWT Token](../obtaining-jwt-token.md))
+2. **Set the environment variable**:
+   ```bash
+   export KANOPARTY_ACCESS_TOKEN="your-jwt-token-here"
+   ```
+3. **Use MCP tools** - authentication is handled automatically
+
 ## Authentication Flow
 
 ```
