@@ -109,6 +109,11 @@ src/mcp_server/
 
 ## Git Workflow
 
+- **CRITICAL: Always start new work from a fresh origin/main**:
+  1. `git fetch origin`
+  2. `git checkout origin/main`
+  3. `git checkout -b feature/your-branch-name`
+  - Never start new work from an existing feature branch
 - Use conventional commit format: `type(scope): description`
 - Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`
 - **MANDATORY: Always run `make lint` before committing - never skip this step**
