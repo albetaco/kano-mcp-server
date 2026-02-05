@@ -1,9 +1,6 @@
 """Tests for audit logging (PII-safe actor hint and structured events)."""
 
-import logging
 from unittest.mock import patch
-
-import pytest
 
 from mcp_server.utils.audit import audit_log
 

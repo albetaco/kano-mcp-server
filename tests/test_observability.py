@@ -1,6 +1,5 @@
 """Tests for OpenTelemetry observability (trace_tool decorator and init)."""
 
-import asyncio
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -69,6 +68,7 @@ class TestTraceToolWithTracer:
             result = await my_tool()
             assert result == "done"
             mock_tracer.start_as_current_span.assert_called_once()
+            assert mock_tracer.start_as_current_span.call_args[0][0] == "mcp.tool.my_tool"
             call_kw = mock_tracer.start_as_current_span.call_args[1]
             assert call_kw.get("attributes") == {"mcp.tool": "my_tool"}
             mock_span.set_attribute.assert_called()
