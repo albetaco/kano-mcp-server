@@ -27,13 +27,16 @@ async def list_quote_requests(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List quote requests for your partner account.
+    List quote requests sent to your partner account, with optional filters.
+
+    Use when the partner wants to see incoming quote requests, filter by
+    status or date, or find requests from a specific customer. Requires partner role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
         status: Filter by status (pending, accepted, rejected, expired)
-        start_date: Filter from this date (ISO format or natural language)
-        end_date: Filter until this date (ISO format or natural language)
+        start_date: Filter from this date (ISO YYYY-MM-DD or natural language e.g. "last week")
+        end_date: Filter until this date (ISO or natural language)
         customer_email: Filter by customer email
         page: Page number for pagination
         page_size: Number of results per page
@@ -81,11 +84,15 @@ async def get_quote_request_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed information about a quote request.
+    Get detailed information about a specific quote request by ID.
+
+    Use when the partner needs full details (customer, event, venue) before
+    accepting or rejecting. Call after list_quote_requests to get IDs.
+    Requires partner role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        quote_request_id: The quote request ID
+        quote_request_id: The quote request ID (UUID)
 
     Returns:
         Detailed quote request information
@@ -121,14 +128,17 @@ async def accept_quote_request(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Accept a quote request and submit a quote.
+    Accept a quote request and submit your quoted price to the customer.
+
+    Use when the partner wants to respond to a quote request with a price and
+    optional message. quoted_price must be positive. Requires partner role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
         quote_request_id: The quote request ID to accept
-        quoted_price: Your quoted price for the service
+        quoted_price: Your quoted price for the service (positive number)
         message: Optional message to the customer
-        valid_until: Quote validity date (ISO format or natural language)
+        valid_until: Quote validity date (ISO YYYY-MM-DD or natural language e.g. "next Friday")
 
     Returns:
         Confirmation of quote submission
@@ -177,12 +187,15 @@ async def reject_quote_request(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Reject a quote request.
+    Reject a quote request (decline to quote).
+
+    Use when the partner cannot or does not want to fulfill the request.
+    Optionally provide a reason for the customer. Requires partner role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
         quote_request_id: The quote request ID to reject
-        reason: Optional reason for rejection
+        reason: Optional reason for rejection (recommended for customer clarity)
 
     Returns:
         Confirmation of rejection
@@ -220,12 +233,16 @@ async def get_quote_request_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get quote request statistics and history.
+    Get quote request statistics and history for your partner account.
+
+    Use when the partner wants to see how many quotes they've received or
+    submitted over a period. Requires partner role. Dates: ISO or natural
+    language (e.g. "last month").
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        start_date: Start date for statistics (ISO format or natural language)
-        end_date: End date for statistics (ISO format or natural language)
+        start_date: Start date for statistics (ISO or natural language)
+        end_date: End date for statistics (ISO or natural language)
 
     Returns:
         Quote request statistics summary

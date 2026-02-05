@@ -24,7 +24,11 @@ async def check_venue_availability(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Check venue availability for a specific date.
+    Check whether a venue has availability on a specific date.
+
+    Use when the user asks "Is venue X available on date Y?" or wants to know
+    if they can book before requesting time slots. Date can be ISO (YYYY-MM-DD)
+    or natural language (e.g. "next Saturday"). Requires authentication.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
@@ -71,10 +75,14 @@ async def get_available_time_slots(
     """
     Get available time slots for a venue on a specific date.
 
+    Use when the user wants to see when they can book (e.g. "What times are
+    available at venue X on Saturday?"). Optionally filter by space or
+    required duration. Requires authentication.
+
     Args:
         ctx: FastMCP context (injected by FastMCP)
         venue_slug: The venue's unique slug identifier
-        date: Date to check (ISO format YYYY-MM-DD or natural language)
+        date: Date to check (ISO YYYY-MM-DD or natural language e.g. "next Saturday")
         space_id: Specific space to check (optional)
         duration_hours: Required booking duration in hours (optional)
 
@@ -118,15 +126,21 @@ async def check_space_availability(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Check availability for a specific space within a venue.
+    Check availability for a specific space within a venue on a date.
+
+    Use when the user has chosen a venue and a specific room/space and wants
+    to know if it's free (e.g. "Is the Main Hall at Sunset available on
+    Saturday?"). Context: venue_slug from search/filter/get_venue_details;
+    space_id from venue details (spaces list). date: ISO or natural language.
+    start_time/end_time optional (HH:MM) to check a window.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: The venue's unique slug identifier
-        space_id: The space ID to check
-        date: Date to check (ISO format YYYY-MM-DD or natural language)
-        start_time: Desired start time (HH:MM format, optional)
-        end_time: Desired end time (HH:MM format, optional)
+        venue_slug: The venue's slug (from venue search or details)
+        space_id: The space ID to check (from venue's spaces list)
+        date: Date to check (ISO YYYY-MM-DD or natural language e.g. "next Saturday")
+        start_time: Desired start time in HH:MM (optional)
+        end_time: Desired end time in HH:MM (optional)
 
     Returns:
         Space availability information
@@ -173,12 +187,17 @@ async def check_multiple_venues_availability(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Check availability for multiple venues at once.
+    Check availability for multiple venues on the same date in one call.
+
+    Use when the user is comparing several venues (e.g. "Which of these
+    three are free next Saturday?"). venue_slugs: comma-separated list
+    (e.g. "sunset-hall,green-garden,studio-x"), max 10 venues. date: ISO
+    or natural language. Requires authentication.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slugs: Comma-separated list of venue slugs
-        date: Date to check (ISO format YYYY-MM-DD or natural language)
+        venue_slugs: Comma-separated list of venue slugs (max 10)
+        date: Date to check (ISO YYYY-MM-DD or natural language)
         guest_count: Expected number of guests (optional)
 
     Returns:

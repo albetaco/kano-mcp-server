@@ -26,6 +26,10 @@ async def search_venues(
     """
     Search for venues by name, location, or features.
 
+    Use when the user wants to find venues (e.g. "party venues in Athens",
+    "kids birthday places"). Prefer this over filter_venues when the user gives
+    free-text search; use filter_venues when they specify capacity, price, etc.
+
     Args:
         ctx: FastMCP context (injected by FastMCP)
         query: Search query (venue name, keyword, or feature)
@@ -84,7 +88,10 @@ async def filter_venues(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Filter venues by specific criteria.
+    Filter venues by capacity, age, amenities, price range, or location.
+
+    Use when the user specifies concrete criteria (e.g. "for 20 people",
+    "budget venues", "with pool"). For free-text search use search_venues.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
@@ -150,11 +157,15 @@ async def get_venue_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed information about a specific venue.
+    Get detailed information about a specific venue by its slug.
+
+    Use when the user has a venue in mind (from search or a link) and wants
+    description, spaces, pricing, or photos. venue_slug is URL-friendly
+    (e.g. "sunset-hall").
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: The venue's unique slug identifier
+        venue_slug: The venue's unique slug identifier (e.g. from search results)
 
     Returns:
         Detailed venue information including description, photos, spaces, and pricing
@@ -189,7 +200,11 @@ async def get_venue_recommendations(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get venue recommendations based on preferences.
+    Get venue recommendations based on event type, guests, age, location, or budget.
+
+    Use when the user describes what they need (e.g. "birthday for 15 kids in
+    Athens", "corporate event for 50") and wants suggested venues rather than
+    a raw search.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)

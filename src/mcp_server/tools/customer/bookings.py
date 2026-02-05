@@ -25,7 +25,11 @@ async def list_my_bookings(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List your bookings.
+    List the current user's bookings, with optional filters.
+
+    Use when the user asks "What are my bookings?", "Show my upcoming
+    bookings", or "My past reservations." Filter by status or time.
+    Requires authentication.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
@@ -81,11 +85,15 @@ async def get_booking_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed information about a specific booking.
+    Get detailed information about a specific booking by ID.
+
+    Use when the user asks about one booking (e.g. "Details for my booking
+    ABC123", "When is my party at Sunset Hall?"). Only returns the user's own
+    bookings. Requires authentication.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        booking_id: The booking ID
+        booking_id: The booking ID (from list_my_bookings or confirmation)
 
     Returns:
         Detailed booking information
@@ -123,7 +131,11 @@ async def cancel_booking(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Cancel a booking.
+    Cancel one of the user's bookings.
+
+    Use when the user wants to cancel a reservation. Must call with confirm=True
+    to actually cancel; first call may return a confirmation prompt. Only the
+    user's own bookings can be cancelled. Requires authentication.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
@@ -188,15 +200,19 @@ async def get_booking_history(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get your complete booking history.
+    Get your past bookings (history) with optional date and venue filters.
+
+    Use when the user asks "Where have I booked before?" or "My past
+    reservations at venue X." Requires authentication. Dates: ISO or
+    natural language. venue_slug from search or get_venue_details.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        start_date: Filter from this date (ISO format or natural language)
-        end_date: Filter until this date (ISO format or natural language)
-        venue_slug: Filter by specific venue
-        page: Page number for pagination
-        page_size: Number of results per page
+        start_date: Filter from this date (ISO or natural language)
+        end_date: Filter until this date (ISO or natural language)
+        venue_slug: Filter by specific venue (optional)
+        page: Page number for pagination (optional)
+        page_size: Number of results per page (optional)
 
     Returns:
         Booking history with statistics
@@ -235,7 +251,11 @@ async def get_booking_reminders(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get reminders for upcoming bookings.
+    Get reminders for the user's upcoming bookings (what's next).
+
+    Use when the user asks "What do I have coming up?" or "When is my
+    next booking?" Requires authentication. No parameters; returns
+    upcoming reservations in chronological order.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)

@@ -26,11 +26,15 @@ async def get_calendar_events(
     """
     Get calendar events (bookings, closures, discounts) for your venues.
 
+    Use when the manager wants a calendar view or to see what's scheduled.
+    Requires manager role. Optionally filter by venue_slug (from list_my_venues)
+    and event_type (booking, closure, discount). Dates: ISO or natural language.
+
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Filter by specific venue (optional)
-        start_date: Start date for calendar view (ISO format or natural language)
-        end_date: End date for calendar view (ISO format or natural language)
+        venue_slug: Filter by specific venue (optional; from list_my_venues)
+        start_date: Start date for calendar view (ISO or natural language e.g. "this week")
+        end_date: End date for calendar view (ISO or natural language)
         event_type: Filter by event type (booking, closure, discount)
 
     Returns:
@@ -74,13 +78,18 @@ async def check_availability(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Check availability for a venue or specific space on a given date.
+    Check availability for a venue you manage (or a specific space) on a date.
+
+    Use when the manager needs to see free/busy slots before creating a
+    quick booking or answering a customer. Requires manager role and venue
+    access. venue_slug from list_my_venues; space_id from list_venue_spaces
+    if checking one space. date: ISO or natural language (e.g. "next Saturday").
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Venue slug identifier
-        date: Date to check availability (ISO format or natural language)
-        space_id: Specific space to check (optional)
+        venue_slug: Venue slug (from list_my_venues)
+        date: Date to check (ISO YYYY-MM-DD or natural language)
+        space_id: Specific space to check (optional; UUID from list_venue_spaces)
 
     Returns:
         Availability information with time slots
@@ -129,15 +138,19 @@ async def add_closure(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Add a closure period for a venue or specific space.
+    Add a closure period for a venue you manage (or a specific space).
+
+    Use when the venue will be unavailable (maintenance, private event).
+    Requires manager role and venue access. Omit space_id to close the
+    entire venue. Dates: ISO or natural language (e.g. "Dec 25 2025").
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Venue slug identifier
-        start_date: Closure start date (ISO format or natural language)
-        end_date: Closure end date (ISO format or natural language)
-        reason: Reason for closure (optional)
-        space_id: Specific space to close (optional, closes entire venue if not specified)
+        venue_slug: Venue slug (from list_my_venues)
+        start_date: Closure start date (ISO or natural language)
+        end_date: Closure end date (ISO or natural language)
+        reason: Reason for closure (optional; e.g. "Maintenance")
+        space_id: Specific space to close (optional; omit to close entire venue)
 
     Returns:
         Confirmation of closure creation
@@ -177,11 +190,15 @@ async def list_discounts(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List discounts for your venues.
+    List discounts configured for your venues.
+
+    Use when the manager wants to see current or all discounts (promotions,
+    seasonal offers). Requires manager role. Filter by venue_slug from
+    list_my_venues; active_only=True (default) shows only currently valid.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Filter by specific venue (optional)
+        venue_slug: Filter by specific venue (optional; from list_my_venues)
         active_only: Only show currently active discounts (default: True)
 
     Returns:

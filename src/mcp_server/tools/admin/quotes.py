@@ -27,19 +27,23 @@ async def list_quote_requests(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List quote requests with filtering.
+    List all quote requests on the platform with optional filters.
+
+    Use when the admin needs to see quote request volume, filter by status or
+    partner, or audit by date. Requires admin role. Dates: ISO or natural
+    language. Get quote_request_id from results to call get_quote_request_details.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
         status: Filter by quote request status
-        start_date: Filter requests from this date
-        end_date: Filter requests until this date
+        start_date: Filter requests from this date (ISO or natural language)
+        end_date: Filter requests until this date (ISO or natural language)
         partner_email: Filter by partner email
-        page: Page number for pagination
-        page_size: Number of results per page
+        page: Page number for pagination (optional)
+        page_size: Number of results per page (optional)
 
     Returns:
-        List of quote requests with basic information
+        List of quote requests with basic information (id, status, created_at)
 
     Raises:
         PermissionError: If user doesn't have admin role
@@ -96,11 +100,15 @@ async def get_quote_request_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed quote request information.
+    Get detailed information about a specific quote request by ID (admin view).
+
+    Use when the admin needs full quote request details (customer, partner,
+    status). Requires admin role. Context: quote_request_id from
+    list_quote_requests (UUID).
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        quote_request_id: Quote request ID
+        quote_request_id: Quote request ID (UUID, from list_quote_requests)
 
     Returns:
         Detailed quote request information
@@ -151,12 +159,15 @@ async def get_quote_request_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get quote request trends and statistics.
+    Get quote request trends and statistics over a date range (platform-wide).
+
+    Use when the admin wants aggregate quote metrics (counts, conversion).
+    Requires admin role. Dates: ISO or natural language (e.g. "last month").
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        start_date: Start date for statistics (ISO format or natural language)
-        end_date: End date for statistics (ISO format or natural language)
+        start_date: Start date for statistics (ISO or natural language)
+        end_date: End date for statistics (ISO or natural language)
 
     Returns:
         Quote request statistics summary

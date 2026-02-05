@@ -24,7 +24,10 @@ async def check_system_health(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Check API health status.
+    Check KanoParty API health status (connectivity and operational state).
+
+    Use when the admin wants to verify the backend API is up and responding.
+    Requires admin role. No parameters; call after login to confirm API access.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
@@ -59,12 +62,15 @@ async def get_platform_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get platform-wide statistics.
+    Get platform-wide statistics (users, venues, bookings, revenue) for a date range.
+
+    Use when the admin needs a high-level dashboard or report. Requires admin
+    role. Dates: ISO (YYYY-MM-DD) or natural language (e.g. "last month").
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        start_date: Start date for statistics (ISO format or natural language)
-        end_date: End date for statistics (ISO format or natural language)
+        start_date: Start date for statistics (ISO or natural language)
+        end_date: End date for statistics (ISO or natural language)
 
     Returns:
         Platform-wide statistics summary
@@ -106,7 +112,10 @@ async def get_api_errors(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get recent API errors (if available).
+    Get recent API errors from platform logs (if the endpoint is available).
+
+    Use when the admin is debugging or monitoring platform health. Requires
+    admin role. Filter by hours back and optional severity.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
@@ -163,13 +172,17 @@ async def generate_platform_report(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Generate reports on platform activity.
+    Generate a platform activity report (summary, detailed, revenue, or bookings).
+
+    Use when the admin needs an exportable or shareable report. Requires admin
+    role. report_type: summary, detailed, revenue, or bookings. Dates: ISO or
+    natural language.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
         report_type: Type of report (summary, detailed, revenue, bookings)
-        start_date: Start date for report (ISO format or natural language)
-        end_date: End date for report (ISO format or natural language)
+        start_date: Start date for report (ISO or natural language e.g. "last month")
+        end_date: End date for report (ISO or natural language)
 
     Returns:
         Platform activity report
