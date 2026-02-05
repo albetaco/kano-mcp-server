@@ -188,9 +188,11 @@ class TestE2EMissingTokenHandling:
     def empty_context(self, monkeypatch):
         """Create context with no token."""
         monkeypatch.delenv("KANOPARTY_ACCESS_TOKEN", raising=False)
-        ctx = MagicMock()
-        ctx.get_state.return_value = None
-        return ctx
+        with patch("mcp_server.auth.permissions.settings") as mock_settings:
+            mock_settings.access_token = None
+            ctx = MagicMock()
+            ctx.get_state.return_value = None
+            yield ctx
 
     @pytest.mark.asyncio
     async def test_missing_token_raises_permission_error(self, empty_context):

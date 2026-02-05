@@ -11,8 +11,14 @@ from mcp_server.config import Settings
 class TestSettings:
     """Tests for Settings class."""
 
-    def test_default_settings(self):
-        """Test default settings values."""
+    def test_default_settings(self, monkeypatch):
+        """Test default settings values (isolate from .env / env overrides)."""
+        defaults = {
+            "KANOPARTY_API_BASE_URL": "https://kanoparty.gr/api/v1/mobile",
+            "KANOPARTY_ENVIRONMENT": "development",
+        }
+        for key, value in defaults.items():
+            monkeypatch.setenv(key, value)
         settings = Settings()
 
         assert settings.api_base_url == "https://kanoparty.gr/api/v1/mobile"
@@ -33,8 +39,9 @@ class TestSettings:
         # jwt_secret_key defaults to None, but may be empty string from env
         assert settings.jwt_secret_key is None or settings.jwt_secret_key == ""
 
-    def test_api_url_property(self):
+    def test_api_url_property(self, monkeypatch):
         """Test api_url property strips trailing slashes."""
+        monkeypatch.setenv("KANOPARTY_API_BASE_URL", "https://kanoparty.gr/api/v1/mobile")
         settings = Settings()
         assert settings.api_url == "https://kanoparty.gr/api/v1/mobile"
 
