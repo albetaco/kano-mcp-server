@@ -24,6 +24,9 @@ from mcp_server.auth.permissions import (
     require_venue_access,
 )
 
+# Minimum 32 bytes for HS256 to avoid InsecureKeyLengthWarning (RFC 7518 Section 3.2)
+TEST_JWT_SECRET_32 = "test-secret-key-for-hmac-sha256-32b!"
+
 
 class TestE2EValidTokenAuthentication:
     """E2E tests for valid JWT token authentication."""
@@ -37,7 +40,7 @@ class TestE2EValidTokenAuthentication:
             "exp": int(time.time()) + 3600,  # 1 hour from now
             "iat": int(time.time()),
         }
-        return jwt.encode(payload, "secret", algorithm="HS256")
+        return jwt.encode(payload, TEST_JWT_SECRET_32, algorithm="HS256")
 
     @pytest.fixture
     def mock_context_with_token(self, valid_token):
@@ -139,7 +142,7 @@ class TestE2EInvalidTokenHandling:
             "user_id": "user-123",
             "exp": int(time.time()) - 3600,  # 1 hour ago
         }
-        return jwt.encode(payload, "secret", algorithm="HS256")
+        return jwt.encode(payload, TEST_JWT_SECRET_32, algorithm="HS256")
 
     @pytest.fixture
     def malformed_token(self):
