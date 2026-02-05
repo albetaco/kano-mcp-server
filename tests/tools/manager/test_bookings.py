@@ -143,11 +143,11 @@ class TestGetBookingDetails:
 
     @pytest.mark.asyncio
     async def test_invalid_booking_id(self, bypass_auth):
-        """Test get_booking_details rejects invalid UUID."""
+        """Test get_booking_details rejects invalid UUID (schema validation)."""
         result = await get_booking_details(ctx=MagicMock(), booking_id=INVALID_UUID)
 
-        assert "Error" in result
-        assert "not a valid UUID" in result
+        assert "booking_id" in result
+        assert "UUID" in result or "uuid" in result.lower()
         bypass_auth.get.assert_not_called()
 
     @pytest.mark.asyncio
@@ -201,13 +201,13 @@ class TestUpdateBookingStatus:
 
     @pytest.mark.asyncio
     async def test_invalid_status(self, bypass_auth):
-        """Test update_booking_status rejects invalid status."""
+        """Test update_booking_status rejects invalid status (schema validation)."""
         result = await update_booking_status(
             ctx=MagicMock(), booking_id=VALID_BOOKING_ID, status="invalid_status"
         )
 
-        assert "Error" in result
-        assert "not a valid status" in result.lower()
+        assert "status" in result
+        assert "valid" in result.lower()
         bypass_auth.patch.assert_not_called()
 
     @pytest.mark.asyncio
@@ -237,13 +237,13 @@ class TestUpdateBookingStatus:
 
     @pytest.mark.asyncio
     async def test_invalid_booking_id(self, bypass_auth):
-        """Test update_booking_status rejects invalid UUID."""
+        """Test update_booking_status rejects invalid UUID (schema validation)."""
         result = await update_booking_status(
             ctx=MagicMock(), booking_id=INVALID_UUID, status="confirmed"
         )
 
-        assert "Error" in result
-        assert "not a valid UUID" in result
+        assert "booking_id" in result
+        assert "UUID" in result or "uuid" in result.lower()
         bypass_auth.patch.assert_not_called()
 
 
@@ -321,7 +321,7 @@ class TestCreateQuickBooking:
 
     @pytest.mark.asyncio
     async def test_invalid_space_id(self, bypass_auth):
-        """Test create_quick_booking rejects invalid space UUID."""
+        """Test create_quick_booking rejects invalid space UUID (schema validation)."""
         result = await create_quick_booking(
             ctx=MagicMock(),
             venue_slug="kids-party-zone",
@@ -332,13 +332,13 @@ class TestCreateQuickBooking:
             end_time="2026-01-21",
         )
 
-        assert "Error" in result
-        assert "not a valid UUID" in result
+        assert "space_id" in result
+        assert "UUID" in result or "uuid" in result.lower()
         bypass_auth.post.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_invalid_phone(self, bypass_auth):
-        """Test create_quick_booking rejects invalid phone."""
+        """Test create_quick_booking rejects invalid phone (schema validation)."""
         result = await create_quick_booking(
             ctx=MagicMock(),
             venue_slug="kids-party-zone",
@@ -349,8 +349,7 @@ class TestCreateQuickBooking:
             end_time="2026-01-21",
         )
 
-        assert "Error" in result
-        assert "phone" in result.lower()
+        assert "customer_phone" in result or "phone" in result.lower()
         bypass_auth.post.assert_not_called()
 
 
@@ -404,11 +403,11 @@ class TestSearchBookings:
 
     @pytest.mark.asyncio
     async def test_query_too_short(self, bypass_auth):
-        """Test search_bookings rejects query that is too short."""
+        """Test search_bookings rejects query that is too short (schema validation)."""
         result = await search_bookings(ctx=MagicMock(), query="a")
 
-        assert "Error" in result
-        assert "at least" in result.lower()
+        assert "query" in result
+        assert "at least" in result.lower() or "character" in result.lower()
         bypass_auth.get.assert_not_called()
 
 

@@ -7,6 +7,12 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
+from mcp_server.tools.schemas import (
+    CreateQuickBookingInput,
+    GetBookingDetailsInput,
+    SearchBookingsInput,
+    UpdateBookingStatusInput,
+)
 from mcp_server.utils.error_handlers import (
     create_not_found_error,
     create_validation_error,
@@ -16,6 +22,7 @@ from mcp_server.utils.error_handlers import (
 )
 from mcp_server.utils.formatters import format_booking_list
 from mcp_server.utils.parsers import parse_date_param
+from mcp_server.utils.tool_validation import validate_tool_input
 from mcp_server.utils.validators import InputValidator, ValidationError, ValidationErrorCode
 
 logger = logging.getLogger(__name__)
@@ -158,6 +165,7 @@ async def list_bookings(
 
 
 @require_role([UserRoles.MANAGER])
+@validate_tool_input(GetBookingDetailsInput)
 async def get_booking_details(
     ctx: Context,
     booking_id: str,
@@ -182,11 +190,6 @@ async def get_booking_details(
         PermissionError: If user doesn't have access to the booking
         NotFoundError: If booking is not found
     """
-    # Validate booking_id
-    error = InputValidator.validate_uuid(booking_id, "booking_id", required=True)
-    if error:
-        return create_validation_error([error]).format()
-
     try:
         response = await api_client.get(f"/manager/bookings/{booking_id}/")
         booking_data = response.data
@@ -203,6 +206,7 @@ async def get_booking_details(
 
 
 @require_role([UserRoles.MANAGER])
+@validate_tool_input(UpdateBookingStatusInput)
 async def update_booking_status(
     ctx: Context,
     booking_id: str,
@@ -232,38 +236,15 @@ async def update_booking_status(
         PermissionError: If user doesn't have access to the booking
         ValueError: If status is invalid
     """
-    errors = []
-
-    # Validate booking_id
-    uuid_error = InputValidator.validate_uuid(booking_id, "booking_id", required=True)
-    if uuid_error:
-        errors.append(uuid_error)
-
-    # Validate status
-    status_error, normalized_status = InputValidator.validate_status(
-        status, "status", InputValidator.VALID_BOOKING_STATUSES, required=True
-    )
-    if status_error:
-        errors.append(status_error)
-
-    # Validate reason length if provided
-    if reason:
-        reason_error = InputValidator.validate_text_length(reason, "reason", max_length=500)
-        if reason_error:
-            errors.append(reason_error)
-
-    if errors:
-        return create_validation_error(errors).format()
-
     try:
-        update_data = {"status": normalized_status}
+        update_data = {"status": status}
         if reason:
             update_data["status_reason"] = reason
 
         response = await api_client.patch(f"/manager/bookings/{booking_id}/", data=update_data)
         booking_data = response.data
 
-        status_msg = f"✅ Booking status updated to '{normalized_status}'."
+        status_msg = f"✅ Booking status updated to '{status}'."
         if reason:
             status_msg += f" Reason: {reason}"
 
@@ -279,6 +260,7 @@ async def update_booking_status(
 
 
 @require_role([UserRoles.MANAGER])
+@validate_tool_input(CreateQuickBookingInput)
 async def create_quick_booking(
     ctx: Context,
     venue_slug: str,
@@ -317,53 +299,6 @@ async def create_quick_booking(
     Raises:
         PermissionError: If user doesn't have access to the venue
     """
-    errors = []
-
-    # Validate required fields
-    slug_error = InputValidator.validate_slug(venue_slug, "venue_slug", required=True)
-    if slug_error:
-        errors.append(slug_error)
-
-    space_error = InputValidator.validate_uuid(space_id, "space_id", required=True)
-    if space_error:
-        errors.append(space_error)
-
-    name_error = InputValidator.validate_text_length(
-        customer_name, "customer_name", required=True, min_length=2, max_length=100
-    )
-    if name_error:
-        errors.append(name_error)
-
-    phone_error = InputValidator.validate_phone(customer_phone, "customer_phone", required=True)
-    if phone_error:
-        errors.append(phone_error)
-
-    # Validate dates
-    start_error, parsed_start = InputValidator.validate_date(
-        start_time, "start_time", required=True
-    )
-    if start_error:
-        errors.append(start_error)
-
-    end_error, parsed_end = InputValidator.validate_date(end_time, "end_time", required=True)
-    if end_error:
-        errors.append(end_error)
-
-    # Validate optional email
-    if customer_email:
-        email_error = InputValidator.validate_email(customer_email, "customer_email")
-        if email_error:
-            errors.append(email_error)
-
-    # Validate optional notes
-    if notes:
-        notes_error = InputValidator.validate_text_length(notes, "notes", max_length=1000)
-        if notes_error:
-            errors.append(notes_error)
-
-    if errors:
-        return create_validation_error(errors).format()
-
     try:
         booking_data = {
             "venue_slug": venue_slug,
@@ -392,6 +327,7 @@ async def create_quick_booking(
 
 
 @require_role([UserRoles.MANAGER])
+@validate_tool_input(SearchBookingsInput)
 async def search_bookings(
     ctx: Context,
     query: str,
@@ -417,24 +353,6 @@ async def search_bookings(
     Raises:
         PermissionError: If user doesn't have manager role
     """
-    errors = []
-
-    # Validate search query
-    query_error = InputValidator.validate_text_length(
-        query, "query", required=True, min_length=2, max_length=100
-    )
-    if query_error:
-        errors.append(query_error)
-
-    # Validate optional venue slug
-    if venue_slug:
-        slug_error = InputValidator.validate_slug(venue_slug, "venue_slug")
-        if slug_error:
-            errors.append(slug_error)
-
-    if errors:
-        return create_validation_error(errors).format()
-
     try:
         params = {"search": query}
         if venue_slug:
