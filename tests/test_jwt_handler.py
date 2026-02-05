@@ -10,6 +10,10 @@ import pytest
 from mcp_server.auth.jwt_handler import JWTHandler, TokenData
 from mcp_server.config import settings
 
+# Minimum 32 bytes for HS256 to avoid InsecureKeyLengthWarning (RFC 7518 Section 3.2)
+TEST_JWT_SECRET_32 = "test-secret-key-for-hmac-sha256-32b!"
+WRONG_JWT_SECRET_32 = "wrong-secret-key-for-hmac-sha256-32b!"
+
 
 class TestTokenData:
     """Tests for TokenData model."""
@@ -99,8 +103,10 @@ class TestJWTHandlerExtractToken:
 class TestJWTHandlerValidateToken:
     """Tests for JWTHandler.validate_token."""
 
-    def _create_token(self, payload, key="secret", algorithm="HS256"):
+    def _create_token(self, payload, key=None, algorithm="HS256"):
         """Helper to create JWT tokens for testing."""
+        if key is None:
+            key = TEST_JWT_SECRET_32
         return jwt.encode(payload, key, algorithm=algorithm)
 
     def test_validate_token_with_user_id(self):
@@ -168,31 +174,28 @@ class TestJWTHandlerValidateToken:
 
     def test_validate_token_with_signature_verification(self, monkeypatch):
         """Test validation with signature verification when secret is set."""
-        secret_key = "test-secret-key"
-
-        # Mock the settings to have a jwt_secret_key
-        with patch.object(settings, "jwt_secret_key", secret_key):
-            token = self._create_token({"user_id": "user-123"}, key=secret_key)
+        # Mock the settings to have a jwt_secret_key (32+ bytes for HS256)
+        with patch.object(settings, "jwt_secret_key", TEST_JWT_SECRET_32):
+            token = self._create_token({"user_id": "user-123"}, key=TEST_JWT_SECRET_32)
             result = JWTHandler.validate_token(token)
             assert result.user_id == "user-123"
 
     def test_validate_token_wrong_signature(self, monkeypatch):
         """Test validation fails with wrong signature when secret is set."""
-        with patch.object(settings, "jwt_secret_key", "correct-secret"):
-            token = self._create_token({"user_id": "user-123"}, key="wrong-secret")
+        with patch.object(settings, "jwt_secret_key", TEST_JWT_SECRET_32):
+            token = self._create_token({"user_id": "user-123"}, key=WRONG_JWT_SECRET_32)
             with pytest.raises(ValueError) as exc_info:
                 JWTHandler.validate_token(token)
             assert "Invalid token" in str(exc_info.value)
 
     def test_validate_expired_token_with_verification(self, monkeypatch):
         """Test validation fails for expired token when secret is set."""
-        secret_key = "test-secret-key"
         expired_time = int(time.time()) - 3600  # 1 hour ago
 
-        with patch.object(settings, "jwt_secret_key", secret_key):
+        with patch.object(settings, "jwt_secret_key", TEST_JWT_SECRET_32):
             token = self._create_token(
                 {"user_id": "user-123", "exp": expired_time},
-                key=secret_key,
+                key=TEST_JWT_SECRET_32,
             )
             with pytest.raises(ValueError) as exc_info:
                 JWTHandler.validate_token(token)
@@ -211,7 +214,7 @@ class TestJWTHandlerIsTokenExpired:
 
     def _create_token(self, payload):
         """Helper to create JWT tokens for testing."""
-        return jwt.encode(payload, "secret", algorithm="HS256")
+        return jwt.encode(payload, TEST_JWT_SECRET_32, algorithm="HS256")
 
     def test_not_expired_token(self):
         """Test returns False for non-expired token."""
