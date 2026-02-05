@@ -2,7 +2,7 @@
 
 import functools
 import time
-from typing import Any, Callable, Optional
+from typing import Any, Callable
 
 from mcp_server.config import settings
 
@@ -62,12 +62,12 @@ def _init_otel() -> None:
         unit="s",
     )
 
-    # Instrument httpx so outbound API calls get spans
+    # Instrument httpx so outbound API calls get spans (optional; skip if not installed)
     try:
         from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 
         HTTPXClientInstrumentor().instrument()
-    except Exception:
+    except Exception:  # noqa: S110 - optional dep or version mismatch; tracing works without it
         pass
 
 
@@ -83,24 +83,25 @@ def trace_tool(tool_name: str) -> Callable[[Callable], Callable]:
                 return await func(*args, **kwargs)
             from opentelemetry.trace import Status, StatusCode
 
-            span = _tracer.start_span(f"mcp.tool.{tool_name}", attributes={"mcp.tool": tool_name})
-            start = time.perf_counter()
-            try:
-                result = await func(*args, **kwargs)
-                span.set_status(Status(StatusCode.OK))
-                return result
-            except Exception as e:
-                span.record_exception(e)
-                span.set_status(Status(StatusCode.ERROR, str(e)[:200]))
-                raise
-            finally:
-                duration = time.perf_counter() - start
-                span.set_attribute("mcp.tool.duration_seconds", duration)
-                span.end()
-                if _tool_calls_counter is not None:
-                    _tool_calls_counter.add(1, {"tool": tool_name})
-                if _tool_duration_histogram is not None:
-                    _tool_duration_histogram.record(duration, {"tool": tool_name})
+            with _tracer.start_as_current_span(
+                f"mcp.tool.{tool_name}", attributes={"mcp.tool": tool_name}
+            ) as span:
+                start = time.perf_counter()
+                try:
+                    result = await func(*args, **kwargs)
+                    span.set_status(Status(StatusCode.OK))
+                    return result
+                except Exception as e:
+                    span.record_exception(e)
+                    span.set_status(Status(StatusCode.ERROR, str(e)[:200]))
+                    raise
+                finally:
+                    duration = time.perf_counter() - start
+                    span.set_attribute("mcp.tool.duration_seconds", duration)
+                    if _tool_calls_counter is not None:
+                        _tool_calls_counter.add(1, {"tool": tool_name})
+                    if _tool_duration_histogram is not None:
+                        _tool_duration_histogram.record(duration, {"tool": tool_name})
 
         return wrapper
 

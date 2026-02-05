@@ -238,21 +238,64 @@ def format_venue_list(venues: List[Dict[str, Any]]) -> str:
 
 ### Input Validation
 
-Validate inputs before making API calls:
+Validate inputs before making API calls. Two approaches:
+
+**1. Schema-based validation (recommended for new tools)**
+
+Use a Pydantic model and the `@validate_tool_input` decorator so invalid args are
+rejected at the boundary with clear, LLM-friendly messages (e.g. `booking_id: must be a valid UUID`).
+Injected parameters (`ctx`, `api_client`, `user_profile`) are never validated.
+
+- Define a Pydantic model in `src/mcp_server/tools/schemas/` (or next to the module) with
+  fields matching the tool’s user-facing parameters. Use `@field_validator` to delegate
+  to `InputValidator` so validation logic stays in one place.
+- Apply `@validate_tool_input(YourInputModel)` **below** `@require_role` on the tool.
+- On validation failure the tool returns a formatted error string; on success the tool
+  receives validated (and possibly coerced) kwargs.
+
+Example:
 
 ```python
-from mcp_server.utils.validators import is_valid_email, safe_float
+# In tools/schemas/manager_bookings.py
+from pydantic import BaseModel, field_validator
+from mcp_server.utils.validators import InputValidator
 
-async def update_profile(
-    ctx: Context,
-    email: Optional[str] = None,
-    api_client: Any = None,
-    user_profile: Dict[str, Any] = None,
-) -> str:
-    if email and not is_valid_email(email):
-        return "Please provide a valid email address."
-    
-    # Continue with API call
+class GetBookingDetailsInput(BaseModel):
+    booking_id: str
+
+    @field_validator("booking_id")
+    @classmethod
+    def booking_id_uuid(cls, v: str) -> str:
+        err = InputValidator.validate_uuid(v, "booking_id", required=True)
+        if err:
+            raise ValueError(err.message)
+        return v
+```
+
+```python
+# In the tool module
+from mcp_server.utils.tool_validation import validate_tool_input
+from mcp_server.tools.schemas import GetBookingDetailsInput
+
+@require_role([UserRoles.MANAGER])
+@validate_tool_input(GetBookingDetailsInput)
+async def get_booking_details(ctx, booking_id, api_client=None, user_profile=None):
+    # booking_id already validated; invalid args never reach here
+    ...
+```
+
+**2. Manual validation**
+
+For tools without a schema, use `InputValidator` and return `create_validation_error(errors).format()`:
+
+```python
+from mcp_server.utils.validators import InputValidator
+from mcp_server.utils.error_handlers import create_validation_error
+
+if email and not is_valid_email(email):
+    err = InputValidator.validate_email(email, "email")
+    if err:
+        return create_validation_error([err]).format()
 ```
 
 ### Role Selection
@@ -555,6 +598,7 @@ make test
 Before submitting your new tool:
 
 - [ ] Tool function has `@require_role` decorator
+- [ ] For tools with strict params: add Pydantic schema and `@validate_tool_input(InputModel)` (see Input Validation)
 - [ ] All imports are at the top of the file
 - [ ] Docstring explains what the tool does
 - [ ] Parameter types are properly annotated

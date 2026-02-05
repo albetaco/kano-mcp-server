@@ -1,5 +1,6 @@
 """Admin user management tools."""
 
+import hashlib
 import logging
 from typing import Any, Dict, Optional
 
@@ -50,9 +51,18 @@ async def get_user_by_email(
         response = await api_client.get(f"/account/{email}/")
         user_data = response.data
 
+        # Use user id for correlation when available; otherwise hashed email (no PII)
+        raw_id = user_data.get("id") or user_data.get("user_id")
+        resource_id = (
+            str(raw_id)
+            if raw_id is not None
+            else f"email:{hashlib.sha256(email.encode()).hexdigest()[:12]}"
+        )
+
         audit_log(
             action="user.get_by_email",
             resource_type="user",
+            resource_id=resource_id,
             outcome="success",
             user_profile=user_profile,
         )

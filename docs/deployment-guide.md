@@ -68,7 +68,13 @@ KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile
 
 ## Deployment Options
 
-### Option 1: Docker (Recommended)
+### Option 1: FastMCP Cloud (Prefect Horizon)
+
+For managed hosting with a production URL and optional OAuth, deploy to [Prefect Horizon](https://horizon.prefect.io) (FastMCP Cloud). No Docker or server management required; push your repo and configure the server in the Horizon dashboard.
+
+See **[Hosting on FastMCP Cloud](fastmcp-cloud-hosting.md)** for step-by-step instructions, entrypoint configuration, environment variables, and client setup.
+
+### Option 2: Docker (Recommended for self-hosted)
 
 ```bash
 # Build image
@@ -83,14 +89,14 @@ docker run -d \
   kanoparty-mcp-server:latest
 ```
 
-### Option 2: Docker Compose
+### Option 3: Docker Compose
 
 ```bash
 # Production deployment
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 ```
 
-### Option 3: Direct Python
+### Option 4: Direct Python
 
 ```bash
 # Install dependencies
