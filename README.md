@@ -76,6 +76,10 @@ Copy `.env.example` to `.env` and update with your values.
 
 ## Running
 
+### FastMCP Cloud (managed hosting)
+
+Deploy to [Prefect Horizon](https://horizon.prefect.io) for a production URL with no server management. See [Hosting on FastMCP Cloud](docs/fastmcp-cloud-hosting.md).
+
 ### Using Docker
 
 ```bash
@@ -263,6 +267,7 @@ kano-mcp-server/
 ### Setup & Configuration
 
 - [Docker Setup Guide](docs/docker-setup.md) - Docker Compose setup and usage
+- [Hosting on FastMCP Cloud](docs/fastmcp-cloud-hosting.md) - Deploy to Prefect Horizon (managed MCP hosting)
 - [Obtaining a JWT Token](docs/obtaining-jwt-token.md) - How to get and use authentication tokens
 - [OpenAPI Client Guide](docs/openapi-client.md) - Working with OpenAPI specs and generated clients
 - [OpenAPI Documentation](openapi/README.md) - OpenAPI spec management
