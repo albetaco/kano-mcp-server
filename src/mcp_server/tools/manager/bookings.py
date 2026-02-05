@@ -7,6 +7,7 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
+from mcp_server.utils.audit import audit_log
 from mcp_server.utils.error_handlers import (
     create_not_found_error,
     create_validation_error,
@@ -263,6 +264,16 @@ async def update_booking_status(
         response = await api_client.patch(f"/manager/bookings/{booking_id}/", data=update_data)
         booking_data = response.data
 
+        audit_log(
+            action="booking.status_change",
+            resource_type="booking",
+            resource_id=booking_id,
+            outcome="success",
+            reason=reason,
+            user_profile=user_profile,
+            status=normalized_status,
+        )
+
         status_msg = f"✅ Booking status updated to '{normalized_status}'."
         if reason:
             status_msg += f" Reason: {reason}"
@@ -381,6 +392,15 @@ async def create_quick_booking(
 
         response = await api_client.post("/manager/bookings/quick/", data=booking_data)
         created_booking = response.data
+
+        audit_log(
+            action="booking.create_quick",
+            resource_type="booking",
+            resource_id=created_booking.get("id"),
+            outcome="success",
+            user_profile=user_profile,
+            venue_slug=venue_slug,
+        )
 
         return f"✅ Booking created successfully.\n\n{format_booking_detailed(created_booking)}"
 

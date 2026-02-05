@@ -7,6 +7,7 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
+from mcp_server.utils.audit import audit_log
 from mcp_server.utils.error_handlers import handle_api_error
 from mcp_server.utils.formatters import format_statistics, format_user, format_user_list
 from mcp_server.utils.validators import validate_email
@@ -48,6 +49,13 @@ async def get_user_by_email(
         # or return a message indicating the endpoint is not available
         response = await api_client.get(f"/account/{email}/")
         user_data = response.data
+
+        audit_log(
+            action="user.get_by_email",
+            resource_type="user",
+            outcome="success",
+            user_profile=user_profile,
+        )
 
         return format_user(user_data)
     except NotFoundError:
@@ -107,6 +115,13 @@ async def list_users(
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/users/", params=params)
         users = response.data.get("results", response.data.get("users", []))
+
+        audit_log(
+            action="user.list",
+            resource_type="user",
+            outcome="success",
+            user_profile=user_profile,
+        )
 
         if not users:
             return "No users found matching the criteria."

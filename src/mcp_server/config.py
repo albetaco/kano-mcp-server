@@ -62,9 +62,9 @@ class Settings(BaseSettings):
         default="INFO",
         description="Logging level",
     )
-    log_format: str = Field(
-        default="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        description="Log message format",
+    log_format: Literal["default", "json"] = Field(
+        default="default",
+        description="Log format: 'default' (human-readable) or 'json' (one JSON object per line)",
     )
 
     # JWT Configuration
@@ -121,6 +121,20 @@ class Settings(BaseSettings):
     health_check_enabled: bool = Field(
         default=True,
         description="Enable health check endpoint",
+    )
+
+    # OpenTelemetry (optional)
+    otel_enabled: bool = Field(
+        default=False,
+        description="Enable OpenTelemetry tracing and metrics",
+    )
+    otel_exporter_otlp_endpoint: Optional[str] = Field(
+        default=None,
+        description="OTLP exporter endpoint (e.g. http://localhost:4318). If unset, OTel is no-op.",
+    )
+    otel_service_name: str = Field(
+        default="kanoparty-mcp-server",
+        description="Service name for OpenTelemetry resource",
     )
 
     @field_validator("log_level", mode="before")
