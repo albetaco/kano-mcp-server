@@ -55,6 +55,7 @@ class TestE2EAdminPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "admin-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=admin_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -81,6 +82,7 @@ class TestE2EAdminPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "admin-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=admin_with_manager))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -139,6 +141,7 @@ class TestE2EManagerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "manager-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -157,6 +160,7 @@ class TestE2EManagerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "manager-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -176,6 +180,7 @@ class TestE2EManagerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "manager-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -194,6 +199,7 @@ class TestE2EManagerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "manager-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -241,6 +247,7 @@ class TestE2EPartnerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "partner-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=partner_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -258,6 +265,7 @@ class TestE2EPartnerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "partner-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=partner_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -276,6 +284,7 @@ class TestE2EPartnerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "partner-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=partner_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -294,6 +303,7 @@ class TestE2EPartnerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "partner-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=partner_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -340,6 +350,7 @@ class TestE2ECustomerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "customer-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=customer_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -357,6 +368,7 @@ class TestE2ECustomerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "customer-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=customer_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -375,6 +387,7 @@ class TestE2ECustomerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "customer-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=customer_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -393,6 +406,7 @@ class TestE2ECustomerPermissions:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "customer-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=customer_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -456,6 +470,7 @@ class TestE2EMultipleRoles:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "power-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=admin_manager_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -491,6 +506,7 @@ class TestE2ERoleBoundaries:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "test-token"
             mock_client.get = AsyncMock(return_value=MagicMock(data=customer_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -499,8 +515,9 @@ class TestE2ERoleBoundaries:
                 await sensitive_admin_tool(ctx=mock_context)
 
     @pytest.mark.asyncio
-    async def test_venue_boundary_enforced(self, mock_context):
+    async def test_venue_boundary_enforced(self, mock_context, monkeypatch):
         """Test venue access boundaries are strictly enforced."""
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "test-token-venue")
         manager_profile = {
             "id": "manager-123",
             "roles": {
@@ -515,6 +532,7 @@ class TestE2ERoleBoundaries:
 
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "test-token-venue"
             mock_client.get = AsyncMock(return_value=MagicMock(data=manager_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -528,7 +546,7 @@ class TestE2ERoleBoundaries:
                 await venue_tool(venue_slug="competitor-venue", ctx=mock_context)
 
     @pytest.mark.asyncio
-    async def test_all_roles_checked_before_access(self, mock_context):
+    async def test_all_roles_checked_before_access(self, mock_context, monkeypatch):
         """Test all allowed roles are checked before granting access."""
 
         @require_role([UserRoles.ADMIN, UserRoles.MANAGER, UserRoles.PARTNER])
@@ -541,8 +559,11 @@ class TestE2ERoleBoundaries:
             "roles": {"is_partner": True},
         }
 
+        # Use tokens with different first 16 chars so profile cache keys don't collide
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "tt-multi-partner-x")
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "tt-multi-partner-x"
             mock_client.get = AsyncMock(return_value=MagicMock(data=partner_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
@@ -553,8 +574,10 @@ class TestE2ERoleBoundaries:
         # Customer should be denied
         customer_profile = {"id": "customer-123", "roles": {}}
 
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "tt-multi-customer-x")
         with patch("mcp_server.auth.permissions.BaseAPIClient") as mock_client_class:
             mock_client = MagicMock()
+            mock_client.access_token = "tt-multi-customer-x"
             mock_client.get = AsyncMock(return_value=MagicMock(data=customer_profile))
             mock_client.close = AsyncMock()
             mock_client_class.return_value = mock_client
