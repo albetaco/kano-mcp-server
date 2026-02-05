@@ -71,7 +71,8 @@ def setup_logging() -> None:
     for h in root.handlers[:]:
         root.removeHandler(h)
 
-    handler = logging.StreamHandler(sys.stdout)
+    # Use stderr so stdout is reserved for JSON-RPC when running over stdio transport.
+    handler = logging.StreamHandler(sys.stderr)
     handler.setLevel(getattr(logging, settings.log_level.upper()))
 
     if settings.log_format == "json":
