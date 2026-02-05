@@ -1,7 +1,8 @@
 """Tests for tool input validation layer."""
 
 import pytest
-from pydantic import BaseModel, ValidationError as PydanticValidationError
+from pydantic import BaseModel
+from pydantic import ValidationError as PydanticValidationError
 
 from mcp_server.tools.schemas import GetBookingDetailsInput
 from mcp_server.utils.tool_validation import (
@@ -57,6 +58,7 @@ class TestValidateToolInputDecorator:
     @pytest.mark.asyncio
     async def test_valid_input_passes_through(self):
         """Valid kwargs are passed to the tool and result returned."""
+
         @validate_tool_input(_SimpleInput)
         async def tool(required_id: str, optional_name: str | None = None):
             return f"ok:{required_id}"
@@ -67,6 +69,7 @@ class TestValidateToolInputDecorator:
     @pytest.mark.asyncio
     async def test_invalid_input_returns_formatted_error(self):
         """Invalid kwargs produce a formatted error string, tool not called."""
+
         @validate_tool_input(GetBookingDetailsInput)
         async def tool(booking_id: str):
             return "should not run"
@@ -79,6 +82,7 @@ class TestValidateToolInputDecorator:
     @pytest.mark.asyncio
     async def test_injected_params_excluded_from_validation(self):
         """ctx, api_client, user_profile are not passed to the Pydantic model."""
+
         @validate_tool_input(_SimpleInput)
         async def tool(
             required_id: str,
@@ -101,6 +105,7 @@ class TestValidateToolInputDecorator:
     @pytest.mark.asyncio
     async def test_validated_values_update_kwargs(self):
         """Validated model values are passed into the tool (e.g. normalized)."""
+
         class InputWithDefault(BaseModel):
             value: str = "default"
 

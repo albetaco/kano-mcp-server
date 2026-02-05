@@ -9,7 +9,8 @@ Injected parameters (ctx, api_client, user_profile) are never validated.
 from functools import wraps
 from typing import Any, Callable, Dict, Set, Type, TypeVar
 
-from pydantic import BaseModel, ValidationError as PydanticValidationError
+from pydantic import BaseModel
+from pydantic import ValidationError as PydanticValidationError
 
 # Parameter names that are injected by the server; never validate as user input.
 INJECTED_PARAM_NAMES: Set[str] = {"ctx", "api_client", "user_profile"}
@@ -75,9 +76,7 @@ def validate_tool_input(InputModel: Type[BaseModel]) -> Callable[[F], F]:
     def decorator(func: F) -> F:
         @wraps(func)
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
-            user_kwargs = {
-                k: v for k, v in kwargs.items() if k not in INJECTED_PARAM_NAMES
-            }
+            user_kwargs = {k: v for k, v in kwargs.items() if k not in INJECTED_PARAM_NAMES}
             try:
                 model = InputModel.model_validate(user_kwargs)
             except PydanticValidationError as e:

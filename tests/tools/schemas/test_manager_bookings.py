@@ -15,7 +15,9 @@ class TestGetBookingDetailsInput:
 
     def test_valid_uuid(self):
         """Valid UUID is accepted."""
-        m = GetBookingDetailsInput.model_validate({"booking_id": "550e8400-e29b-41d4-a716-446655440000"})
+        m = GetBookingDetailsInput.model_validate(
+            {"booking_id": "550e8400-e29b-41d4-a716-446655440000"}
+        )
         assert m.booking_id == "550e8400-e29b-41d4-a716-446655440000"
 
     def test_invalid_uuid_raises(self):
@@ -30,10 +32,12 @@ class TestUpdateBookingStatusInput:
 
     def test_valid_input(self):
         """Valid booking_id and status accepted; status normalized."""
-        m = UpdateBookingStatusInput.model_validate({
-            "booking_id": "550e8400-e29b-41d4-a716-446655440000",
-            "status": "Confirmed",
-        })
+        m = UpdateBookingStatusInput.model_validate(
+            {
+                "booking_id": "550e8400-e29b-41d4-a716-446655440000",
+                "status": "Confirmed",
+            }
+        )
         assert m.booking_id == "550e8400-e29b-41d4-a716-446655440000"
         assert m.status == "confirmed"
         assert m.reason is None
@@ -41,10 +45,12 @@ class TestUpdateBookingStatusInput:
     def test_invalid_status_raises(self):
         """Invalid status raises."""
         with pytest.raises(ValueError):
-            UpdateBookingStatusInput.model_validate({
-                "booking_id": "550e8400-e29b-41d4-a716-446655440000",
-                "status": "invalid_status",
-            })
+            UpdateBookingStatusInput.model_validate(
+                {
+                    "booking_id": "550e8400-e29b-41d4-a716-446655440000",
+                    "status": "invalid_status",
+                }
+            )
 
 
 class TestSearchBookingsInput:
@@ -67,14 +73,16 @@ class TestCreateQuickBookingInput:
 
     def test_valid_minimal_input(self):
         """Valid required fields only."""
-        m = CreateQuickBookingInput.model_validate({
-            "venue_slug": "my-venue",
-            "space_id": "550e8400-e29b-41d4-a716-446655440000",
-            "customer_name": "Jane Doe",
-            "customer_phone": "+306912345678",
-            "start_time": "2025-06-01T14:00",
-            "end_time": "2025-06-01T18:00",
-        })
+        m = CreateQuickBookingInput.model_validate(
+            {
+                "venue_slug": "my-venue",
+                "space_id": "550e8400-e29b-41d4-a716-446655440000",
+                "customer_name": "Jane Doe",
+                "customer_phone": "+306912345678",
+                "start_time": "2025-06-01T14:00",
+                "end_time": "2025-06-01T18:00",
+            }
+        )
         assert m.venue_slug == "my-venue"
         assert m.customer_name == "Jane Doe"
         assert m.customer_email is None
@@ -83,11 +91,13 @@ class TestCreateQuickBookingInput:
     def test_invalid_slug_raises(self):
         """Invalid venue_slug raises."""
         with pytest.raises(ValueError):
-            CreateQuickBookingInput.model_validate({
-                "venue_slug": "Invalid Slug!",
-                "space_id": "550e8400-e29b-41d4-a716-446655440000",
-                "customer_name": "Jane Doe",
-                "customer_phone": "+306912345678",
-                "start_time": "2025-06-01",
-                "end_time": "2025-06-01",
-            })
+            CreateQuickBookingInput.model_validate(
+                {
+                    "venue_slug": "Invalid Slug!",
+                    "space_id": "550e8400-e29b-41d4-a716-446655440000",
+                    "customer_name": "Jane Doe",
+                    "customer_phone": "+306912345678",
+                    "start_time": "2025-06-01",
+                    "end_time": "2025-06-01",
+                }
+            )
