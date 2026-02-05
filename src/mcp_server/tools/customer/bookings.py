@@ -7,6 +7,7 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
+from mcp_server.utils.audit import audit_log
 from mcp_server.utils.error_handlers import handle_api_error
 from mcp_server.utils.parsers import parse_date_param
 
@@ -164,6 +165,15 @@ async def cancel_booking(
 
         response = await api_client.post(f"/bookings/{booking_id}/cancel/", data=data)
         result = response.data
+
+        audit_log(
+            action="booking.cancel",
+            resource_type="booking",
+            resource_id=booking_id,
+            outcome="success",
+            reason=reason,
+            user_profile=user_profile,
+        )
 
         return format_cancellation_result(booking_id, result)
     except NotFoundError:

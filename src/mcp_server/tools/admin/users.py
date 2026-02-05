@@ -1,5 +1,6 @@
 """Admin user management tools."""
 
+import hashlib
 import logging
 from typing import Any, Dict, Optional
 
@@ -7,6 +8,7 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
+from mcp_server.utils.audit import audit_log
 from mcp_server.utils.error_handlers import handle_api_error
 from mcp_server.utils.formatters import format_statistics, format_user, format_user_list
 from mcp_server.utils.validators import validate_email
@@ -48,6 +50,22 @@ async def get_user_by_email(
         # or return a message indicating the endpoint is not available
         response = await api_client.get(f"/account/{email}/")
         user_data = response.data
+
+        # Use user id for correlation when available; otherwise hashed email (no PII)
+        raw_id = user_data.get("id") or user_data.get("user_id")
+        resource_id = (
+            str(raw_id)
+            if raw_id is not None
+            else f"email:{hashlib.sha256(email.encode()).hexdigest()[:12]}"
+        )
+
+        audit_log(
+            action="user.get_by_email",
+            resource_type="user",
+            resource_id=resource_id,
+            outcome="success",
+            user_profile=user_profile,
+        )
 
         return format_user(user_data)
     except NotFoundError:
@@ -107,6 +125,13 @@ async def list_users(
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/users/", params=params)
         users = response.data.get("results", response.data.get("users", []))
+
+        audit_log(
+            action="user.list",
+            resource_type="user",
+            outcome="success",
+            user_profile=user_profile,
+        )
 
         if not users:
             return "No users found matching the criteria."

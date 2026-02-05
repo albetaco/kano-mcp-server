@@ -7,6 +7,7 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
+from mcp_server.utils.audit import audit_log
 from mcp_server.utils.error_handlers import handle_api_error
 from mcp_server.utils.formatters import format_statistics
 from mcp_server.utils.parsers import parse_date_param
@@ -166,6 +167,14 @@ async def accept_quote_request(
         )
         result = response.data
 
+        audit_log(
+            action="quote.accept",
+            resource_type="quote_request",
+            resource_id=quote_request_id,
+            outcome="success",
+            user_profile=user_profile,
+        )
+
         return format_quote_acceptance(result, quoted_price)
     except NotFoundError:
         return f"Quote request '{quote_request_id}' not found."
@@ -210,6 +219,15 @@ async def reject_quote_request(
             data["reason"] = reason
 
         await api_client.post(f"/partner/quote-requests/{quote_request_id}/respond/", data=data)
+
+        audit_log(
+            action="quote.reject",
+            resource_type="quote_request",
+            resource_id=quote_request_id,
+            outcome="success",
+            reason=reason,
+            user_profile=user_profile,
+        )
 
         reason_text = f" Reason: {reason}" if reason else ""
         return f"✅ Quote request '{quote_request_id}' has been rejected.{reason_text}"
