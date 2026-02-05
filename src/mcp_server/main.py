@@ -15,6 +15,7 @@ from mcp_server.tools.customer import venues as customer_venues
 from mcp_server.tools.manager import bookings as manager_bookings
 from mcp_server.tools.manager import calendar as manager_calendar
 from mcp_server.tools.manager import notifications as manager_notifications
+from mcp_server.tools.manager import quotes as manager_quotes
 from mcp_server.tools.manager import revenue as manager_revenue
 from mcp_server.tools.manager import venues as manager_venues
 from mcp_server.tools.partner import notifications as partner_notifications
@@ -104,6 +105,10 @@ mcp.tool()(manager_revenue.analyze_venue_performance)
 # Manager Notification Tools
 mcp.tool(name="manager_list_notifications")(manager_notifications.list_notifications)
 mcp.tool(name="manager_mark_notification_read")(manager_notifications.mark_notification_read)
+
+# Manager Quote Request Tools
+mcp.tool(name="manager_list_quote_requests")(manager_quotes.list_quote_requests)
+mcp.tool(name="manager_get_quote_request_details")(manager_quotes.get_quote_request_details)
 
 # Register partner tools (use unique names for tools that exist in other roles)
 # Partner Quote Request Management Tools
