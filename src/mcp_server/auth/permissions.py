@@ -135,7 +135,11 @@ def _extract_token_from_context(ctx: Optional[Context]) -> Optional[str]:
                 return auth_header[7:]
 
     # Fallback to environment variable (for testing/CLI usage)
-    return os.getenv("KANOPARTY_ACCESS_TOKEN")
+    token = os.getenv("KANOPARTY_ACCESS_TOKEN")
+    if token:
+        return token
+    # Fallback to settings (loaded from .env by pydantic-settings when Cursor starts the server)
+    return settings.access_token
 
 
 def require_role(allowed_roles: List[str]):

@@ -155,8 +155,10 @@ class TestExtractTokenFromContext:
         ctx = MagicMock()
         ctx.get_state.return_value = None
 
-        token = _extract_token_from_context(ctx)
-        assert token is None
+        with patch("mcp_server.auth.permissions.settings") as mock_settings:
+            mock_settings.access_token = None
+            token = _extract_token_from_context(ctx)
+            assert token is None
 
     def test_bearer_prefix_case_insensitive(self):
         """Test Bearer prefix is handled case-insensitively."""
@@ -310,9 +312,11 @@ class TestRequireRoleDecorator:
         async def admin_tool(ctx=None, user_profile=None, api_client=None):
             return "Should not reach here"
 
-        with pytest.raises(PermissionError) as exc_info:
-            await admin_tool(ctx=ctx)
-        assert "No authentication token" in str(exc_info.value)
+        with patch("mcp_server.auth.permissions.settings") as mock_settings:
+            mock_settings.access_token = None
+            with pytest.raises(PermissionError) as exc_info:
+                await admin_tool(ctx=ctx)
+            assert "No authentication token" in str(exc_info.value)
 
     @pytest.mark.asyncio
     async def test_require_role_injects_profile_and_client(self, mock_context):
@@ -538,9 +542,11 @@ class TestRequireVenueAccessDecorator:
         async def venue_tool(venue_slug, ctx=None, user_profile=None, api_client=None):
             return "Should not reach"
 
-        with pytest.raises(PermissionError) as exc_info:
-            await venue_tool(venue_slug="venue-1", ctx=ctx)
-        assert "No authentication token" in str(exc_info.value)
+        with patch("mcp_server.auth.permissions.settings") as mock_settings:
+            mock_settings.access_token = None
+            with pytest.raises(PermissionError) as exc_info:
+                await venue_tool(venue_slug="venue-1", ctx=ctx)
+            assert "No authentication token" in str(exc_info.value)
 
     @pytest.mark.asyncio
     async def test_venue_access_missing_venue_slug(self, mock_context):

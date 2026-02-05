@@ -11,6 +11,8 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_prefix="KANOPARTY_",
+        env_file=".env",
+        env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
     )
@@ -69,6 +71,10 @@ class Settings(BaseSettings):
     jwt_secret_key: Optional[str] = Field(
         default=None,
         description="JWT secret key for token validation (optional)",
+    )
+    access_token: Optional[str] = Field(
+        default=None,
+        description="JWT access token for API auth (from .env or KANOPARTY_ACCESS_TOKEN)",
     )
 
     # Cache Configuration

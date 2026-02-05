@@ -29,7 +29,7 @@ class TestListMyVenues:
 
         assert "Kids Party Zone" in result
         assert "Birthday Palace" in result
-        bypass_auth.get.assert_called_once_with("/manager/venues/")
+        bypass_auth.get.assert_called_once_with("/manager/venues/", params={"page_size": 100})
 
     @pytest.mark.asyncio
     async def test_returns_message_when_no_venues(self, bypass_auth):
@@ -39,6 +39,7 @@ class TestListMyVenues:
         result = await list_my_venues(ctx=MagicMock())
 
         assert "don't have any venues" in result
+        bypass_auth.get.assert_called_once_with("/manager/venues/", params={"page_size": 100})
 
     @pytest.mark.asyncio
     async def test_handles_api_error(self, bypass_auth):
@@ -59,6 +60,28 @@ class TestListMyVenues:
         result = await list_my_venues(ctx=MagicMock())
 
         assert "Kids Party Zone" in result
+
+    @pytest.mark.asyncio
+    async def test_passes_pagination_params(self, bypass_auth, sample_venues):
+        """Test list_my_venues passes page and page_size to API."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_venues}))
+
+        await list_my_venues(ctx=MagicMock(), page=2, page_size=50)
+
+        bypass_auth.get.assert_called_once_with(
+            "/manager/venues/", params={"page": 2, "page_size": 50}
+        )
+
+    @pytest.mark.asyncio
+    async def test_uses_total_count_from_api(self, bypass_auth, sample_venues):
+        """Test list_my_venues uses count from API when present for pagination display."""
+        bypass_auth.get = AsyncMock(
+            return_value=MagicMock(data={"results": sample_venues, "count": 25})
+        )
+
+        result = await list_my_venues(ctx=MagicMock())
+
+        assert "Showing 2 of 25 venues" in result or "25" in result
 
 
 class TestGetVenueDetails:

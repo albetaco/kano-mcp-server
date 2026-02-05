@@ -7,8 +7,9 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role, require_venue_access
-from mcp_server.utils.error_handlers import handle_api_error
+from mcp_server.utils.error_handlers import create_validation_error, handle_api_error
 from mcp_server.utils.formatters import format_statistics, format_venue_list
+from mcp_server.utils.validators import InputValidator
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +17,8 @@ logger = logging.getLogger(__name__)
 @require_role([UserRoles.MANAGER])
 async def list_my_venues(
     ctx: Context,
+    page: Optional[int] = None,
+    page_size: Optional[int] = None,
     api_client: Any = None,
     user_profile: Dict[str, Any] = None,
 ) -> str:
@@ -24,6 +27,8 @@ async def list_my_venues(
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
+        page: Page number for pagination (optional)
+        page_size: Number of results per page (optional, max 100)
 
     Returns:
         List of venues managed by the user
@@ -32,13 +37,23 @@ async def list_my_venues(
         PermissionError: If user doesn't have manager role
     """
     try:
-        response = await api_client.get("/manager/venues/")
+        params = {}
+        pagination_errors, pagination_params = InputValidator.validate_pagination(page, page_size)
+        if pagination_errors:
+            return create_validation_error(pagination_errors).format()
+        params.update(pagination_params)
+        # Request up to 100 per page when no pagination specified, so total count is accurate
+        if not params and page is None and page_size is None:
+            params["page_size"] = 100
+
+        response = await api_client.get("/manager/venues/", params=params or None)
         venues = response.data.get("results", response.data.get("venues", []))
+        total_count = response.data.get("count")
 
         if not venues:
             return "You don't have any venues assigned to manage."
 
-        return format_venue_list(venues)
+        return format_venue_list(venues, total_count=total_count)
     except APIError as e:
         return handle_api_error(e, "venue listing", logger)
     except Exception as e:
