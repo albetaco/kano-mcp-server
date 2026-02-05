@@ -151,6 +151,12 @@ async def get_bookings(
 
 ### Docstrings
 
+Docstrings are shown to AI assistants (LLMs) and used to choose and call tools. Write them so the LLM can match user intent and pick the right parameters. See **[Tool descriptions for LLM use](./tool-descriptions-for-llm.md)** for the full convention. In short:
+
+- **First line**: Action-oriented summary (e.g. "Search for venues by name, location, or features.").
+- **Use when**: Short "Use when the user wants to …" so the LLM knows applicability.
+- **Args**: Clear parameter descriptions; for dates use "ISO or natural language (e.g. 'next Saturday')".
+
 Docstrings are shown to AI assistants, so write them clearly:
 
 ```python

@@ -25,13 +25,18 @@ async def get_revenue(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get revenue reports for your venues.
+    Get revenue reports for venues you manage.
+
+    Use when the manager needs income breakdown over a period. Requires
+    manager role. Optionally filter by venue_slug (from list_my_venues).
+    period: daily, weekly, or monthly aggregation. Dates: ISO or natural
+    language (e.g. "last month").
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Filter by specific venue (optional)
-        start_date: Start date for report (ISO format or natural language like "last month")
-        end_date: End date for report (ISO format or natural language)
+        venue_slug: Filter by specific venue (optional; from list_my_venues)
+        start_date: Start date for report (ISO or natural language e.g. "last month")
+        end_date: End date for report (ISO or natural language)
         period: Aggregation period (daily, weekly, monthly)
 
     Returns:
@@ -72,13 +77,17 @@ async def get_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get booking statistics and trends for your venues.
+    Get booking statistics and trends for your venues over a date range.
+
+    Use when the manager wants counts, occupancy, or trends. Requires
+    manager role. Optionally filter by venue_slug (from list_my_venues).
+    Dates: ISO or natural language.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Filter by specific venue (optional)
-        start_date: Start date for statistics (ISO format or natural language)
-        end_date: End date for statistics (ISO format or natural language)
+        venue_slug: Filter by specific venue (optional; from list_my_venues)
+        start_date: Start date for statistics (ISO or natural language)
+        end_date: End date for statistics (ISO or natural language)
 
     Returns:
         Statistics summary with booking trends
@@ -115,11 +124,15 @@ async def analyze_venue_performance(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Analyze venue performance metrics.
+    Analyze performance metrics for a single venue you manage.
+
+    Use when the manager wants a combined view of stats and revenue for one
+    venue. Requires manager role and venue access. venue_slug from
+    list_my_venues. period: last_week, last_month, last_quarter, or last_year.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Venue slug identifier
+        venue_slug: Venue slug (from list_my_venues)
         period: Analysis period (last_week, last_month, last_quarter, last_year)
 
     Returns:

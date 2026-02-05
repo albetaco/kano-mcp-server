@@ -24,6 +24,9 @@ async def get_user_by_email(
     """
     Find a user by email address.
 
+    Use when the user (admin) needs to look up someone by email—e.g. to check
+    roles, get user ID, or before assigning a venue. Requires admin role.
+
     Args:
         ctx: FastMCP context (injected by FastMCP)
         email: User's email address
@@ -72,7 +75,10 @@ async def list_users(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List users with filtering options.
+    List users with optional filters by role or search term.
+
+    Use when the admin wants to see all users, filter by role (manager, partner,
+    customer), or search by email/name. Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
@@ -127,7 +133,10 @@ async def get_user_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed user information.
+    Get detailed information about a specific user by ID or email.
+
+    Use when the admin needs full profile, roles, or activity for one user.
+    Accepts either user_id or email. Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
@@ -171,7 +180,10 @@ async def get_user_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get user statistics (total users, active users, new registrations).
+    Get platform-wide user statistics (totals, active users, new registrations).
+
+    Use when the admin wants a high-level overview of user counts or growth.
+    Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)

@@ -20,13 +20,17 @@ async def get_profile(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get your profile information.
+    Get the current user's profile (name, email, phone, roles).
+
+    Use when the user asks "What's my profile?" or before updating
+    details. Requires authentication. No parameters; returns the
+    logged-in user's account info.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
 
     Returns:
-        Your profile information
+        Your profile information (name, email, phone, roles)
 
     Raises:
         PermissionError: If user is not authenticated
@@ -59,14 +63,18 @@ async def update_profile(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Update your profile information.
+    Update the current user's profile (name, phone, email).
+
+    Use when the user wants to change their name, phone, or email.
+    Requires authentication. Pass only the fields to update; at least
+    one optional field required. Email change may trigger verification.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
         first_name: New first name (optional)
         last_name: New last name (optional)
         phone: New phone number (optional)
-        email: New email address (optional) - may require verification
+        email: New email address (optional; may require verification)
 
     Returns:
         Updated profile information
@@ -124,7 +132,10 @@ async def get_account_settings(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get your account settings.
+    Get the current user's account settings (notifications, preferences, privacy).
+
+    Use when the user asks about notification preferences or account
+    settings. Requires authentication. No parameters.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)

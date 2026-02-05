@@ -98,17 +98,22 @@ async def list_bookings(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List bookings for your venues.
+    List bookings for venues you manage, with optional filters.
+
+    Use when the manager wants to see reservations, filter by date/status/venue
+    or customer. Requires manager role. Context: venue_slug from list_my_venues
+    if filtering by venue. Dates: ISO (YYYY-MM-DD) or natural language
+    (e.g. "next week"). Use get_booking_details with a booking id from results.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Filter by specific venue (optional)
-        start_date: Filter bookings from this date (ISO format or natural language)
-        end_date: Filter bookings until this date (ISO format or natural language)
+        venue_slug: Filter by specific venue (optional; slug from list_my_venues)
+        start_date: Filter bookings from this date (ISO or natural language)
+        end_date: Filter bookings until this date (ISO or natural language)
         status: Filter by booking status (pending, confirmed, cancelled, completed)
         customer_email: Filter by customer email
-        page: Page number for pagination
-        page_size: Number of results per page
+        page: Page number for pagination (optional)
+        page_size: Number of results per page (optional)
 
     Returns:
         List of bookings matching the criteria
@@ -160,11 +165,15 @@ async def get_booking_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed information about a booking.
+    Get detailed information about a booking at one of your venues.
+
+    Use when the manager needs full details (customer, venue, payment) for a
+    specific reservation. Requires manager role. Context: booking_id from
+    manager_list_bookings or search_bookings (UUID).
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        booking_id: Booking ID
+        booking_id: Booking ID (UUID, from list_bookings or search_bookings)
 
     Returns:
         Detailed booking information including customer, venue, payment status
@@ -203,13 +212,18 @@ async def update_booking_status(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Update the status of a booking (approve, reject, cancel).
+    Update the status of a booking (confirm, cancel, or reject).
+
+    Use when the manager wants to approve, reject, or cancel a reservation.
+    Requires manager role. Context: booking_id from manager_list_bookings.
+    Provide reason when rejecting. status must be: confirmed, cancelled, or
+    rejected.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        booking_id: Booking ID
+        booking_id: Booking ID (UUID)
         status: New status (confirmed, cancelled, rejected)
-        reason: Reason for status change (optional, recommended for rejections)
+        reason: Reason for status change (optional; recommended for rejections)
 
     Returns:
         Updated booking information
@@ -279,16 +293,21 @@ async def create_quick_booking(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Create a quick booking for walk-in customers.
+    Create a quick (walk-in) booking for a customer at a venue you manage.
+
+    Use when the manager is recording an on-site or phone booking. Requires
+    manager role. Context: venue_slug from list_my_venues; space_id from
+    list_venue_spaces for that venue. start_time and end_time: ISO datetime
+    or natural language (e.g. "2025-02-10T14:00", "tomorrow 3pm").
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Venue slug identifier
-        space_id: Space ID to book
-        customer_name: Customer's name
-        customer_phone: Customer's phone number
-        start_time: Booking start time (ISO format)
-        end_time: Booking end time (ISO format)
+        venue_slug: Venue slug (from list_my_venues)
+        space_id: Space ID to book (UUID from list_venue_spaces)
+        customer_name: Customer's name (required)
+        customer_phone: Customer's phone number (required)
+        start_time: Booking start time (ISO datetime or natural language)
+        end_time: Booking end time (ISO datetime or natural language)
         customer_email: Customer's email (optional)
         notes: Additional notes (optional)
 
@@ -381,12 +400,16 @@ async def search_bookings(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Search bookings by customer name, email, or phone.
+    Search bookings for your venues by customer name, email, or phone.
+
+    Use when the manager is looking up a reservation by customer (e.g. "find
+    booking for John Smith"). Requires manager role. Optionally restrict to
+    one venue via venue_slug from list_my_venues.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        query: Search query (customer name, email, or phone)
-        venue_slug: Filter by specific venue (optional)
+        query: Search query—customer name, email, or phone (min 2 characters)
+        venue_slug: Filter by specific venue (optional; from list_my_venues)
 
     Returns:
         List of matching bookings

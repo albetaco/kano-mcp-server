@@ -26,15 +26,20 @@ async def list_quote_requests(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List quote requests for venues you manage.
+    List quote requests for venues you manage, with optional filters.
+
+    Use when the manager wants to see customer quote requests for their
+    venues (e.g. to track or forward to partners). Requires manager role.
+    venue_slug from list_my_venues; get quote_request_id from results to
+    call manager_get_quote_request_details. Dates: ISO or natural language.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Filter by venue slug (optional)
+        venue_slug: Filter by venue slug (optional; from list_my_venues)
         status: Filter by status (new, in_progress, sent_to_parent, confirmed)
-        start_date: Filter requests from this date (ISO or natural language)
-        end_date: Filter requests until this date (ISO or natural language)
-        page: Page number for pagination
+        start_date: Filter from this date (ISO or natural language)
+        end_date: Filter until this date (ISO or natural language)
+        page: Page number for pagination (optional)
         page_size: Number of results per page (max 100)
 
     Returns:
@@ -91,9 +96,13 @@ async def get_quote_request_details(
     """
     Get detailed information about a quote request for a venue you manage.
 
+    Use when the manager needs full quote request details (customer, event
+    date, quotes from partners). Requires manager role. Context:
+    quote_request_id from manager_list_quote_requests (UUID).
+
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        quote_request_id: The quote request ID (UUID)
+        quote_request_id: Quote request ID (UUID from manager_list_quote_requests)
 
     Returns:
         Detailed quote request information

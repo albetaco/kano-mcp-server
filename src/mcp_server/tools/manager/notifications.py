@@ -22,13 +22,17 @@ async def list_notifications(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List your notifications.
+    List notifications for the current manager (bookings, quote requests, etc.).
+
+    Use when the manager wants to see alerts, new booking requests, or
+    quote activity. Requires manager role. Set unread_only=True to show
+    only unread. Use notification id from results with mark_notification_read.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
         unread_only: Only show unread notifications (default: False)
-        page: Page number for pagination
-        page_size: Number of results per page
+        page: Page number for pagination (optional)
+        page_size: Number of results per page (optional)
 
     Returns:
         List of notifications
@@ -71,11 +75,15 @@ async def mark_notification_read(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Mark notification(s) as read.
+    Mark one or all notifications as read.
+
+    Use when the manager has seen notifications and wants to clear the
+    unread state. Requires manager role. Provide either notification_id
+    (from manager_list_notifications) or set mark_all=True.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        notification_id: Specific notification ID to mark as read
+        notification_id: Specific notification ID to mark as read (from list)
         mark_all: Mark all notifications as read (default: False)
 
     Returns:

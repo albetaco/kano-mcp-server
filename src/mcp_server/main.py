@@ -37,10 +37,13 @@ mcp = FastMCP(settings.server_name)
 @mcp.tool()
 async def health_check() -> str:
     """
-    Check if the MCP server is running.
+    Check if the MCP server is running and ready to handle requests.
+
+    Use when the user or system wants to verify the server is up (e.g. after
+    startup or for monitoring). No authentication required.
 
     Returns:
-        Health status message
+        Health status message confirming the server is ready.
     """
     return "MCP Server is running and ready to process requests."
 

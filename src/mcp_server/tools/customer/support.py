@@ -21,12 +21,16 @@ async def get_faq_answers(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get answers to frequently asked questions.
+    Get answers to frequently asked questions (booking, payment, cancellation, etc.).
+
+    Use when the user has a support question (e.g. "How do I cancel?",
+    "What's the refund policy?"). Requires authentication. question:
+    free-text search; category: booking, payment, cancellation, venues, etc.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        question: Search for specific question or topic
-        category: Filter by category (booking, payment, cancellation, venues, etc.)
+        question: Search for specific question or topic (optional)
+        category: Filter by category (booking, payment, cancellation, venues, etc.) (optional)
 
     Returns:
         Relevant FAQ answers
@@ -67,11 +71,15 @@ async def get_contact_information(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get contact information for support.
+    Get contact information for support (email, phone, how to get help).
+
+    Use when the user wants to reach support or ask "How do I contact
+    you?" Requires authentication. topic: booking, payment, technical,
+    etc., to get topic-specific contact details.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        topic: Specific topic for assistance (booking, payment, technical, etc.)
+        topic: Specific topic for assistance (booking, payment, technical, etc.) (optional)
 
     Returns:
         Relevant contact information
@@ -106,11 +114,15 @@ async def get_platform_information(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get platform information and policies.
+    Get platform information and policies (about, terms, privacy, cancellation, refund).
+
+    Use when the user asks about the platform, terms of use, privacy
+    policy, or cancellation/refund rules. Requires authentication.
+    section: about, terms, privacy, cancellation, refund (optional).
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        section: Specific section (about, terms, privacy, cancellation, refund)
+        section: Specific section (about, terms, privacy, cancellation, refund) (optional)
 
     Returns:
         Requested platform information

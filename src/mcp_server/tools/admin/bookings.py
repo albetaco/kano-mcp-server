@@ -28,17 +28,21 @@ async def list_bookings(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List bookings with various filters.
+    List all platform bookings with optional date, status, venue, and customer filters.
+
+    Use when the admin needs to see bookings across the platform, audit by
+    date range, or find bookings for a specific venue or customer. Requires
+    admin role. Dates: ISO (YYYY-MM-DD) or natural language (e.g. "last month").
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        start_date: Filter bookings from this date (ISO format or natural language)
-        end_date: Filter bookings until this date (ISO format or natural language)
-        status: Filter by booking status
-        venue_slug: Filter by venue slug
+        start_date: Filter bookings from this date (ISO or natural language e.g. "2025-01-01")
+        end_date: Filter bookings until this date (ISO or natural language)
+        status: Filter by booking status (e.g. confirmed, cancelled)
+        venue_slug: Filter by venue slug (from list_venues)
         customer_email: Filter by customer email
-        page: Page number for pagination
-        page_size: Number of results per page
+        page: Page number for pagination (optional)
+        page_size: Number of results per page (optional)
 
     Returns:
         List of bookings with basic information
@@ -92,11 +96,15 @@ async def get_booking_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed booking information.
+    Get detailed information about any booking by ID (admin view).
+
+    Use when the admin needs full booking details including customer, venue,
+    and payment. Requires admin role. Context: booking_id from list_bookings
+    (UUID format).
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        booking_id: Booking ID
+        booking_id: Booking ID (UUID, from list_bookings or reports)
 
     Returns:
         Detailed booking information including payment information
@@ -134,12 +142,16 @@ async def get_booking_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get booking trends and statistics.
+    Get platform-wide booking trends and statistics over a date range.
+
+    Use when the admin wants aggregate booking metrics (counts, trends) for
+    a period. Requires admin role. Dates: ISO or natural language
+    (e.g. "last quarter").
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        start_date: Start date for statistics (ISO format or natural language)
-        end_date: End date for statistics (ISO format or natural language)
+        start_date: Start date for statistics (ISO YYYY-MM-DD or natural language)
+        end_date: End date for statistics (ISO or natural language)
 
     Returns:
         Booking statistics summary
@@ -184,15 +196,18 @@ async def get_payment_transactions(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    View payment transactions and revenue reports.
+    View payment transactions and revenue reports across the platform.
+
+    Use when the admin needs to see payments, reconcile revenue, or filter
+    by status/date. Requires admin role. Dates: ISO or natural language.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        start_date: Filter transactions from this date
-        end_date: Filter transactions until this date
-        status: Filter by payment status
-        page: Page number for pagination
-        page_size: Number of results per page
+        start_date: Filter transactions from this date (ISO or natural language)
+        end_date: Filter transactions until this date (ISO or natural language)
+        status: Filter by payment status (e.g. completed, pending, failed)
+        page: Page number for pagination (optional)
+        page_size: Number of results per page (optional)
 
     Returns:
         Payment transactions and revenue information

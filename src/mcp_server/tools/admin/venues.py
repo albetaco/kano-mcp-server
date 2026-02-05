@@ -26,18 +26,22 @@ async def list_venues(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List all venues with filtering options.
+    List all venues on the platform with optional filters.
+
+    Use when the admin needs to see every venue, find venues by name/location,
+    or filter by manager email. Requires admin role. Context: no prior data
+    needed; use get_venue_details with a venue_slug from results for details.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
         search: Search term (venue name)
-        location: Filter by location
-        manager_email: Filter by manager email
-        page: Page number for pagination
-        page_size: Number of results per page
+        location: Filter by location (city, area)
+        manager_email: Filter by manager email address
+        page: Page number for pagination (optional)
+        page_size: Number of results per page (optional)
 
     Returns:
-        List of venues with basic information
+        List of venues with basic information (name, slug, location)
 
     Raises:
         PermissionError: If user doesn't have admin role
@@ -84,11 +88,15 @@ async def get_venue_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed venue information.
+    Get detailed information about any venue by slug (admin view).
+
+    Use when the admin needs full venue data: spaces, services, bookings,
+    revenue. Requires admin role. Context: venue_slug from list_venues or
+    search_venues (e.g. "sunset-hall").
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Venue slug identifier
+        venue_slug: Venue slug identifier (URL-friendly, e.g. from list_venues)
 
     Returns:
         Detailed venue information including spaces, services, bookings, revenue
@@ -125,14 +133,17 @@ async def get_venue_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get venue performance metrics.
+    Get venue performance metrics for one venue or platform-wide.
+
+    Use when the admin wants performance stats: omit venue_slug for
+    platform-wide metrics, or pass a slug for a single venue. Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Optional venue slug (if not provided, returns platform-wide stats)
+        venue_slug: Optional venue slug; if omitted, returns platform-wide statistics
 
     Returns:
-        Venue performance metrics
+        Venue performance metrics (bookings, revenue, etc.)
 
     Raises:
         PermissionError: If user doesn't have admin role
@@ -168,11 +179,15 @@ async def search_venues(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Search venues by name, location, or manager.
+    Search venues by name, location, or manager (natural language).
+
+    Use when the admin describes what they want in free text (e.g. "venues in
+    Athens managed by john@example.com"). Delegates to list_venues with parsed
+    filters. Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        query: Search query (natural language supported)
+        query: Search query—natural language (e.g. "Athens", "kids party venue")
 
     Returns:
         List of matching venues

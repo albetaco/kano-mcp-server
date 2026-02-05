@@ -25,13 +25,16 @@ async def list_my_venues(
     """
     List venues managed by the current user.
 
+    Use when the user wants to see their venues, switch context to a venue, or
+    get a list of venue names/slugs they manage. Requires manager role.
+
     Args:
         ctx: FastMCP context (injected by FastMCP)
         page: Page number for pagination (optional)
         page_size: Number of results per page (optional, max 100)
 
     Returns:
-        List of venues managed by the user
+        List of venues with name, slug, and basic info.
 
     Raises:
         PermissionError: If user doesn't have manager role
@@ -71,9 +74,13 @@ async def get_venue_details(
     """
     Get detailed information about a venue you manage.
 
+    Use when the manager needs full details for one of their venues (spaces,
+    services, contact info). Only returns data for venues the user manages.
+    Requires manager role.
+
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Venue slug identifier
+        venue_slug: Venue slug identifier (e.g. from list_my_venues)
 
     Returns:
         Detailed venue information
@@ -108,7 +115,10 @@ async def update_venue(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Update venue information.
+    Update name, description, phone, or email for a venue you manage.
+
+    Use when the manager wants to change venue details. Only venues the user
+    manages can be updated. Pass only the fields to change. Requires manager role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
@@ -157,7 +167,10 @@ async def get_venue_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get performance metrics for a venue.
+    Get performance metrics for a venue (bookings, revenue, ratings).
+
+    Use when the manager wants a quick overview of how a venue is performing.
+    Requires manager role and access to the venue.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
@@ -189,7 +202,11 @@ async def list_venue_spaces(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List all spaces for a venue.
+    List all bookable spaces (rooms, areas) for a venue you manage.
+
+    Use when the manager needs to see capacity, pricing, or names of spaces
+    (e.g. to create a quick booking or answer a customer question).
+    Requires manager role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
@@ -224,7 +241,10 @@ async def list_venue_services(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List all services for a venue.
+    List all services (e.g. catering, entertainment) offered at a venue you manage.
+
+    Use when the manager needs to see what services are available at the venue.
+    Requires manager role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)

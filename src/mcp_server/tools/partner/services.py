@@ -23,17 +23,21 @@ async def list_services(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List all your partner services.
+    List all services offered by your partner account.
+
+    Use when the partner wants to see their catalog (catering, entertainment,
+    etc.). Requires partner role. Filter by category or active_only; use
+    service_id from results with get_service_details or update_service.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
         active_only: Only show active services (default: False)
-        category: Filter by service category
-        page: Page number for pagination
-        page_size: Number of results per page
+        category: Filter by service category (optional)
+        page: Page number for pagination (optional)
+        page_size: Number of results per page (optional)
 
     Returns:
-        List of your services
+        List of your services (id, name, price, category)
 
     Raises:
         PermissionError: If user doesn't have partner role
@@ -71,14 +75,18 @@ async def get_service_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed information about a service.
+    Get detailed information about one of your services by ID.
+
+    Use when the partner needs full service details before editing or
+    answering a quote. Requires partner role. Context: service_id from
+    list_services.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        service_id: The service ID
+        service_id: The service ID (from list_services)
 
     Returns:
-        Detailed service information
+        Detailed service information (name, description, price, category, etc.)
 
     Raises:
         PermissionError: If user doesn't have partner role
@@ -111,13 +119,17 @@ async def create_service(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Create a new service.
+    Create a new service for your partner catalog (e.g. catering, DJ).
+
+    Use when the partner wants to add an offer. Requires partner role.
+    name and description are required; price in euros (non-negative).
+    is_active=True (default) makes it visible immediately.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        name: Service name
-        description: Service description
-        price: Service price in euros
+        name: Service name (required)
+        description: Service description (required)
+        price: Service price in euros (required; must be >= 0)
         category: Service category (optional)
         duration_minutes: Service duration in minutes (optional)
         is_active: Whether service is immediately active (default: True)
@@ -179,14 +191,18 @@ async def update_service(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Update an existing service.
+    Update an existing service (name, description, price, category, etc.).
+
+    Use when the partner wants to change service details. Requires partner
+    role. Context: service_id from list_services. Pass only the fields to
+    update; at least one optional field is required.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        service_id: The service ID to update
+        service_id: The service ID to update (from list_services)
         name: New service name (optional)
         description: New service description (optional)
-        price: New price in euros (optional)
+        price: New price in euros (optional; must be >= 0)
         category: New category (optional)
         duration_minutes: New duration in minutes (optional)
         is_active: New active status (optional)
@@ -252,11 +268,15 @@ async def delete_service(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Delete a service.
+    Delete a service from your partner catalog.
+
+    Use when the partner wants to remove an offer. Requires partner role.
+    Must call with confirm=True to execute; first call may return a
+    confirmation prompt. service_id from list_services.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        service_id: The service ID to delete
+        service_id: The service ID to delete (from list_services)
         confirm: Must be True to confirm deletion
 
     Returns:
