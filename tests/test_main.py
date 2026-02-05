@@ -130,13 +130,15 @@ class TestToolRegistration:
             assert tool in tools, f"Expected tool '{tool}' to be registered"
 
     def test_manager_venue_tools_registered(self):
-        """Test manager venue tools are registered."""
+        """Test manager venue tools are registered (with role-prefixed names for duplicates)."""
         from mcp_server.main import mcp
 
         tools = mcp._tool_manager._tools
         expected_tools = [
             "list_my_venues",
+            "manager_get_venue_details",
             "update_venue",
+            "manager_get_venue_statistics",
             "list_venue_spaces",
             "list_venue_services",
         ]
@@ -144,11 +146,13 @@ class TestToolRegistration:
             assert tool in tools, f"Expected tool '{tool}' to be registered"
 
     def test_manager_booking_tools_registered(self):
-        """Test manager booking tools are registered."""
+        """Test manager booking tools are registered (with role-prefixed names for duplicates)."""
         from mcp_server.main import mcp
 
         tools = mcp._tool_manager._tools
         expected_tools = [
+            "manager_list_bookings",
+            "manager_get_booking_details",
             "update_booking_status",
             "create_quick_booking",
             "search_bookings",
@@ -184,25 +188,28 @@ class TestToolRegistration:
             assert tool in tools, f"Expected tool '{tool}' to be registered"
 
     def test_manager_notification_tools_registered(self):
-        """Test manager notification tools are registered."""
+        """Test manager notification tools are registered (with role-prefixed names)."""
         from mcp_server.main import mcp
 
         tools = mcp._tool_manager._tools
         expected_tools = [
-            "list_notifications",
-            "mark_notification_read",
+            "manager_list_notifications",
+            "manager_mark_notification_read",
         ]
         for tool in expected_tools:
             assert tool in tools, f"Expected tool '{tool}' to be registered"
 
     def test_partner_quote_tools_registered(self):
-        """Test partner quote request tools are registered."""
+        """Test partner quote request tools are registered (with role-prefixed names for duplicates)."""
         from mcp_server.main import mcp
 
         tools = mcp._tool_manager._tools
         expected_tools = [
+            "partner_list_quote_requests",
+            "partner_get_quote_request_details",
             "accept_quote_request",
             "reject_quote_request",
+            "partner_get_quote_request_statistics",
         ]
         for tool in expected_tools:
             assert tool in tools, f"Expected tool '{tool}' to be registered"
@@ -223,12 +230,14 @@ class TestToolRegistration:
             assert tool in tools, f"Expected tool '{tool}' to be registered"
 
     def test_customer_venue_tools_registered(self):
-        """Test customer venue discovery tools are registered."""
+        """Test customer venue discovery tools are registered (with role-prefixed names for duplicates)."""
         from mcp_server.main import mcp
 
         tools = mcp._tool_manager._tools
         expected_tools = [
+            "customer_search_venues",
             "filter_venues",
+            "customer_get_venue_details",
             "get_venue_recommendations",
         ]
         for tool in expected_tools:
@@ -249,12 +258,13 @@ class TestToolRegistration:
             assert tool in tools, f"Expected tool '{tool}' to be registered"
 
     def test_customer_booking_tools_registered(self):
-        """Test customer booking tools are registered."""
+        """Test customer booking tools are registered (with role-prefixed names for duplicates)."""
         from mcp_server.main import mcp
 
         tools = mcp._tool_manager._tools
         expected_tools = [
             "list_my_bookings",
+            "customer_get_booking_details",
             "cancel_booking",
             "get_booking_history",
             "get_booking_reminders",

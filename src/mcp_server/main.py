@@ -74,18 +74,18 @@ mcp.tool()(quotes.list_quote_requests)
 mcp.tool()(quotes.get_quote_request_details)
 mcp.tool()(quotes.get_quote_request_statistics)
 
-# Register manager tools
+# Register manager tools (use unique names for tools that exist in other roles)
 # Manager Venue Tools
 mcp.tool()(manager_venues.list_my_venues)
-mcp.tool()(manager_venues.get_venue_details)
+mcp.tool(name="manager_get_venue_details")(manager_venues.get_venue_details)
 mcp.tool()(manager_venues.update_venue)
-mcp.tool()(manager_venues.get_venue_statistics)
+mcp.tool(name="manager_get_venue_statistics")(manager_venues.get_venue_statistics)
 mcp.tool()(manager_venues.list_venue_spaces)
 mcp.tool()(manager_venues.list_venue_services)
 
 # Manager Booking Tools
-mcp.tool()(manager_bookings.list_bookings)
-mcp.tool()(manager_bookings.get_booking_details)
+mcp.tool(name="manager_list_bookings")(manager_bookings.list_bookings)
+mcp.tool(name="manager_get_booking_details")(manager_bookings.get_booking_details)
 mcp.tool()(manager_bookings.update_booking_status)
 mcp.tool()(manager_bookings.create_quick_booking)
 mcp.tool()(manager_bookings.search_bookings)
@@ -102,16 +102,16 @@ mcp.tool()(manager_revenue.get_statistics)
 mcp.tool()(manager_revenue.analyze_venue_performance)
 
 # Manager Notification Tools
-mcp.tool()(manager_notifications.list_notifications)
-mcp.tool()(manager_notifications.mark_notification_read)
+mcp.tool(name="manager_list_notifications")(manager_notifications.list_notifications)
+mcp.tool(name="manager_mark_notification_read")(manager_notifications.mark_notification_read)
 
-# Register partner tools
+# Register partner tools (use unique names for tools that exist in other roles)
 # Partner Quote Request Management Tools
-mcp.tool()(partner_quotes.list_quote_requests)
-mcp.tool()(partner_quotes.get_quote_request_details)
+mcp.tool(name="partner_list_quote_requests")(partner_quotes.list_quote_requests)
+mcp.tool(name="partner_get_quote_request_details")(partner_quotes.get_quote_request_details)
 mcp.tool()(partner_quotes.accept_quote_request)
 mcp.tool()(partner_quotes.reject_quote_request)
-mcp.tool()(partner_quotes.get_quote_request_statistics)
+mcp.tool(name="partner_get_quote_request_statistics")(partner_quotes.get_quote_request_statistics)
 
 # Partner Service Management Tools
 mcp.tool()(partner_services.list_services)
@@ -121,14 +121,14 @@ mcp.tool()(partner_services.update_service)
 mcp.tool()(partner_services.delete_service)
 
 # Partner Notification Tools
-mcp.tool()(partner_notifications.list_notifications)
-mcp.tool()(partner_notifications.mark_notification_read)
+mcp.tool(name="partner_list_notifications")(partner_notifications.list_notifications)
+mcp.tool(name="partner_mark_notification_read")(partner_notifications.mark_notification_read)
 
-# Register customer tools
+# Register customer tools (use unique names for tools that exist in other roles)
 # Customer Venue Discovery Tools
-mcp.tool()(customer_venues.search_venues)
+mcp.tool(name="customer_search_venues")(customer_venues.search_venues)
 mcp.tool()(customer_venues.filter_venues)
-mcp.tool()(customer_venues.get_venue_details)
+mcp.tool(name="customer_get_venue_details")(customer_venues.get_venue_details)
 mcp.tool()(customer_venues.get_venue_recommendations)
 
 # Customer Availability Checking Tools
@@ -139,7 +139,7 @@ mcp.tool()(customer_availability.check_multiple_venues_availability)
 
 # Customer Booking Management Tools
 mcp.tool()(customer_bookings.list_my_bookings)
-mcp.tool()(customer_bookings.get_booking_details)
+mcp.tool(name="customer_get_booking_details")(customer_bookings.get_booking_details)
 mcp.tool()(customer_bookings.cancel_booking)
 mcp.tool()(customer_bookings.get_booking_history)
 mcp.tool()(customer_bookings.get_booking_reminders)
