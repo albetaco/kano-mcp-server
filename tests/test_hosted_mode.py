@@ -14,9 +14,9 @@ from mcp_server.config import settings
 from mcp_server.utils.cache import get_profile_cache
 
 # FastMCP's lifespan starts an in-memory task worker that stays bound to the
-# event loop it first ran in. One loop for the whole module lets every test
-# start and stop the server.
-one_event_loop = pytest.mark.asyncio(scope="module")
+# event loop it first ran in. One loop for the whole test session lets every
+# test that starts the server do so, in this file and in others.
+one_event_loop = pytest.mark.asyncio(scope="session")
 
 JSON_HEADERS = {
     "content-type": "application/json",

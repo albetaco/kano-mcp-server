@@ -4,7 +4,8 @@ import logging
 from typing import Optional
 
 from fastmcp import FastMCP
-from fastmcp.server.auth import TokenVerifier
+from fastmcp.server.auth import AuthProvider, RemoteAuthProvider
+from pydantic import AnyHttpUrl
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -42,19 +43,51 @@ init_observability()
 GRACEFUL_SHUTDOWN_SECONDS = 10
 
 
-def build_auth() -> Optional[TokenVerifier]:
+def build_auth() -> Optional[AuthProvider]:
     """
     Choose how requests are authenticated.
 
+    A stdio server has no HTTP requests: it serves one local user.
+
     A hosted server checks the bearer token of every request with the Mobile
-    API. A stdio server has no HTTP requests: it serves one local user.
+    API. With KANOPARTY_OAUTH_ISSUER set it also tells MCP clients where
+    users sign in: it publishes the protected resource metadata, and a 401
+    points to that document.
 
     Returns:
-        Token verifier for hosted mode, None for stdio mode
+        None for stdio mode, otherwise the token check, with the sign-in
+        metadata around it when OAuth sign-in is configured
+
+    Raises:
+        ValueError: If OAuth sign-in is only half configured. The server
+            would offer a sign-in that cannot finish.
     """
-    if settings.is_hosted:
-        return MobileAPITokenVerifier()
-    return None
+    if not settings.is_hosted:
+        return None
+
+    verifier = MobileAPITokenVerifier()
+    if not settings.oauth_issuer:
+        return verifier
+
+    missing = [
+        name
+        for name, value in (
+            ("KANOPARTY_PUBLIC_URL", settings.public_url),
+            ("KANOPARTY_EXCHANGE_TOKEN", settings.exchange_token),
+        )
+        if not value
+    ]
+    if missing:
+        raise ValueError(
+            f"KANOPARTY_OAUTH_ISSUER is set, so {' and '.join(missing)} must be set too."
+        )
+
+    return RemoteAuthProvider(
+        token_verifier=verifier,
+        authorization_servers=[AnyHttpUrl(settings.oauth_issuer)],
+        base_url=settings.public_url,
+        resource_name=settings.server_name,
+    )
 
 
 # Initialize FastMCP server

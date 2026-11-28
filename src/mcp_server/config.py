@@ -43,6 +43,20 @@ class Settings(BaseSettings):
         description="Path of the MCP endpoint on the hosted service",
     )
 
+    # OAuth sign-in (hosted mode only). All three are needed together.
+    public_url: Optional[str] = Field(
+        default=None,
+        description="Public base URL of the hosted server, e.g. https://mcp.kanoparty.gr",
+    )
+    oauth_issuer: Optional[str] = Field(
+        default=None,
+        description="Issuer URL of the OAuth authorization server. Set it to offer OAuth sign-in",
+    )
+    exchange_token: Optional[str] = Field(
+        default=None,
+        description="This server's own service token for the token exchange. A secret",
+    )
+
     # API Configuration
     api_base_url: str = Field(
         default="https://www.kanoparty.gr/api/v1/mobile",
@@ -167,6 +181,13 @@ class Settings(BaseSettings):
     def api_url(self) -> str:
         """Get full API base URL."""
         return self.api_base_url.rstrip("/")
+
+    @property
+    def resource_url(self) -> Optional[str]:
+        """The URL of the MCP endpoint, which OAuth tokens for this server are bound to."""
+        if not self.public_url:
+            return None
+        return f"{self.public_url.rstrip('/')}{self.http_path}"
 
     @property
     def is_hosted(self) -> bool:

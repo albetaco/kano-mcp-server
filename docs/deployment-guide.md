@@ -154,6 +154,29 @@ Two rules for the environment of a hosted server:
 - Do not set `KANOPARTY_ACCESS_TOKEN`. A hosted server ignores it.
 - Do not give the server Django's `SECRET_KEY`, in `KANOPARTY_JWT_SECRET_KEY` or anywhere else. That key signs tokens for every user.
 
+### OAuth sign-in
+
+Set the three variables below to let users sign in from an MCP client such as Claude or ChatGPT. Without them the server accepts tokens that a caller already has and offers no sign-in.
+
+| Variable                   | Description                                                             |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `KANOPARTY_PUBLIC_URL`     | The address clients use for this server, for example `https://mcp.kanoparty.gr` |
+| `KANOPARTY_OAUTH_ISSUER`   | The issuer URL of the authorization server, for example `https://www.kanoparty.gr/o` |
+| `KANOPARTY_EXCHANGE_TOKEN` | This server's own service token for the token exchange. A secret        |
+
+The server stops at startup if `KANOPARTY_OAUTH_ISSUER` is set and one of the other two is missing.
+
+What the server then does:
+
+1. It answers a request without a token with 401 and a `WWW-Authenticate` header that names `/.well-known/oauth-protected-resource/mcp`. That document names the authorization server. An MCP client starts the sign-in from there.
+2. The client comes back with an OAuth access token that the authorization server issued for this server.
+3. The server sends that token to the Mobile API (`auth/mcp/exchange/`) with its own credential and the address the token must be bound to. It gets a short-lived Mobile API token of the same user.
+4. Tool calls use the exchanged token. The client's token is never sent to the Mobile API.
+
+The server keeps an exchanged token in memory until shortly before it expires. After a user's grant is revoked, tool calls stop when that token expires.
+
+A service token (`kpst_...`) is not exchanged and works as before. A Mobile API token that a staff user pasted into a client also still works: the exchange does not know it, and the profile check accepts it.
+
 ### Behind a load balancer
 
 - The server keeps no session. Run two or more tasks without sticky sessions.
