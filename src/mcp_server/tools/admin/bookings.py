@@ -29,24 +29,33 @@ async def list_bookings(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List all platform bookings with optional date, status, venue, and customer filters.
+    List bookings, newest first, with optional filters.
 
-    Use when the admin needs to see bookings across the platform, audit by
-    date range, or find bookings for a specific venue or customer. Requires
-    admin role. Dates: ISO (YYYY-MM-DD) or natural language (e.g. "last month").
+    Use when the admin wants to see bookings across the platform or find
+    them by event date, status, venue or customer. Each line shows the
+    booking id that get_booking_details takes. Requires admin role. A
+    service token needs the admin:pii scope to use customer_email.
+
+    A booking has two statuses. The status is prebooked, confirmed,
+    requested_cancellation or cancelled. The workflow status adds steps such
+    as rejected and capture_failed. A rejected booking has the status
+    prebooked.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        start_date: Filter bookings from this date (ISO or natural language e.g. "2025-01-01")
-        end_date: Filter bookings until this date (ISO or natural language)
-        status: Filter by booking status (e.g. confirmed, cancelled)
-        venue_slug: Filter by venue slug (from list_venues)
-        customer_email: Filter by customer email
-        page: Page number for pagination (optional)
-        page_size: Number of results per page (optional)
+        start_date: Event date from (YYYY-MM-DD, or "today", "yesterday", "last week", "last month")
+        end_date: Event date until, in the same forms
+        status: One of prebooked, confirmed, requested_cancellation,
+            cancelled, pending_approval, approved_awaiting_payment, rejected,
+            proposals_sent, capture_failed
+        venue_slug: Venue slug (from list_venues)
+        customer_email: Exact email of the customer
+        page: Page number, starting at 1
+        page_size: Results per page (30 by default, 100 at most)
 
     Returns:
-        List of bookings with basic information
+        Bookings with event date, venue, status, price, guests and id, and
+        the total count
 
     Raises:
         PermissionError: If user doesn't have admin role
@@ -99,18 +108,20 @@ async def get_booking_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed information about any booking by ID (admin view).
+    Get one booking by id.
 
-    Use when the admin needs full booking details including customer, venue,
-    and payment. Requires admin role. Context: booking_id from list_bookings
-    (UUID format).
+    Use when the admin needs a booking's venue, time, guests, customer,
+    price, commission, fee, deposit payment and the times it was confirmed,
+    rejected or cancelled. Take the id from list_bookings. Requires admin
+    role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        booking_id: Booking ID (UUID, from list_bookings or reports)
+        booking_id: Booking id (UUID from list_bookings)
 
     Returns:
-        Detailed booking information including payment information
+        Booking details. The customer, the title and the notes read "***"
+        when the caller may not see personal data
 
     Raises:
         NotFoundError: If booking is not found
@@ -146,19 +157,23 @@ async def get_booking_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get platform-wide booking trends and statistics over a date range.
+    Get booking figures for a date range.
 
-    Use when the admin wants aggregate booking metrics (counts, trends) for
-    a period. Requires admin role. Dates: ISO or natural language
-    (e.g. "last quarter").
+    Use when the admin wants counts and money for a period: bookings that
+    are not cancelled, confirmed and cancelled bookings, booking value,
+    commission and fees, bookings made in the period, and bookings that wait
+    for approval or payment, were rejected, or whose deposit capture failed.
+    Booking value is what customers pay; commission and fees are the
+    platform's share. Bookings count by event date. Without dates the range
+    is this year so far. Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        start_date: Start date for statistics (ISO YYYY-MM-DD or natural language)
-        end_date: End date for statistics (ISO or natural language)
+        start_date: First day (YYYY-MM-DD, or "today", "yesterday", "last week", "last month")
+        end_date: Last day, in the same forms
 
     Returns:
-        Booking statistics summary
+        Booking figures
 
     Raises:
         PermissionError: If user doesn't have admin role

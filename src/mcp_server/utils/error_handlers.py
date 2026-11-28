@@ -8,7 +8,14 @@ from enum import Enum
 from functools import wraps
 from typing import Any, Callable, Dict, List, Optional, TypeVar
 
-from mcp_server.api.client import APIError, AuthenticationError, NotFoundError, PermissionError
+from mcp_server.api.client import (
+    PERMISSION_DENIED_MESSAGE,
+    APIError,
+    AuthenticationError,
+    InvalidRequestError,
+    NotFoundError,
+    PermissionError,
+)
 from mcp_server.utils.validators import ValidationError, ValidationResult
 
 logger = logging.getLogger(__name__)
@@ -225,7 +232,18 @@ def format_error_message(error: Exception) -> str:
         return ERROR_MESSAGES[ErrorCode.AUTH_INVALID].format()
 
     if isinstance(error, PermissionError):
+        # The API's reason, when it gave one, tells the user what is missing.
+        if error_str and error_str != PERMISSION_DENIED_MESSAGE:
+            return create_error(ErrorCode.PERMISSION_DENIED, message=error_str).format()
         return ERROR_MESSAGES[ErrorCode.PERMISSION_DENIED].format()
+
+    if isinstance(error, InvalidRequestError):
+        # The API names the parameter and the values it takes.
+        return create_error(
+            ErrorCode.INVALID_INPUT,
+            message=error_str,
+            suggestion="Change the value and call the tool again.",
+        ).format()
 
     if isinstance(error, NotFoundError):
         return create_error(

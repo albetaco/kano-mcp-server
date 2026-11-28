@@ -27,22 +27,23 @@ async def list_venues(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List all venues on the platform with optional filters.
+    List venues by name, with optional filters.
 
-    Use when the admin needs to see every venue, find venues by name/location,
-    or filter by manager email. Requires admin role. Context: no prior data
-    needed; use get_venue_details with a venue_slug from results for details.
+    Use when the admin wants to browse venues or find them by name, address
+    or manager. Deleted venues are not listed; inactive ones are. Each line
+    shows the slug that get_venue_details takes. Requires admin role. A
+    service token needs the admin:pii scope to use manager_email.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        search: Search term (venue name)
-        location: Filter by location (city, area)
-        manager_email: Filter by manager email address
-        page: Page number for pagination (optional)
-        page_size: Number of results per page (optional)
+        search: Part of a venue name or address
+        location: Part of an address, for example a city
+        manager_email: Email of a user; lists the venues that user manages
+        page: Page number, starting at 1
+        page_size: Results per page (30 by default, 100 at most)
 
     Returns:
-        List of venues with basic information (name, slug, location)
+        Venues with name, slug, address and state, and the total count
 
     Raises:
         PermissionError: If user doesn't have admin role
@@ -88,18 +89,20 @@ async def get_venue_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed information about any venue by slug (admin view).
+    Get one venue by slug.
 
-    Use when the admin needs full venue data: spaces, services, bookings,
-    revenue. Requires admin role. Context: venue_slug from list_venues or
-    search_venues (e.g. "sunset-hall").
+    Use when the admin needs a venue's address, state (active, registered),
+    contact phone, website, spaces and number of bookings. Take the slug
+    from list_venues or search_venues. For booking figures use
+    get_venue_statistics. Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Venue slug identifier (URL-friendly, e.g. from list_venues)
+        venue_slug: Venue slug, for example "party-palace"
 
     Returns:
-        Detailed venue information including spaces, services, bookings, revenue
+        Venue details. The phone reads "***" when the caller may not see
+        personal data
 
     Raises:
         NotFoundError: If venue is not found
@@ -131,17 +134,23 @@ async def get_venue_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get venue performance metrics for one venue or platform-wide.
+    Get booking figures for one venue, or venue counts for the platform.
 
-    Use when the admin wants performance stats: omit venue_slug for
-    platform-wide metrics, or pass a slug for a single venue. Requires admin role.
+    With a venue_slug: bookings, booking value, commission, fees and quote
+    requests of that venue for this year so far. Booking value is what
+    customers pay; commission and fees are the platform's share.
+
+    Without a venue_slug: how many venues exist, are active, are registered,
+    are new this year and had a booking this year.
+
+    Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        venue_slug: Optional venue slug; if omitted, returns platform-wide statistics
+        venue_slug: Optional venue slug (from list_venues)
 
     Returns:
-        Venue performance metrics (bookings, revenue, etc.)
+        Figures for the venue, or venue counts for the platform
 
     Raises:
         PermissionError: If user doesn't have admin role
@@ -176,18 +185,19 @@ async def search_venues(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Search venues by name, location, or manager (natural language).
+    Search venues with a free-text query.
 
-    Use when the admin describes what they want in free text (e.g. "venues in
-    Athens managed by john@example.com"). Delegates to list_venues with parsed
-    filters. Requires admin role.
+    Use when the admin describes venues in words, for example "venues in
+    Athens" or "Party Palace". The query is split into a location and name
+    words, and list_venues does the search. To filter by manager, call
+    list_venues with manager_email instead. Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        query: Search query—natural language (e.g. "Athens", "kids party venue")
+        query: Free text, for example "venues in Athens"
 
     Returns:
-        List of matching venues
+        Matching venues with name, slug, address and state
 
     Raises:
         PermissionError: If user doesn't have admin role
