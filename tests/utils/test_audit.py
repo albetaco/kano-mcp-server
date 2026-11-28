@@ -1,5 +1,6 @@
 """Tests for audit logging (PII-safe actor hint and structured events)."""
 
+import logging
 from unittest.mock import patch
 
 from mcp_server.utils.audit import audit_log
@@ -203,3 +204,34 @@ class TestAuditLogPayload:
             audit_log(action="test", resource_type="x")
             mock_log.info.assert_called_once()
             assert mock_log.info.call_args[0][0].startswith("audit:")
+
+
+class TestAuditActorId:
+    """An audit entry names the caller by id, never by email or name."""
+
+    def test_entry_carries_the_user_id(self, caplog):
+        """The id from the caller's profile is logged as actor_id."""
+        profile = {"user": {"id": "user-uuid-1", "email": "manager@example.com"}, "roles": {}}
+
+        with caplog.at_level(logging.INFO, logger="mcp_server.audit"):
+            audit_log("booking.cancel", "booking", user_profile=profile)
+
+        record = caplog.records[-1]
+        assert record.actor_id == "user-uuid-1"
+        assert "manager@example.com" not in str(record.__dict__)
+
+    def test_entry_carries_the_service_token_id(self, caplog):
+        """A service token is named by its token id."""
+        profile = {"user": {"id": "service-token:42"}, "roles": {"is_admin": True}}
+
+        with caplog.at_level(logging.INFO, logger="mcp_server.audit"):
+            audit_log("user.list", "user", user_profile=profile)
+
+        assert caplog.records[-1].actor_id == "service-token:42"
+
+    def test_entry_without_a_profile_has_no_actor_id(self, caplog):
+        """Without a profile there is no id to log."""
+        with caplog.at_level(logging.INFO, logger="mcp_server.audit"):
+            audit_log("health.check", "server")
+
+        assert not hasattr(caplog.records[-1], "actor_id")

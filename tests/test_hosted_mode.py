@@ -1,7 +1,7 @@
 """Tests for the hosted HTTP mode: one server, many callers, each with a token."""
 
 from contextlib import asynccontextmanager
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import httpx
 import pytest
@@ -9,6 +9,7 @@ import pytest
 from mcp_server import main
 from mcp_server.api.client import APIError, APIResponse, AuthenticationError, BaseAPIClient
 from mcp_server.auth.verifier import MobileAPITokenVerifier
+from mcp_server.auth.visibility import RoleToolFilter
 from mcp_server.config import settings
 from mcp_server.utils.cache import get_profile_cache
 
@@ -27,6 +28,15 @@ PROFILES = {
         "roles": {"is_manager": True, "manager_venues": ["party-palace"]},
     },
     "customer-token": {"user": {"id": "customer-1"}, "roles": {}},
+    "partner-token": {
+        "user": {"id": "partner-1"},
+        "roles": {"is_partner": True, "partner_slug": "cakes"},
+    },
+    "admin-service-token": {
+        "user": {"id": "service-token:1"},
+        "roles": {"is_admin": True, "is_manager": False, "is_partner": False},
+        "auth": {"kind": "service_token", "scopes": ["admin:read"]},
+    },
 }
 
 
@@ -274,3 +284,98 @@ class TestRunMode:
         assert kwargs["stateless_http"] is True
         assert kwargs["json_response"] is True
         assert kwargs["uvicorn_config"]["timeout_graceful_shutdown"] == 10
+
+
+@one_event_loop
+class TestToolListByRole:
+    """A caller is shown the tools of its own roles and no others."""
+
+    @staticmethod
+    async def tool_names(client, token):
+        response = await client.post("/mcp", headers=bearer(token), json=rpc("tools/list"))
+        assert response.status_code == 200
+        return {tool["name"] for tool in response.json()["result"]["tools"]}
+
+    async def test_manager_sees_manager_tools_only(self, hosted):
+        """A manager is not shown admin, partner or customer tools."""
+        async with hosted() as client:
+            names = await self.tool_names(client, "manager-token")
+
+            assert {"list_my_venues", "update_booking_status"} <= names
+            assert "list_users" not in names
+            assert "accept_quote_request" not in names
+            assert "cancel_booking" not in names
+
+    async def test_admin_service_token_sees_admin_tools_only(self, hosted):
+        """A token whose only role is admin is shown admin tools and nothing that writes."""
+        async with hosted() as client:
+            names = await self.tool_names(client, "admin-service-token")
+
+            assert {"list_users", "get_platform_statistics", "list_bookings"} <= names
+            assert "list_my_venues" not in names
+            assert "update_booking_status" not in names
+            assert "create_service" not in names
+            assert "cancel_booking" not in names
+
+    async def test_partner_sees_partner_tools_only(self, hosted):
+        """A partner is shown the quote and service tools."""
+        async with hosted() as client:
+            names = await self.tool_names(client, "partner-token")
+
+            assert {"accept_quote_request", "list_services"} <= names
+            assert "list_my_venues" not in names
+            assert "list_users" not in names
+
+    async def test_customer_sees_customer_tools_only(self, hosted):
+        """A user without a special role is shown the customer tools."""
+        async with hosted() as client:
+            names = await self.tool_names(client, "customer-token")
+
+            assert {"customer_search_venues", "list_my_bookings"} <= names
+            assert "list_my_venues" not in names
+            assert "list_users" not in names
+
+    async def test_every_caller_sees_the_health_check(self, hosted):
+        """The health check tool belongs to no role and is always listed."""
+        async with hosted() as client:
+            for token in PROFILES:
+                assert "health_check" in await self.tool_names(client, token)
+
+    async def test_hidden_tool_cannot_be_called(self, hosted, mobile_api):
+        """A tool that is not listed for a caller is refused when called by name."""
+        async with hosted() as client:
+            response = await client.post(
+                "/mcp",
+                headers=bearer("manager-token"),
+                json=rpc("tools/call", {"name": "list_users", "arguments": {}}),
+            )
+
+            assert response.json()["result"]["isError"] is True
+            assert ("manager-token", "GET", "/admin/users/") not in mobile_api["calls"]
+
+
+class TestToolTags:
+    """Every tool states which role it is for."""
+
+    def test_every_tool_has_exactly_one_audience(self):
+        """A tool without an audience tag would be hidden from everyone on a hosted server."""
+        audiences = {"admin", "manager", "partner", "customer", "public"}
+
+        for name, tool in main.mcp._tool_manager._tools.items():
+            assert len(tool.tags & audiences) == 1, f"{name} has tags {tool.tags}"
+
+
+class TestStdioToolList:
+    """The stdio transport keeps its behaviour."""
+
+    async def test_stdio_server_lists_every_tool(self, monkeypatch):
+        """A local stdio server serves one user and lists all tools, as before."""
+        monkeypatch.setattr(settings, "transport", "stdio")
+        tools = list(main.mcp._tool_manager._tools.values())
+
+        async def call_next(context):
+            return tools
+
+        listed = await RoleToolFilter().on_list_tools(MagicMock(), call_next)
+
+        assert listed == tools
