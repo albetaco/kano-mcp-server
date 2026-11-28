@@ -10,6 +10,7 @@ from mcp_server.api.client import (
     APIResponse,
     AuthenticationError,
     BaseAPIClient,
+    InvalidRequestError,
     NotFoundError,
     PermissionError,
 )
@@ -230,17 +231,46 @@ class TestBaseAPIClientErrorHandling:
         await client.close()
 
     @pytest.mark.asyncio
-    async def test_handle_error_400(self):
-        """Test error handling for 400."""
+    async def test_handle_error_400_keeps_the_api_message(self):
+        """A 400 with a message raises that message, which says what to change."""
         client = BaseAPIClient()
         response = MagicMock()
         response.status_code = 400
         response.url = "https://api.example.com/test"
-        response.json.return_value = {"errors": [{"message": "Bad request"}]}
+        response.json.return_value = {"errors": [{"message": "Invalid status."}]}
+
+        with pytest.raises(InvalidRequestError) as exc_info:
+            client._handle_error(response)
+        assert str(exc_info.value) == "Invalid status."
+        await client.close()
+
+    async def test_handle_error_400_without_a_message_names_the_status(self):
+        """A 400 in another shape still tells the caller which status came back."""
+        client = BaseAPIClient()
+        response = MagicMock()
+        response.status_code = 400
+        response.url = "https://api.example.com/test"
+        response.json.return_value = {"detail": "Bad request"}
+        response.text = '{"detail": "Bad request"}'
 
         with pytest.raises(APIError) as exc_info:
             client._handle_error(response)
         assert "400" in str(exc_info.value)
+        await client.close()
+
+    async def test_handle_error_403_keeps_the_api_reason(self):
+        """A 403 with a reason raises that reason instead of a fixed sentence."""
+        client = BaseAPIClient()
+        response = MagicMock()
+        response.status_code = 403
+        response.url = "https://api.example.com/test"
+        response.json.return_value = {
+            "errors": [{"message": "Filtering by email needs the admin:pii scope."}]
+        }
+
+        with pytest.raises(PermissionError) as exc_info:
+            client._handle_error(response)
+        assert "admin:pii" in str(exc_info.value)
         await client.close()
 
 

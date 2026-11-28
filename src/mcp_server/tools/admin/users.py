@@ -24,17 +24,20 @@ async def get_user_by_email(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Find a user by email address.
+    Find a user by exact email address.
 
-    Use when the user (admin) needs to look up someone by email—e.g. to check
-    roles, get user ID, or before assigning a venue. Requires admin role.
+    Use when the admin wants to look someone up by email, for example to
+    check their roles or to get the user id for get_user_details. Requires
+    admin role. A service token also needs the admin:pii scope, because the
+    lookup filters on personal data.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        email: User's email address
+        email: The user's email address (exact; letter case is ignored)
 
     Returns:
-        User information including account details, roles, and activity
+        The user's id, name, roles, active state and join date, or a message
+        that no user has this email
 
     Raises:
         ValueError: If email format is invalid
@@ -87,20 +90,23 @@ async def list_users(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List users with optional filters by role or search term.
+    List users, newest first, with optional filters.
 
-    Use when the admin wants to see all users, filter by role (manager, partner,
-    customer), or search by email/name. Requires admin role.
+    Use when the admin wants to browse users or find them by role, email or
+    name. Each line shows the user id that get_user_details takes. Requires
+    admin role. A service token needs the admin:pii scope to use search.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        role: Filter by role (manager, partner, customer)
-        search: Search term (email, name)
-        page: Page number for pagination
-        page_size: Number of results per page
+        role: One of manager, partner, customer. A customer is neither
+            manager, partner nor staff
+        search: Part of an email or a name
+        page: Page number, starting at 1
+        page_size: Results per page (30 by default, 100 at most)
 
     Returns:
-        List of users with basic information
+        Users with email, name, roles, join date and id, and the total count.
+        Email and name read "***" when the caller may not see personal data
 
     Raises:
         PermissionError: If user doesn't have admin role
@@ -151,17 +157,20 @@ async def get_user_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed information about a specific user by ID or email.
+    Get one user by id or email.
 
-    Use when the admin needs full profile, roles, or activity for one user.
-    Accepts either user_id or email. Requires admin role.
+    Use when the admin needs one user's details: roles, phone, last login,
+    the venues they manage, their partner profile and how many bookings and
+    quote requests they have. Take the id from list_users. An email also
+    works and is looked up like get_user_by_email. Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        user_id: User ID or email
+        user_id: User id (UUID from list_users) or email address
 
     Returns:
-        Detailed user information including account details, roles, and activity
+        The user's details. Name, email and phone read "***" when the caller
+        may not see personal data
 
     Raises:
         NotFoundError: If user is not found
@@ -197,16 +206,18 @@ async def get_user_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get platform-wide user statistics (totals, active users, new registrations).
+    Count users in total and by role.
 
-    Use when the admin wants a high-level overview of user counts or growth.
-    Requires admin role.
+    Use when the admin wants user totals: all users, active users, users who
+    joined this year, managers, partners, customers and staff. Roles
+    overlap, so the role counts do not add up to the total. Requires admin
+    role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
 
     Returns:
-        User statistics summary
+        User counts
 
     Raises:
         PermissionError: If user doesn't have admin role

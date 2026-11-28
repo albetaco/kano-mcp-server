@@ -36,6 +36,16 @@ class NotFoundError(APIError):
     pass
 
 
+class InvalidRequestError(APIError):
+    """The API refused a parameter. The message says what to send instead."""
+
+    pass
+
+
+# Message of a 403 when the API gives no reason.
+PERMISSION_DENIED_MESSAGE = "Permission denied. Insufficient permissions."
+
+
 class APIResponse(BaseModel):
     """Standard API response format."""
 
@@ -78,22 +88,56 @@ class BaseAPIClient:
             headers["Authorization"] = f"Bearer {self.access_token}"
         return headers
 
+    @staticmethod
+    def _api_messages(response: httpx.Response) -> str:
+        """
+        Read the messages of an error response.
+
+        The Mobile API puts its errors in a list of {"message": ...} objects.
+        Returns an empty string for a body in any other shape.
+        """
+        try:
+            body = response.json()
+        except Exception:
+            return ""
+        errors = body.get("errors") if isinstance(body, dict) else None
+        if not isinstance(errors, list):
+            return ""
+        messages = [
+            str(error["message"])
+            for error in errors
+            if isinstance(error, dict) and error.get("message")
+        ]
+        return " ".join(messages)
+
     def _handle_error(self, response: httpx.Response) -> None:
-        """Handle HTTP errors and raise appropriate exceptions."""
+        """
+        Handle HTTP errors and raise appropriate exceptions.
+
+        The API's own message is kept where there is one. It tells the caller
+        what to change: which values a filter takes, or which scope a token
+        lacks.
+        """
+        messages = self._api_messages(response)
         if response.status_code == 401:
             raise AuthenticationError("Authentication failed. Invalid or expired token.")
         elif response.status_code == 403:
-            raise PermissionError("Permission denied. Insufficient permissions.")
+            raise PermissionError(messages or PERMISSION_DENIED_MESSAGE)
         elif response.status_code == 404:
             raise NotFoundError(f"Resource not found: {response.url}")
+        elif response.status_code == 400 and messages:
+            raise InvalidRequestError(messages)
         else:
             error_msg = f"API request failed: {response.status_code}"
-            try:
-                error_data = response.json()
-                if "errors" in error_data:
-                    error_msg = f"{error_msg} - {error_data['errors']}"
-            except Exception:
-                error_msg = f"{error_msg} - {response.text[:200]}"
+            if messages:
+                error_msg = f"{error_msg} - {messages}"
+            else:
+                try:
+                    error_data = response.json()
+                    if "errors" in error_data:
+                        error_msg = f"{error_msg} - {error_data['errors']}"
+                except Exception:
+                    error_msg = f"{error_msg} - {response.text[:200]}"
             raise APIError(error_msg)
 
     async def _request(

@@ -21,16 +21,16 @@ async def check_system_health(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Check KanoParty API health status (connectivity and operational state).
+    Check that the KanoParty API answers.
 
-    Use when the admin wants to verify the backend API is up and responding.
-    Requires admin role. No parameters; call after login to confirm API access.
+    Use when the admin wants to know whether the backend is up. Requires
+    admin role. No parameters.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
 
     Returns:
-        System health status information
+        The health status the API reports, or that the check failed and why
 
     Raises:
         PermissionError: If user doesn't have admin role
@@ -58,18 +58,22 @@ async def get_platform_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get platform-wide statistics (users, venues, bookings, revenue) for a date range.
+    Get platform figures for a date range.
 
-    Use when the admin needs a high-level dashboard or report. Requires admin
-    role. Dates: ISO (YYYY-MM-DD) or natural language (e.g. "last month").
+    Use when the admin wants an overview: users, new users, venues,
+    bookings, booking value, commission, fees and quote requests. Booking
+    value is what customers pay, most of which goes to the venues.
+    Commission and fees are the platform's share. The confirmed figures
+    count confirmed bookings only. Bookings count by event date. Without
+    dates the range is this year so far. Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        start_date: Start date for statistics (ISO or natural language)
-        end_date: End date for statistics (ISO or natural language)
+        start_date: First day (YYYY-MM-DD, or "today", "yesterday", "last week", "last month")
+        end_date: Last day, in the same forms
 
     Returns:
-        Platform-wide statistics summary
+        Platform figures
 
     Raises:
         PermissionError: If user doesn't have admin role

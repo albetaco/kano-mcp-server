@@ -28,23 +28,26 @@ async def list_quote_requests(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    List all quote requests on the platform with optional filters.
+    List quote requests, newest first, with optional filters.
 
-    Use when the admin needs to see quote request volume, filter by status or
-    partner, or audit by date. Requires admin role. Dates: ISO or natural
-    language. Get quote_request_id from results to call get_quote_request_details.
+    Use when the admin wants to see quote requests across the platform or
+    find them by status, date or partner. Each line shows the id that
+    get_quote_request_details takes. Requires admin role. A service token
+    needs the admin:pii scope to use partner_email.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        status: Filter by quote request status
-        start_date: Filter requests from this date (ISO or natural language)
-        end_date: Filter requests until this date (ISO or natural language)
-        partner_email: Filter by partner email
-        page: Page number for pagination (optional)
-        page_size: Number of results per page (optional)
+        status: The provider's answer (pending, no_response, accepted,
+            rejected) or the outcome (in_progress, fulfilled, not_fulfilled)
+        start_date: Made from (YYYY-MM-DD, or "today", "yesterday", "last week", "last month")
+        end_date: Made until, in the same forms
+        partner_email: Email of the partner the request was sent to
+        page: Page number, starting at 1
+        page_size: Results per page (30 by default, 100 at most)
 
     Returns:
-        List of quote requests with basic information (id, status, created_at)
+        Quote requests with event date, provider, both statuses, number of
+        quotes and id, and the total count
 
     Raises:
         PermissionError: If user doesn't have admin role
@@ -93,18 +96,21 @@ async def get_quote_request_details(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get detailed information about a specific quote request by ID (admin view).
+    Get one quote request by id.
 
-    Use when the admin needs full quote request details (customer, partner,
-    status). Requires admin role. Context: quote_request_id from
-    list_quote_requests (UUID).
+    Use when the admin needs to know where a quote request went (a venue or
+    a partner), the provider's answer, the outcome, the event date and
+    guests, the customer, and the quotes the provider sent. Take the id from
+    list_quote_requests. Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        quote_request_id: Quote request ID (UUID, from list_quote_requests)
+        quote_request_id: Quote request id (UUID from list_quote_requests)
 
     Returns:
-        Detailed quote request information
+        Quote request details. The customer, the message, the child's age
+        and the text of each quote read "***" when the caller may not see
+        personal data
 
     Raises:
         NotFoundError: If quote request is not found
@@ -140,18 +146,20 @@ async def get_quote_request_statistics(
     user_profile: Dict[str, Any] = None,
 ) -> str:
     """
-    Get quote request trends and statistics over a date range (platform-wide).
+    Get quote request figures for a date range.
 
-    Use when the admin wants aggregate quote metrics (counts, conversion).
-    Requires admin role. Dates: ISO or natural language (e.g. "last month").
+    Use when the admin wants counts for a period: requests made, sent to
+    venues and to partners, by the provider's answer, by outcome, how many
+    were answered, and the average hours until the answer. Without dates
+    the range is this year so far. Requires admin role.
 
     Args:
         ctx: FastMCP context (injected by FastMCP)
-        start_date: Start date for statistics (ISO or natural language)
-        end_date: End date for statistics (ISO or natural language)
+        start_date: First day (YYYY-MM-DD, or "today", "yesterday", "last week", "last month")
+        end_date: Last day, in the same forms
 
     Returns:
-        Quote request statistics summary
+        Quote request figures
 
     Raises:
         PermissionError: If user doesn't have admin role
