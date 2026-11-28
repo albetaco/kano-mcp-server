@@ -364,6 +364,21 @@ class TestBaseAPIClientRetryLogic:
         assert result.data["success"] is True
 
     @pytest.mark.asyncio
+    async def test_request_uses_retry_count_from_settings(self, mock_session):
+        """A plain get() retries as often as KANOPARTY_API_MAX_RETRIES allows."""
+        mock_session.request.side_effect = httpx.TimeoutException("Timeout")
+        client = BaseAPIClient(base_url="https://api.example.com")
+        client.session = mock_session
+
+        with patch("mcp_server.api.client.settings") as mock_settings:
+            mock_settings.api_max_retries = 0
+            mock_settings.api_retry_delay = 0.1
+            with pytest.raises(APIError):
+                await client.get("/test/")
+
+        assert mock_session.request.call_count == 1
+
+    @pytest.mark.asyncio
     async def test_retry_on_request_error(self, mock_session):
         """Test retry on network error."""
         mock_response = MagicMock()
