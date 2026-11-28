@@ -141,9 +141,11 @@ A client sends `Authorization: Bearer <token>` with every request. The server as
 
 | Mobile API answer     | Server answer                         |
 | --------------------- | ------------------------------------- |
-| A profile             | The request runs as that user         |
-| 401 or 403            | 401                                   |
-| An error or no answer | 500, so a good token is not called bad |
+| A profile                  | The request runs as that user          |
+| 401                        | 401                                    |
+| 403, an error or no answer | 500, so a good token is not called bad |
+
+The profile endpoint never answers a bad token with 403. A 403 means that something between the server and the API blocks the request, for example a firewall rule.
 
 The server caches a profile for `KANOPARTY_CACHE_PROFILE_TTL` seconds. After you revoke a token, the server can still list tools for it until the cache entry expires. The token cannot read data in that time, because the Mobile API checks it on every call.
 
