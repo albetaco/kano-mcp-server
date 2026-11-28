@@ -20,7 +20,9 @@ class TestListQuoteRequests:
         self, mock_context, bypass_auth, sample_quote_requests
     ):
         """Test that list_quote_requests returns formatted list."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_quote_requests}))
+        bypass_auth.get = AsyncMock(
+            return_value=MagicMock(data={"quote_requests": sample_quote_requests})
+        )
 
         result = await list_quote_requests(ctx=mock_context)
 
@@ -30,7 +32,7 @@ class TestListQuoteRequests:
     @pytest.mark.asyncio
     async def test_list_quotes_with_status_filter(self, mock_context, bypass_auth):
         """Test filtering quotes by status."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"quote_requests": []}))
 
         await list_quote_requests(ctx=mock_context, status="pending")
 
@@ -40,7 +42,7 @@ class TestListQuoteRequests:
     @pytest.mark.asyncio
     async def test_list_quotes_with_date_filter(self, mock_context, bypass_auth):
         """Test filtering quotes by date range."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"quote_requests": []}))
 
         await list_quote_requests(ctx=mock_context, start_date="2024-01-01", end_date="2024-01-31")
 
@@ -51,9 +53,9 @@ class TestListQuoteRequests:
     @pytest.mark.asyncio
     async def test_list_quotes_with_natural_language_dates(self, mock_context, bypass_auth):
         """Test filtering with natural language dates."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"quote_requests": []}))
 
-        await list_quote_requests(ctx=mock_context, start_date="this week")
+        await list_quote_requests(ctx=mock_context, start_date="last week")
 
         call_args = bypass_auth.get.call_args
         assert "start_date" in call_args[1]["params"]
@@ -61,7 +63,7 @@ class TestListQuoteRequests:
     @pytest.mark.asyncio
     async def test_list_quotes_with_partner_email_filter(self, mock_context, bypass_auth):
         """Test filtering quotes by partner email."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"quote_requests": []}))
 
         await list_quote_requests(ctx=mock_context, partner_email="partner@example.com")
 
@@ -71,7 +73,7 @@ class TestListQuoteRequests:
     @pytest.mark.asyncio
     async def test_list_quotes_with_pagination(self, mock_context, bypass_auth):
         """Test pagination parameters."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"quote_requests": []}))
 
         await list_quote_requests(ctx=mock_context, page=2, page_size=15)
 
@@ -82,7 +84,7 @@ class TestListQuoteRequests:
     @pytest.mark.asyncio
     async def test_list_quotes_empty_result(self, mock_context, bypass_auth):
         """Test empty quote list."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"quote_requests": []}))
 
         result = await list_quote_requests(ctx=mock_context)
 
@@ -111,7 +113,7 @@ class TestGetQuoteRequestDetails:
             "status": "pending",
             "customer": {"email": "customer@example.com"},
         }
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data=quote_data))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"quote_request": quote_data}))
 
         result = await get_quote_request_details(ctx=mock_context, quote_request_id="quote-123")
 

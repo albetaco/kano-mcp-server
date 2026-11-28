@@ -164,22 +164,6 @@ Get platform-wide booking statistics.
 - `end_date` (optional): End date
 - `venue_slug` (optional): Filter by venue
 
-#### `get_payment_transactions`
-View payment transactions.
-
-```
-"Show me payment transactions for today"
-"List failed payments this week"
-```
-
-**Parameters:**
-- `status` (optional): Filter by status (successful, failed, pending, refunded)
-- `start_date` (optional): Start date
-- `end_date` (optional): End date
-- `page` (optional): Page number
-
----
-
 ### System Health & Analytics
 
 #### `check_system_health`
@@ -210,34 +194,6 @@ Get comprehensive platform statistics.
 **Parameters:**
 - `start_date` (optional): Start date
 - `end_date` (optional): End date
-
-#### `get_api_errors`
-View recent API errors for troubleshooting.
-
-```
-"Show me API errors from today"
-"What errors occurred this week?"
-```
-
-**Parameters:**
-- `start_date` (optional): Start date
-- `end_date` (optional): End date
-- `severity` (optional): Filter by severity (error, warning, critical)
-
-#### `generate_platform_report`
-Generate a comprehensive platform report.
-
-```
-"Generate a platform report for last month"
-"Create a weekly performance report"
-```
-
-**Parameters:**
-- `report_type` (optional): Type of report (daily, weekly, monthly)
-- `start_date` (optional): Start date
-- `end_date` (optional): End date
-
----
 
 ### Quote Request Management
 

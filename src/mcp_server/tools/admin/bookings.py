@@ -7,8 +7,9 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
+from mcp_server.tools.admin.rendering import render_booking, render_bookings
 from mcp_server.utils.error_handlers import handle_api_error
-from mcp_server.utils.formatters import format_booking, format_booking_list, format_statistics
+from mcp_server.utils.formatters import format_statistics
 from mcp_server.utils.parsers import parse_date_param
 
 logger = logging.getLogger(__name__)
@@ -67,14 +68,16 @@ async def list_bookings(
         if page_size:
             params["page_size"] = page_size
 
-        # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/bookings/", params=params)
-        bookings = response.data.get("results", response.data.get("bookings", []))
+        bookings = response.data.get("bookings", [])
 
         if not bookings:
             return "No bookings found matching the criteria."
 
-        return format_booking_list(bookings)
+        return render_bookings(response.data)
+    except ValueError as e:
+        # A date the tool could not read. The message says which forms work.
+        return str(e)
     except APIError as e:
         return handle_api_error(
             e,
@@ -116,11 +119,12 @@ async def get_booking_details(
     try:
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get(f"/admin/bookings/{booking_id}/")
-        booking_data = response.data
-
-        return format_booking(booking_data)
+        return render_booking(response.data.get("booking", {}))
     except NotFoundError:
         return f"Booking with ID '{booking_id}' not found."
+    except ValueError as e:
+        # A date the tool could not read. The message says which forms work.
+        return str(e)
     except APIError as e:
         return handle_api_error(
             e,
@@ -166,11 +170,13 @@ async def get_booking_statistics(
         if end_date:
             params["end_date"] = parse_date_param(end_date)
 
-        # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/bookings/statistics/", params=params)
-        stats = response.data
+        stats = response.data.get("statistics", response.data)
 
         return format_statistics(stats)
+    except ValueError as e:
+        # A date the tool could not read. The message says which forms work.
+        return str(e)
     except APIError as e:
         return handle_api_error(
             e,
@@ -182,79 +188,3 @@ async def get_booking_statistics(
     except Exception as e:
         logger.error(f"Unexpected error in get_booking_statistics: {e}")
         return f"An error occurred while fetching booking statistics: {str(e)}"
-
-
-@require_role([UserRoles.ADMIN])
-async def get_payment_transactions(
-    ctx: Context,
-    start_date: Optional[str] = None,
-    end_date: Optional[str] = None,
-    status: Optional[str] = None,
-    page: Optional[int] = None,
-    page_size: Optional[int] = None,
-    api_client: Any = None,
-    user_profile: Dict[str, Any] = None,
-) -> str:
-    """
-    View payment transactions and revenue reports across the platform.
-
-    Use when the admin needs to see payments, reconcile revenue, or filter
-    by status/date. Requires admin role. Dates: ISO or natural language.
-
-    Args:
-        ctx: FastMCP context (injected by FastMCP)
-        start_date: Filter transactions from this date (ISO or natural language)
-        end_date: Filter transactions until this date (ISO or natural language)
-        status: Filter by payment status (e.g. completed, pending, failed)
-        page: Page number for pagination (optional)
-        page_size: Number of results per page (optional)
-
-    Returns:
-        Payment transactions and revenue information
-
-    Raises:
-        PermissionError: If user doesn't have admin role
-    """
-    try:
-        params = {}
-        if start_date:
-            params["start_date"] = parse_date_param(start_date)
-        if end_date:
-            params["end_date"] = parse_date_param(end_date)
-        if status:
-            params["status"] = status
-        if page:
-            params["page"] = page
-        if page_size:
-            params["page_size"] = page_size
-
-        # Note: This endpoint may need to be added to Mobile API
-        response = await api_client.get("/admin/payments/transactions/", params=params)
-        transactions = response.data.get("results", response.data.get("transactions", []))
-
-        if not transactions:
-            return "No payment transactions found matching the criteria."
-
-        # Format transactions
-        lines = []
-        for i, transaction in enumerate(transactions, 1):
-            lines.append(f"{i}. Transaction #{transaction.get('id', 'N/A')}")
-            if "amount" in transaction:
-                lines.append(f"   Amount: {transaction['amount']}")
-            if "status" in transaction:
-                lines.append(f"   Status: {transaction['status']}")
-            if "created_at" in transaction:
-                lines.append(f"   Date: {transaction['created_at']}")
-
-        return "\n".join(lines) if lines else "No transactions found."
-    except APIError as e:
-        return handle_api_error(
-            e,
-            "payment transactions",
-            logger,
-            "Payment transactions endpoint is not available. "
-            "This feature may require new Mobile API endpoints.",
-        )
-    except Exception as e:
-        logger.error(f"Unexpected error in get_payment_transactions: {e}")
-        return f"An error occurred while fetching payment transactions: {str(e)}"

@@ -163,20 +163,6 @@ Get booking statistics.
 
 ---
 
-#### `get_payment_transactions`
-View payment transactions.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `status` | string | No | Filter by status (successful, failed, pending, refunded) |
-| `start_date` | string | No | Start date |
-| `end_date` | string | No | End date |
-| `page` | integer | No | Page number |
-
-**Returns:** List of payment transactions.
-
----
-
 ### System Health & Analytics
 
 #### `check_system_health`
@@ -197,32 +183,6 @@ Get comprehensive platform statistics.
 | `end_date` | string | No | End date |
 
 **Returns:** Platform-wide statistics.
-
----
-
-#### `get_api_errors`
-View recent API errors.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `start_date` | string | No | Start date |
-| `end_date` | string | No | End date |
-| `severity` | string | No | Filter by severity (error, warning, critical) |
-
-**Returns:** List of API errors.
-
----
-
-#### `generate_platform_report`
-Generate platform report.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `report_type` | string | No | Report type (daily, weekly, monthly) |
-| `start_date` | string | No | Start date |
-| `end_date` | string | No | End date |
-
-**Returns:** Comprehensive platform report.
 
 ---
 

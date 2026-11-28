@@ -27,7 +27,7 @@ class TestGetUserByEmail:
             "last_name": "User",
             "roles": {"is_manager": True},
         }
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data=user_data))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"user": user_data}))
 
         result = await get_user_by_email(
             ctx=mock_context,
@@ -80,7 +80,7 @@ class TestListUsers:
     @pytest.mark.asyncio
     async def test_list_users_returns_formatted_list(self, mock_context, bypass_auth, sample_users):
         """Test that list_users returns formatted user list."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_users}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"users": sample_users}))
 
         result = await list_users(ctx=mock_context)
 
@@ -101,7 +101,7 @@ class TestListUsers:
     @pytest.mark.asyncio
     async def test_list_users_with_search(self, mock_context, bypass_auth):
         """Test searching users."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"users": []}))
 
         await list_users(ctx=mock_context, search="john")
 
@@ -111,7 +111,7 @@ class TestListUsers:
     @pytest.mark.asyncio
     async def test_list_users_with_pagination(self, mock_context, bypass_auth):
         """Test pagination parameters are passed correctly."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"users": []}))
 
         await list_users(ctx=mock_context, page=2, page_size=10)
 
@@ -122,7 +122,7 @@ class TestListUsers:
     @pytest.mark.asyncio
     async def test_list_users_empty_result(self, mock_context, bypass_auth):
         """Test empty user list returns appropriate message."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"users": []}))
 
         result = await list_users(ctx=mock_context)
 
@@ -150,7 +150,7 @@ class TestGetUserDetails:
             "first_name": "Test",
             "last_name": "User",
         }
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data=user_data))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"user": user_data}))
 
         result = await get_user_details(ctx=mock_context, user_id="user-123")
 

@@ -398,8 +398,11 @@ def parse_date_param(date_str: Optional[str]) -> Optional[str]:
         date_str: Date string to parse (ISO format or natural language)
 
     Returns:
-        YYYY-MM-DD date string, the original string if it cannot be parsed,
-        or None for an empty value
+        YYYY-MM-DD date string, or None for an empty value
+
+    Raises:
+        ValueError: If the text cannot be read as a date. The message tells
+            the user which forms work, so a tool can return it as its answer.
     """
     if not date_str:
         return None
@@ -407,7 +410,10 @@ def parse_date_param(date_str: Optional[str]) -> Optional[str]:
     parsed_date = parse_date(date_str)
     if parsed_date:
         return parsed_date.date().isoformat()
-    return date_str  # Return original if parsing fails
+    raise ValueError(
+        f"Could not read the date '{date_str}'. Use YYYY-MM-DD, "
+        "or a phrase such as 'today', 'yesterday' or 'last month'."
+    )
 
 
 def parse_price_range(text: str) -> Optional[Dict[str, Optional[float]]]:

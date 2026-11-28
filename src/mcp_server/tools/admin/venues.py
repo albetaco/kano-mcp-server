@@ -7,8 +7,9 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
+from mcp_server.tools.admin.rendering import render_venue, render_venues
 from mcp_server.utils.error_handlers import handle_api_error
-from mcp_server.utils.formatters import format_statistics, format_venue, format_venue_list
+from mcp_server.utils.formatters import format_statistics
 from mcp_server.utils.parsers import parse_search_query
 
 logger = logging.getLogger(__name__)
@@ -59,14 +60,13 @@ async def list_venues(
         if page_size:
             params["page_size"] = page_size
 
-        # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/venues/", params=params)
-        venues = response.data.get("results", response.data.get("venues", []))
+        venues = response.data.get("venues", [])
 
         if not venues:
             return "No venues found matching the criteria."
 
-        return format_venue_list(venues)
+        return render_venues(response.data)
     except APIError as e:
         return handle_api_error(
             e,
@@ -108,9 +108,7 @@ async def get_venue_details(
     try:
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get(f"/admin/venues/{venue_slug}/")
-        venue_data = response.data
-
-        return format_venue(venue_data)
+        return render_venue(response.data.get("venue", {}))
     except NotFoundError:
         return f"Venue with slug '{venue_slug}' not found."
     except APIError as e:
@@ -153,9 +151,8 @@ async def get_venue_statistics(
         if venue_slug:
             endpoint = f"/admin/venues/{venue_slug}/statistics/"
 
-        # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get(endpoint)
-        stats = response.data
+        stats = response.data.get("statistics", response.data)
 
         return format_statistics(stats)
     except APIError as e:
@@ -200,12 +197,21 @@ async def search_venues(
         search_params = parse_search_query(query)
 
         # Use list_venues with parsed parameters
+        # Words such as "venues" describe what is searched, not a venue name.
+        keywords = " ".join(
+            word
+            for word in (search_params.get("keywords") or "").split()
+            if word.lower() not in ("venue", "venues")
+        )
+        location = search_params.get("location")
+        if not keywords and not location:
+            keywords = query
+
+        # The decorator of list_venues provides its own API client and profile.
         return await list_venues(
-            ctx,
-            search=search_params.get("keywords", query),
-            location=search_params.get("location"),
-            api_client=api_client,
-            user_profile=user_profile,
+            ctx=ctx,
+            search=keywords or None,
+            location=location,
         )
     except Exception as e:
         logger.error(f"Unexpected error in search_venues: {e}")
