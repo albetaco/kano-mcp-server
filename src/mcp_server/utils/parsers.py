@@ -387,7 +387,10 @@ def parse_date_range(date_range_str: Optional[str]) -> Optional[Dict[str, dateti
 
 def parse_date_param(date_str: Optional[str]) -> Optional[str]:
     """
-    Parse date string and return ISO format string for API parameters.
+    Parse date string and return a YYYY-MM-DD string for API parameters.
+
+    The Mobile API reads date parameters as YYYY-MM-DD. It rejects a value
+    with a time part, such as 2026-11-28T00:00:00.
 
     This utility function reduces code duplication across admin tools.
 
@@ -395,14 +398,15 @@ def parse_date_param(date_str: Optional[str]) -> Optional[str]:
         date_str: Date string to parse (ISO format or natural language)
 
     Returns:
-        ISO format date string or None if parsing fails
+        YYYY-MM-DD date string, the original string if it cannot be parsed,
+        or None for an empty value
     """
     if not date_str:
         return None
 
     parsed_date = parse_date(date_str)
     if parsed_date:
-        return parsed_date.isoformat()
+        return parsed_date.date().isoformat()
     return date_str  # Return original if parsing fails
 
 
