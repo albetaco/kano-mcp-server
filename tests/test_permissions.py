@@ -734,3 +734,49 @@ class TestProfileCacheIsolation:
         assert await get_user_profile(manager) == manager_profile
         assert await get_user_profile(customer) == customer_profile
         await get_profile_cache().clear()
+
+
+class TestTokenLookupByTransport:
+    """Where the caller's token comes from in each transport."""
+
+    @staticmethod
+    def _settings(hosted):
+        settings = MagicMock()
+        settings.is_hosted = hosted
+        settings.access_token = "settings-token"
+        return settings
+
+    def test_hosted_mode_ignores_environment_token(self, monkeypatch):
+        """A hosted server never acts with a token from its own environment."""
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "env-token")
+        ctx = MagicMock()
+        ctx.get_state.return_value = "state-token"
+
+        with (
+            patch("mcp_server.auth.permissions.settings", self._settings(hosted=True)),
+            patch("mcp_server.auth.permissions.get_access_token", return_value=None),
+        ):
+            assert _extract_token_from_context(ctx) is None
+
+    def test_hosted_mode_uses_the_request_token(self, monkeypatch):
+        """A hosted server acts with the token that came with the request."""
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "env-token")
+        verified = MagicMock(token="request-token")
+
+        with (
+            patch("mcp_server.auth.permissions.settings", self._settings(hosted=True)),
+            patch("mcp_server.auth.permissions.get_access_token", return_value=verified),
+        ):
+            assert _extract_token_from_context(MagicMock()) == "request-token"
+
+    def test_stdio_mode_keeps_the_environment_fallback(self, monkeypatch):
+        """A local stdio server still reads its one token from the environment."""
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "env-token")
+        ctx = MagicMock()
+        ctx.get_state.return_value = None
+
+        with (
+            patch("mcp_server.auth.permissions.settings", self._settings(hosted=False)),
+            patch("mcp_server.auth.permissions.get_access_token", return_value=None),
+        ):
+            assert _extract_token_from_context(ctx) == "env-token"

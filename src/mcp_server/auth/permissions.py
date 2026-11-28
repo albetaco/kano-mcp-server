@@ -7,6 +7,7 @@ from functools import wraps
 from typing import Any, Callable, Dict, List, Optional
 
 from fastmcp import Context
+from fastmcp.server.dependencies import get_access_token
 
 from mcp_server.api.client import APIError, BaseAPIClient
 from mcp_server.config import settings
@@ -117,23 +118,32 @@ def extract_user_roles(profile: Dict[str, Any]) -> List[str]:
 
 def _extract_token_from_context(ctx: Optional[Context]) -> Optional[str]:
     """
-    Extract authentication token from FastMCP context.
+    Find the token to use for the current tool call.
 
-    FastMCP injects Context via dependency injection. The token can be obtained:
-    1. From context state (set by middleware, client, or auth handler)
-    2. From request headers via context (Authorization: Bearer <token>)
-    3. From environment variable fallback (for testing/CLI usage)
+    The token that came with the request wins: FastMCP verifies the bearer
+    token of an HTTP request and exposes it through get_access_token().
 
-    Note: We avoid using FastMCP's get_access_token() directly as it requires
-    an active request context and can fail during decorator initialization.
+    A hosted server stops there. It serves many callers, so it must never act
+    with a token of its own.
+
+    A stdio server serves one local user and falls back to:
+    1. Context state (set by middleware, client, or auth handler)
+    2. The KANOPARTY_ACCESS_TOKEN environment variable
+    3. The access_token setting (loaded from .env)
 
     Args:
         ctx: FastMCP Context object (may be None)
 
     Returns:
-        JWT token string or None
+        Token string or None
     """
-    # Try to get token from context state (primary method)
+    verified = get_access_token()
+    if verified is not None and verified.token:
+        return verified.token
+
+    if settings.is_hosted:
+        return None
+
     if ctx:
         # Check multiple possible state keys where token might be stored
         for key in ("access_token", "token", "auth_token", "bearer_token"):
@@ -148,11 +158,9 @@ def _extract_token_from_context(ctx: Optional[Context]) -> Optional[str]:
             if auth_header.lower().startswith("bearer "):
                 return auth_header[7:]
 
-    # Fallback to environment variable (for testing/CLI usage)
     token = os.getenv("KANOPARTY_ACCESS_TOKEN")
     if token:
         return token
-    # Fallback to settings (loaded from .env by pydantic-settings when Cursor starts the server)
     return settings.access_token
 
 
