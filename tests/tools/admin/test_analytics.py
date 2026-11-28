@@ -76,6 +76,45 @@ class TestGetPlatformStatistics:
         assert isinstance(result, str)
 
     @pytest.mark.asyncio
+    async def test_reads_the_mobile_api_response_shape(self, mock_context, bypass_auth):
+        """The Mobile API wraps the figures in data.statistics, and each figure gets a line."""
+        mobile_api_data = {
+            "statistics": {
+                "total_users": 1200,
+                "new_users": 40,
+                "total_venues": 95,
+                "total_bookings": 85,
+                "confirmed_bookings": 70,
+                "cancelled_bookings": 6,
+                "total_revenue": "15300.00",
+                "average_booking_value": "180.00",
+                "quote_requests_count": 31,
+                "start_date": "2026-11-01",
+                "end_date": "2026-11-28",
+            }
+        }
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data=mobile_api_data))
+
+        result = await get_platform_statistics(ctx=mock_context)
+
+        assert "**Total Bookings:** 85" in result
+        assert "**Total Revenue:** 15300.00" in result
+        assert "**Quote Requests Count:** 31" in result
+        assert "{" not in result
+
+    @pytest.mark.asyncio
+    async def test_dates_are_sent_as_iso_dates(self, mock_context, bypass_auth, sample_statistics):
+        """The Mobile API accepts YYYY-MM-DD and nothing else."""
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data=sample_statistics))
+
+        await get_platform_statistics(
+            ctx=mock_context, start_date="2026-11-01", end_date="2026-11-28"
+        )
+
+        params = bypass_auth.get.call_args[1]["params"]
+        assert params == {"start_date": "2026-11-01", "end_date": "2026-11-28"}
+
+    @pytest.mark.asyncio
     async def test_with_date_range(self, mock_context, bypass_auth, sample_statistics):
         """Test getting statistics with date range."""
         bypass_auth.get = AsyncMock(return_value=MagicMock(data=sample_statistics))
