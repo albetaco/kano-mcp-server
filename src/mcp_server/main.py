@@ -1,9 +1,15 @@
 """FastMCP server entry point."""
 
 import logging
+from typing import Optional
 
 from fastmcp import FastMCP
+from fastmcp.server.auth import TokenVerifier
+from starlette.applications import Starlette
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
+from mcp_server.auth.verifier import MobileAPITokenVerifier
 from mcp_server.config import settings
 from mcp_server.logging_config import setup_logging
 from mcp_server.observability import init_observability, trace_tool
@@ -31,8 +37,38 @@ logger = logging.getLogger(__name__)
 # Optional OpenTelemetry (no-op if disabled or not installed)
 init_observability()
 
+# Seconds a hosted server waits for calls in flight when it is told to stop.
+GRACEFUL_SHUTDOWN_SECONDS = 10
+
+
+def build_auth() -> Optional[TokenVerifier]:
+    """
+    Choose how requests are authenticated.
+
+    A hosted server checks the bearer token of every request with the Mobile
+    API. A stdio server has no HTTP requests: it serves one local user.
+
+    Returns:
+        Token verifier for hosted mode, None for stdio mode
+    """
+    if settings.is_hosted:
+        return MobileAPITokenVerifier()
+    return None
+
+
 # Initialize FastMCP server
-mcp = FastMCP(settings.server_name)
+mcp = FastMCP(settings.server_name, auth=build_auth())
+
+
+@mcp.custom_route("/health", methods=["GET"])
+async def health(request: Request) -> JSONResponse:
+    """
+    Answer the load balancer's health check.
+
+    Needs no token and does not call the Mobile API, so an outage there does
+    not take healthy tasks out of the load balancer.
+    """
+    return JSONResponse({"status": "ok"})
 
 
 @mcp.tool()
@@ -201,11 +237,38 @@ mcp.tool()(trace_tool("get_contact_information")(customer_support.get_contact_in
 mcp.tool()(trace_tool("get_platform_information")(customer_support.get_platform_information))
 
 
+def build_http_app() -> Starlette:
+    """
+    Build the ASGI application for hosted mode.
+
+    The app is stateless and answers with plain JSON. It keeps no session, so
+    any task behind the load balancer can answer any request, and no response
+    stream stays open long enough for a proxy to cut it.
+
+    Returns:
+        Starlette application that serves the MCP endpoint and /health
+    """
+    return mcp.http_app(path=settings.http_path, stateless_http=True, json_response=True)
+
+
 def main():
     """Run the MCP server."""
     logger.info(f"Starting {settings.server_name} v{settings.server_version}")
     logger.info(f"API Base URL: {settings.api_url}")
-    mcp.run()
+    if not settings.is_hosted:
+        mcp.run()
+        return
+
+    logger.info(f"Serving HTTP on {settings.http_host}:{settings.http_port}{settings.http_path}")
+    mcp.run(
+        transport="http",
+        host=settings.http_host,
+        port=settings.http_port,
+        path=settings.http_path,
+        stateless_http=True,
+        json_response=True,
+        uvicorn_config={"timeout_graceful_shutdown": GRACEFUL_SHUTDOWN_SECONDS},
+    )
 
 
 if __name__ == "__main__":

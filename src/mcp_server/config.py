@@ -23,9 +23,29 @@ class Settings(BaseSettings):
         description="Deployment environment",
     )
 
+    # Transport
+    transport: Literal["stdio", "http"] = Field(
+        default="stdio",
+        description="'stdio' for a local client, 'http' for a hosted service",
+    )
+    http_host: str = Field(
+        default="0.0.0.0",
+        description="Address the hosted service binds to",
+    )
+    http_port: int = Field(
+        default=8080,
+        ge=1,
+        le=65535,
+        description="Port the hosted service listens on",
+    )
+    http_path: str = Field(
+        default="/mcp",
+        description="Path of the MCP endpoint on the hosted service",
+    )
+
     # API Configuration
     api_base_url: str = Field(
-        default="https://kanoparty.gr/api/v1/mobile",
+        default="https://www.kanoparty.gr/api/v1/mobile",
         description="Base URL for KanoParty Mobile API",
     )
     api_timeout: int = Field(
@@ -147,6 +167,11 @@ class Settings(BaseSettings):
     def api_url(self) -> str:
         """Get full API base URL."""
         return self.api_base_url.rstrip("/")
+
+    @property
+    def is_hosted(self) -> bool:
+        """Check if the server runs as a hosted service shared by many callers."""
+        return self.transport == "http"
 
     @property
     def is_production(self) -> bool:

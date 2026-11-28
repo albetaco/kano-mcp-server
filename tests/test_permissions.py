@@ -700,3 +700,83 @@ class TestRequireVenueAccessDecorator:
             with pytest.raises(PermissionError) as exc_info:
                 await venue_tool(venue_slug="any-venue", ctx=mock_context)
             assert "don't have permission" in str(exc_info.value)
+
+
+class TestProfileCacheIsolation:
+    """Each token must get its own cached profile."""
+
+    @pytest.mark.asyncio
+    async def test_profiles_are_cached_per_token(self):
+        """Tokens that share their first 16 characters do not share a profile.
+
+        Every HS256 JWT starts with the same encoded header, so a cache key
+        built from the token prefix is the same for all users.
+        """
+        from mcp_server.utils.cache import get_profile_cache
+
+        await get_profile_cache().clear()
+        shared_prefix = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
+        manager_profile = {"user": {"id": "manager-1"}, "roles": {"is_manager": True}}
+        customer_profile = {"user": {"id": "customer-1"}, "roles": {}}
+
+        def client_for(token, profile):
+            client = MagicMock()
+            client.access_token = token
+            client.get = AsyncMock(return_value=MagicMock(data=profile))
+            return client
+
+        manager = client_for(shared_prefix + "manager-payload.sig", manager_profile)
+        customer = client_for(shared_prefix + "customer-payload.sig", customer_profile)
+
+        assert await get_user_profile(manager) == manager_profile
+        assert await get_user_profile(customer) == customer_profile
+        # Second round is served from the cache and must stay separate.
+        assert await get_user_profile(manager) == manager_profile
+        assert await get_user_profile(customer) == customer_profile
+        await get_profile_cache().clear()
+
+
+class TestTokenLookupByTransport:
+    """Where the caller's token comes from in each transport."""
+
+    @staticmethod
+    def _settings(hosted):
+        settings = MagicMock()
+        settings.is_hosted = hosted
+        settings.access_token = "settings-token"
+        return settings
+
+    def test_hosted_mode_ignores_environment_token(self, monkeypatch):
+        """A hosted server never acts with a token from its own environment."""
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "env-token")
+        ctx = MagicMock()
+        ctx.get_state.return_value = "state-token"
+
+        with (
+            patch("mcp_server.auth.permissions.settings", self._settings(hosted=True)),
+            patch("mcp_server.auth.permissions.get_access_token", return_value=None),
+        ):
+            assert _extract_token_from_context(ctx) is None
+
+    def test_hosted_mode_uses_the_request_token(self, monkeypatch):
+        """A hosted server acts with the token that came with the request."""
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "env-token")
+        verified = MagicMock(token="request-token")
+
+        with (
+            patch("mcp_server.auth.permissions.settings", self._settings(hosted=True)),
+            patch("mcp_server.auth.permissions.get_access_token", return_value=verified),
+        ):
+            assert _extract_token_from_context(MagicMock()) == "request-token"
+
+    def test_stdio_mode_keeps_the_environment_fallback(self, monkeypatch):
+        """A local stdio server still reads its one token from the environment."""
+        monkeypatch.setenv("KANOPARTY_ACCESS_TOKEN", "env-token")
+        ctx = MagicMock()
+        ctx.get_state.return_value = None
+
+        with (
+            patch("mcp_server.auth.permissions.settings", self._settings(hosted=False)),
+            patch("mcp_server.auth.permissions.get_access_token", return_value=None),
+        ):
+            assert _extract_token_from_context(ctx) == "env-token"

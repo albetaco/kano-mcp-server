@@ -7,6 +7,7 @@ This guide covers deploying the KanoParty MCP Server to production.
 1. [Prerequisites](#prerequisites)
 2. [Environment Configuration](#environment-configuration)
 3. [Deployment Options](#deployment-options)
+   - [Hosted mode](#hosted-mode)
 4. [Docker Deployment](#docker-deployment)
 5. [Kubernetes Deployment](#kubernetes-deployment)
 6. [Monitoring & Logging](#monitoring--logging)
@@ -27,7 +28,7 @@ This guide covers deploying the KanoParty MCP Server to production.
 | Variable                 | Description            | Default                              | Required |
 | ------------------------ | ---------------------- | ------------------------------------ | -------- |
 | `KANOPARTY_ENVIRONMENT`  | Deployment environment | `development`                        | Yes      |
-| `KANOPARTY_API_BASE_URL` | Mobile API base URL    | `https://kanoparty.gr/api/v1/mobile` | Yes      |
+| `KANOPARTY_API_BASE_URL` | Mobile API base URL    | `https://www.kanoparty.gr/api/v1/mobile` | Yes      |
 
 ### Optional Environment Variables
 
@@ -63,7 +64,7 @@ KANOPARTY_API_BASE_URL=https://staging.kanoparty.gr/api/v1/mobile
 ```bash
 KANOPARTY_ENVIRONMENT=production
 KANOPARTY_LOG_LEVEL=WARNING
-KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile
+KANOPARTY_API_BASE_URL=https://www.kanoparty.gr/api/v1/mobile
 ```
 
 ## Deployment Options
@@ -84,7 +85,7 @@ docker build -t kanoparty-mcp-server:latest .
 docker run -d \
   --name kanoparty-mcp \
   -e KANOPARTY_ENVIRONMENT=production \
-  -e KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile \
+  -e KANOPARTY_API_BASE_URL=https://www.kanoparty.gr/api/v1/mobile \
   -e KANOPARTY_LOG_LEVEL=INFO \
   kanoparty-mcp-server:latest
 ```
@@ -105,6 +106,58 @@ poetry install --only main
 # Run server
 poetry run python -m mcp_server.main
 ```
+
+## Hosted mode
+
+Set `KANOPARTY_TRANSPORT=http` to run one server for many callers. The server then speaks Streamable HTTP, and each request carries the caller's own token. The default Docker image sets this variable.
+
+```bash
+docker build -t kanoparty-mcp-server .
+docker run --rm -p 8080:8080 --read-only \
+  -e KANOPARTY_API_BASE_URL=https://www.kanoparty.gr/api/v1/mobile \
+  kanoparty-mcp-server
+curl http://localhost:8080/health
+```
+
+### Hosted mode variables
+
+| Variable              | Description                                             | Default   |
+| --------------------- | ------------------------------------------------------- | --------- |
+| `KANOPARTY_TRANSPORT` | `stdio` for a local client, `http` for a hosted server  | `stdio`   |
+| `KANOPARTY_HTTP_HOST` | Address the server binds to                             | `0.0.0.0` |
+| `KANOPARTY_HTTP_PORT` | Port the server listens on                              | `8080`    |
+| `KANOPARTY_HTTP_PATH` | Path of the MCP endpoint                                | `/mcp`    |
+
+### Endpoints
+
+| Endpoint      | Token    | Use                                               |
+| ------------- | -------- | ------------------------------------------------- |
+| `POST /mcp`   | Required | The MCP endpoint                                  |
+| `GET /health` | None     | Returns `200 {"status": "ok"}` for a load balancer |
+
+### How a request is authenticated
+
+A client sends `Authorization: Bearer <token>` with every request. The server asks the Mobile API (`auth/user-profile/`) who the token belongs to.
+
+| Mobile API answer     | Server answer                         |
+| --------------------- | ------------------------------------- |
+| A profile             | The request runs as that user         |
+| 401 or 403            | 401                                   |
+| An error or no answer | 500, so a good token is not called bad |
+
+The server caches a profile for `KANOPARTY_CACHE_PROFILE_TTL` seconds. After you revoke a token, the server can still list tools for it until the cache entry expires. The token cannot read data in that time, because the Mobile API checks it on every call.
+
+Two rules for the environment of a hosted server:
+
+- Do not set `KANOPARTY_ACCESS_TOKEN`. A hosted server ignores it.
+- Do not give the server Django's `SECRET_KEY`, in `KANOPARTY_JWT_SECRET_KEY` or anywhere else. That key signs tokens for every user.
+
+### Behind a load balancer
+
+- The server keeps no session. Run two or more tasks without sticky sessions.
+- A client that sends `DELETE /mcp` to end a session gets a 405. Its next request works.
+- On SIGTERM the server gives calls in flight 10 seconds to finish.
+- Each Mobile API call can take `KANOPARTY_API_TIMEOUT` seconds per attempt, and the server retries `KANOPARTY_API_MAX_RETRIES` times. Lower both when a caller has a time limit. For a caller that allows 20 seconds, use `KANOPARTY_API_TIMEOUT=5`, `KANOPARTY_API_MAX_RETRIES=1` and `KANOPARTY_API_RETRY_DELAY=0.5`.
 
 ## Docker Deployment
 
@@ -130,17 +183,16 @@ docker run -d \
   --memory 512m \
   --cpus 0.5 \
   -e KANOPARTY_ENVIRONMENT=production \
-  -e KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile \
+  -e KANOPARTY_API_BASE_URL=https://www.kanoparty.gr/api/v1/mobile \
   kanoparty-mcp-server:latest
 ```
 
 ### Health Checks
 
-The container includes a health check:
+The hosted image has a health check that calls `GET /health`:
 
 ```bash
-# Check health
-docker exec kanoparty-mcp python -c "from mcp_server.config import settings; print('OK')"
+docker inspect --format '{{.State.Health.Status}}' kanoparty-mcp
 ```
 
 ## Kubernetes Deployment
@@ -210,7 +262,7 @@ kind: ConfigMap
 metadata:
   name: kanoparty-config
 data:
-  api-base-url: "https://kanoparty.gr/api/v1/mobile"
+  api-base-url: "https://www.kanoparty.gr/api/v1/mobile"
 ```
 
 ## Monitoring & Logging

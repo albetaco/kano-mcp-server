@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: dev
     volumes:
       - .:/app
       - poetry-cache:/root/.cache/pypoetry
@@ -10,7 +11,7 @@ services:
       # Environment
       - KANOPARTY_ENVIRONMENT=${KANOPARTY_ENVIRONMENT:-development}
       # API Configuration
-      - KANOPARTY_API_BASE_URL=${KANOPARTY_API_BASE_URL:-https://kanoparty.gr/api/v1/mobile}
+      - KANOPARTY_API_BASE_URL=${KANOPARTY_API_BASE_URL:-https://www.kanoparty.gr/api/v1/mobile}
       - KANOPARTY_API_TIMEOUT=${KANOPARTY_API_TIMEOUT:-30}
       - KANOPARTY_API_MAX_RETRIES=${KANOPARTY_API_MAX_RETRIES:-3}
       - KANOPARTY_API_RETRY_DELAY=${KANOPARTY_API_RETRY_DELAY:-1.0}

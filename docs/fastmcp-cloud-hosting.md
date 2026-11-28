@@ -53,7 +53,7 @@ The KanoParty MCP Server uses environment variables for API URL, logging, and op
 
 | Variable | Description | Required in Horizon |
 | -------- | ----------- | -------------------- |
-| `KANOPARTY_API_BASE_URL` | Mobile API base URL (e.g. `https://kanoparty.gr/api/v1/mobile`) | Yes |
+| `KANOPARTY_API_BASE_URL` | Mobile API base URL (e.g. `https://www.kanoparty.gr/api/v1/mobile`) | Yes |
 | `KANOPARTY_ENVIRONMENT` | `development`, `staging`, or `production` | Recommended |
 | `KANOPARTY_LOG_LEVEL` | e.g. `INFO`, `WARNING` | Optional |
 | `KANOPARTY_JWT_SECRET_KEY` | If you validate JWT locally | Optional, use secrets |

@@ -102,8 +102,8 @@ class BaseAPIClient:
         endpoint: str,
         data: Optional[Dict[str, Any]] = None,
         params: Optional[Dict[str, Any]] = None,
-        max_retries: int = 3,
-        retry_delay: float = 1.0,
+        max_retries: Optional[int] = None,
+        retry_delay: Optional[float] = None,
     ) -> APIResponse:
         """
         Make HTTP request to API with retry logic.
@@ -114,7 +114,9 @@ class BaseAPIClient:
             data: Request body data
             params: Query parameters
             max_retries: Maximum number of retry attempts
-            retry_delay: Initial delay between retries in seconds (exponential backoff)
+                (defaults to settings.api_max_retries)
+            retry_delay: Initial delay between retries in seconds, doubled after
+                each attempt (defaults to settings.api_retry_delay)
 
         Returns:
             APIResponse object
@@ -127,6 +129,11 @@ class BaseAPIClient:
         """
         url = f"{self.base_url}/{endpoint.lstrip('/')}"
         headers = self._get_headers()
+
+        if max_retries is None:
+            max_retries = settings.api_max_retries
+        if retry_delay is None:
+            retry_delay = settings.api_retry_delay
 
         last_exception = None
         delay = retry_delay

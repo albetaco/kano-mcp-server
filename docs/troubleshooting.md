@@ -103,7 +103,7 @@ print(f"User roles: {roles}")
 
 ```bash
 # Check URL is accessible
-curl -v https://kanoparty.gr/api/v1/mobile/health/
+curl -v https://www.kanoparty.gr/api/v1/mobile/health/
 ```
 
 **Timeout too short:**
@@ -267,7 +267,7 @@ docker restart kanoparty-mcp
 **Successful request:**
 
 ```
-DEBUG - Making GET request to https://kanoparty.gr/api/v1/mobile/auth/user-profile/
+DEBUG - Making GET request to https://www.kanoparty.gr/api/v1/mobile/auth/user-profile/
 DEBUG - Cache miss for key: profile:abc123, fetching...
 DEBUG - Cache set for key: profile:abc123
 ```
@@ -312,11 +312,11 @@ docker logs kanoparty-mcp 2>&1 | grep -E "(401|authentication|token)"
 
 ```bash
 # Health check
-curl -s https://kanoparty.gr/api/v1/mobile/health/ | jq .
+curl -s https://www.kanoparty.gr/api/v1/mobile/health/ | jq .
 
 # Authenticated request
 curl -s -H "Authorization: Bearer $KANOPARTY_ACCESS_TOKEN" \
-  https://kanoparty.gr/api/v1/mobile/auth/user-profile/ | jq .
+  https://www.kanoparty.gr/api/v1/mobile/auth/user-profile/ | jq .
 ```
 
 ### Test MCP Tools

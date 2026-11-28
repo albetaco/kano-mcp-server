@@ -65,7 +65,7 @@ poetry install
 
 Set the following environment variables (or create a `.env` file):
 
-- `KANOPARTY_API_BASE_URL` - Base URL for Mobile API (default: `https://kanoparty.gr/api/v1/mobile`)
+- `KANOPARTY_API_BASE_URL` - Base URL for Mobile API (default: `https://www.kanoparty.gr/api/v1/mobile`)
 - `KANOPARTY_API_TIMEOUT` - API request timeout in seconds (default: 30)
 - `KANOPARTY_LOG_LEVEL` - Logging level: DEBUG, INFO, WARNING, ERROR, CRITICAL (default: `INFO`)
 - `KANOPARTY_SERVER_NAME` - Server name (default: `KanoParty MCP Server`)
