@@ -85,9 +85,9 @@ async def get_platform_statistics(
         if end_date:
             params["end_date"] = parse_date_param(end_date)
 
-        # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/statistics/", params=params)
-        stats = response.data
+        # The Mobile API wraps the figures: {"statistics": {...}}
+        stats = response.data.get("statistics", response.data)
 
         return format_statistics(stats)
     except APIError as e:
