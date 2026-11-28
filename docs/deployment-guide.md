@@ -166,6 +166,8 @@ Set the three variables below to let users sign in from an MCP client such as Cl
 
 The server stops at startup if `KANOPARTY_OAUTH_ISSUER` is set and one of the other two is missing.
 
+Switch sign-in on at the authorization server first, then set these variables. In the other order, this server sends clients to an authorization server that does not answer yet, and a call with a token that is not a service token fails with a server error.
+
 What the server then does:
 
 1. It answers a request without a token with 401 and a `WWW-Authenticate` header that names `/.well-known/oauth-protected-resource/mcp`. That document names the authorization server. An MCP client starts the sign-in from there.
@@ -174,6 +176,8 @@ What the server then does:
 4. Tool calls use the exchanged token. The client's token is never sent to the Mobile API.
 
 The server keeps an exchanged token in memory until shortly before it expires. After a user's grant is revoked, tool calls stop when that token expires.
+
+A user who signs in this way acts as a user. The Mobile API reports no admin role for an exchanged token, whoever the user is, so the server lists no admin tools. Admin tools need a service token.
 
 A service token (`kpst_...`) is not exchanged and works as before. A Mobile API token that a staff user pasted into a client also still works: the exchange does not know it, and the profile check accepts it.
 
