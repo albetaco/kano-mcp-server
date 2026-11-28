@@ -28,6 +28,14 @@ def _actor_hint(user_profile: Optional[Dict[str, Any]]) -> str:
     return "unknown"
 
 
+def _actor_id(user_profile: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Return the caller's id: a user UUID or a service token id. Never an email."""
+    if not user_profile:
+        return None
+    actor_id = (user_profile.get("user") or {}).get("id")
+    return str(actor_id) if actor_id is not None else None
+
+
 def audit_log(
     action: str,
     resource_type: str,
@@ -49,7 +57,8 @@ def audit_log(
         resource_id: Optional resource id (e.g. booking id, quote id).
         outcome: "success" or "failure".
         reason: Optional reason (e.g. rejection reason; keep short, no PII).
-        user_profile: Current user profile (used only to derive actor_role).
+        user_profile: Current user profile (used to derive actor_role and
+            actor_id; email and name are never logged).
         **extra: Additional context (e.g. venue_slug); must not contain PII.
     """
     actor_role = _actor_hint(user_profile)
@@ -60,6 +69,9 @@ def audit_log(
         "actor_role": actor_role,
         "outcome": outcome,
     }
+    actor_id = _actor_id(user_profile)
+    if actor_id is not None:
+        payload["actor_id"] = actor_id
     if resource_id is not None:
         payload["resource_id"] = resource_id
     if reason is not None:
