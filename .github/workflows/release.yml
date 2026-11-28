@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   validate-tag:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.get_version.outputs.version }}
     steps:
@@ -32,7 +32,7 @@ jobs:
           fi
 
   test:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: validate-tag
     steps:
       - name: Fix workspace permissions
@@ -64,7 +64,7 @@ jobs:
         run: sudo chown -R $(id -u):$(id -g) "${{ github.workspace }}" || true
 
   build:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: [validate-tag, test]
     steps:
       - name: Fix workspace permissions
@@ -94,7 +94,7 @@ jobs:
         run: sudo chown -R $(id -u):$(id -g) "${{ github.workspace }}" || true
 
   release:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: [validate-tag, test, build]
     steps:
       - name: Fix workspace permissions

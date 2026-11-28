@@ -72,14 +72,21 @@ class TestMobileAPITokenVerifier:
 
         assert await MobileAPITokenVerifier().verify_token("expired") is None
 
-    async def test_token_the_api_forbids_is_rejected(self, mobile_api):
-        """A 403 from the Mobile API means the token may not be used here."""
+    async def test_forbidden_profile_check_is_not_reported_as_a_bad_token(self, mobile_api):
+        """A 403 for the profile check is a fault on the way to the API, not a bad token.
+
+        The profile endpoint answers a bad token with 401 and never with 403.
+        A 403 comes from something in between, such as a firewall rule that
+        blocks this server. Calling that a bad token would send people to
+        reissue tokens that are fine, and no server error would be counted.
+        """
         mobile_api.side_effect = None
-        mobile_api.return_value.access_token = "forbidden"
+        mobile_api.return_value.access_token = "token-of-a-manager"
         mobile_api.return_value.get = AsyncMock(side_effect=APIPermissionError("forbidden"))
         mobile_api.return_value.close = AsyncMock()
 
-        assert await MobileAPITokenVerifier().verify_token("forbidden") is None
+        with pytest.raises(APIError, match="403"):
+            await MobileAPITokenVerifier().verify_token("token-of-a-manager")
 
     async def test_api_outage_is_not_reported_as_a_bad_token(self, mobile_api):
         """When the Mobile API cannot answer, the error surfaces instead of a rejection."""
