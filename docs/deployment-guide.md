@@ -28,7 +28,7 @@ This guide covers deploying the KanoParty MCP Server to production.
 | Variable                 | Description            | Default                              | Required |
 | ------------------------ | ---------------------- | ------------------------------------ | -------- |
 | `KANOPARTY_ENVIRONMENT`  | Deployment environment | `development`                        | Yes      |
-| `KANOPARTY_API_BASE_URL` | Mobile API base URL    | `https://kanoparty.gr/api/v1/mobile` | Yes      |
+| `KANOPARTY_API_BASE_URL` | Mobile API base URL    | `https://www.kanoparty.gr/api/v1/mobile` | Yes      |
 
 ### Optional Environment Variables
 
@@ -64,7 +64,7 @@ KANOPARTY_API_BASE_URL=https://staging.kanoparty.gr/api/v1/mobile
 ```bash
 KANOPARTY_ENVIRONMENT=production
 KANOPARTY_LOG_LEVEL=WARNING
-KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile
+KANOPARTY_API_BASE_URL=https://www.kanoparty.gr/api/v1/mobile
 ```
 
 ## Deployment Options
@@ -85,7 +85,7 @@ docker build -t kanoparty-mcp-server:latest .
 docker run -d \
   --name kanoparty-mcp \
   -e KANOPARTY_ENVIRONMENT=production \
-  -e KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile \
+  -e KANOPARTY_API_BASE_URL=https://www.kanoparty.gr/api/v1/mobile \
   -e KANOPARTY_LOG_LEVEL=INFO \
   kanoparty-mcp-server:latest
 ```
@@ -114,7 +114,7 @@ Set `KANOPARTY_TRANSPORT=http` to run one server for many callers. The server th
 ```bash
 docker build -t kanoparty-mcp-server .
 docker run --rm -p 8080:8080 --read-only \
-  -e KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile \
+  -e KANOPARTY_API_BASE_URL=https://www.kanoparty.gr/api/v1/mobile \
   kanoparty-mcp-server
 curl http://localhost:8080/health
 ```
@@ -183,7 +183,7 @@ docker run -d \
   --memory 512m \
   --cpus 0.5 \
   -e KANOPARTY_ENVIRONMENT=production \
-  -e KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile \
+  -e KANOPARTY_API_BASE_URL=https://www.kanoparty.gr/api/v1/mobile \
   kanoparty-mcp-server:latest
 ```
 
@@ -262,7 +262,7 @@ kind: ConfigMap
 metadata:
   name: kanoparty-config
 data:
-  api-base-url: "https://kanoparty.gr/api/v1/mobile"
+  api-base-url: "https://www.kanoparty.gr/api/v1/mobile"
 ```
 
 ## Monitoring & Logging

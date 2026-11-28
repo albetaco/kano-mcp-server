@@ -15,14 +15,14 @@ class TestSettings:
     def test_default_settings(self, monkeypatch):
         """Test default settings values (isolate from .env / env overrides)."""
         defaults = {
-            "KANOPARTY_API_BASE_URL": "https://kanoparty.gr/api/v1/mobile",
+            "KANOPARTY_API_BASE_URL": "https://www.kanoparty.gr/api/v1/mobile",
             "KANOPARTY_ENVIRONMENT": "development",
         }
         for key, value in defaults.items():
             monkeypatch.setenv(key, value)
         settings = Settings()
 
-        assert settings.api_base_url == "https://kanoparty.gr/api/v1/mobile"
+        assert settings.api_base_url == "https://www.kanoparty.gr/api/v1/mobile"
         assert settings.api_timeout == 30
         assert settings.api_max_retries == 3
         assert settings.api_retry_delay == 1.0
@@ -42,9 +42,9 @@ class TestSettings:
 
     def test_api_url_property(self, monkeypatch):
         """Test api_url property strips trailing slashes."""
-        monkeypatch.setenv("KANOPARTY_API_BASE_URL", "https://kanoparty.gr/api/v1/mobile")
+        monkeypatch.setenv("KANOPARTY_API_BASE_URL", "https://www.kanoparty.gr/api/v1/mobile")
         settings = Settings()
-        assert settings.api_url == "https://kanoparty.gr/api/v1/mobile"
+        assert settings.api_url == "https://www.kanoparty.gr/api/v1/mobile"
 
         # Test with trailing slash
         settings = Settings(api_base_url="https://example.com/api/")
@@ -232,3 +232,14 @@ class TestTransportSettings:
 
         with pytest.raises(ValidationError):
             Settings(_env_file=None)
+
+
+class TestDefaultAPIHost:
+    """The default Mobile API URL must be one the API answers on."""
+
+    def test_default_api_url_uses_the_www_host(self, monkeypatch):
+        """kanoparty.gr redirects to www.kanoparty.gr, and the client follows no redirects."""
+        monkeypatch.delenv("KANOPARTY_API_BASE_URL", raising=False)
+        settings = Settings(_env_file=None)
+
+        assert settings.api_base_url == "https://www.kanoparty.gr/api/v1/mobile"

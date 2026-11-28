@@ -45,7 +45,7 @@ class Settings(BaseSettings):
 
     # API Configuration
     api_base_url: str = Field(
-        default="https://kanoparty.gr/api/v1/mobile",
+        default="https://www.kanoparty.gr/api/v1/mobile",
         description="Base URL for KanoParty Mobile API",
     )
     api_timeout: int = Field(

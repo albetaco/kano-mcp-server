@@ -141,7 +141,7 @@ Create a `.env` file in the project root (copy from `.env.example`) to configure
 
 ```bash
 # Mobile API Configuration
-KANOPARTY_API_BASE_URL=https://kanoparty.gr/api/v1/mobile
+KANOPARTY_API_BASE_URL=https://www.kanoparty.gr/api/v1/mobile
 KANOPARTY_API_TIMEOUT=30
 
 # Logging Configuration
