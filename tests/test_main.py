@@ -97,7 +97,6 @@ class TestToolRegistration:
             "list_bookings",
             "get_booking_details",
             "get_booking_statistics",
-            "get_payment_transactions",
         ]
         for tool in expected_tools:
             assert tool in tools, f"Expected tool '{tool}' to be registered"
@@ -110,8 +109,6 @@ class TestToolRegistration:
         expected_tools = [
             "check_system_health",
             "get_platform_statistics",
-            "get_api_errors",
-            "generate_platform_report",
         ]
         for tool in expected_tools:
             assert tool in tools, f"Expected tool '{tool}' to be registered"

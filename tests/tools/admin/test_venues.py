@@ -22,7 +22,7 @@ class TestListVenues:
         self, mock_context, bypass_auth, sample_venues
     ):
         """Test that list_venues returns formatted venue list."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_venues}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"venues": sample_venues}))
 
         result = await list_venues(ctx=mock_context)
 
@@ -32,7 +32,7 @@ class TestListVenues:
     @pytest.mark.asyncio
     async def test_list_venues_with_search(self, mock_context, bypass_auth):
         """Test searching venues."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"venues": []}))
 
         await list_venues(ctx=mock_context, search="party")
 
@@ -42,7 +42,7 @@ class TestListVenues:
     @pytest.mark.asyncio
     async def test_list_venues_with_location_filter(self, mock_context, bypass_auth):
         """Test filtering venues by location."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"venues": []}))
 
         await list_venues(ctx=mock_context, location="Athens")
 
@@ -52,7 +52,7 @@ class TestListVenues:
     @pytest.mark.asyncio
     async def test_list_venues_with_manager_filter(self, mock_context, bypass_auth):
         """Test filtering venues by manager email."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"venues": []}))
 
         await list_venues(ctx=mock_context, manager_email="manager@example.com")
 
@@ -62,7 +62,7 @@ class TestListVenues:
     @pytest.mark.asyncio
     async def test_list_venues_with_pagination(self, mock_context, bypass_auth):
         """Test pagination parameters are passed correctly."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"venues": []}))
 
         await list_venues(ctx=mock_context, page=2, page_size=20)
 
@@ -73,7 +73,7 @@ class TestListVenues:
     @pytest.mark.asyncio
     async def test_list_venues_empty_result(self, mock_context, bypass_auth):
         """Test empty venue list returns appropriate message."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"venues": []}))
 
         result = await list_venues(ctx=mock_context)
 
@@ -109,7 +109,7 @@ class TestGetVenueDetails:
             "slug": "kids-party-zone",
             "address": "123 Fun Street, Athens",
         }
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data=venue_data))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"venue": venue_data}))
 
         result = await get_venue_details(ctx=mock_context, venue_slug="kids-party-zone")
 
@@ -173,7 +173,7 @@ class TestSearchVenues:
     @pytest.mark.asyncio
     async def test_search_venues_basic(self, mock_context, bypass_auth, sample_venues):
         """Test basic venue search."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_venues}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"venues": sample_venues}))
 
         result = await search_venues(ctx=mock_context, query="party venues")
 
@@ -182,7 +182,7 @@ class TestSearchVenues:
     @pytest.mark.asyncio
     async def test_search_with_location(self, mock_context, bypass_auth, sample_venues):
         """Test venue search with location extraction."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_venues}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"venues": sample_venues}))
 
         # Query with location
         result = await search_venues(ctx=mock_context, query="venues in Athens")
@@ -193,7 +193,7 @@ class TestSearchVenues:
     @pytest.mark.asyncio
     async def test_search_no_results(self, mock_context, bypass_auth):
         """Test search with no results."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"venues": []}))
 
         result = await search_venues(ctx=mock_context, query="nonexistent venue type")
 

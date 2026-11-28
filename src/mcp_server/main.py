@@ -105,13 +105,10 @@ mcp.tool(tags={"admin"})(trace_tool("search_venues")(venues.search_venues))
 mcp.tool(tags={"admin"})(trace_tool("list_bookings")(bookings.list_bookings))
 mcp.tool(tags={"admin"})(trace_tool("get_booking_details")(bookings.get_booking_details))
 mcp.tool(tags={"admin"})(trace_tool("get_booking_statistics")(bookings.get_booking_statistics))
-mcp.tool(tags={"admin"})(trace_tool("get_payment_transactions")(bookings.get_payment_transactions))
 
 # System Health & Analytics Tools
 mcp.tool(tags={"admin"})(trace_tool("check_system_health")(analytics.check_system_health))
 mcp.tool(tags={"admin"})(trace_tool("get_platform_statistics")(analytics.get_platform_statistics))
-mcp.tool(tags={"admin"})(trace_tool("get_api_errors")(analytics.get_api_errors))
-mcp.tool(tags={"admin"})(trace_tool("generate_platform_report")(analytics.generate_platform_report))
 
 # Quote Request Management Tools
 mcp.tool(tags={"admin"})(trace_tool("list_quote_requests")(quotes.list_quote_requests))

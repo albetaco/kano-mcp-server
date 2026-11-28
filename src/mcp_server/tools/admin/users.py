@@ -1,6 +1,5 @@
 """Admin user management tools."""
 
-import hashlib
 import logging
 from typing import Any, Dict, Optional
 
@@ -8,9 +7,10 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
+from mcp_server.tools.admin.rendering import render_user, render_users
 from mcp_server.utils.audit import audit_log
 from mcp_server.utils.error_handlers import handle_api_error
-from mcp_server.utils.formatters import format_statistics, format_user, format_user_list
+from mcp_server.utils.formatters import format_statistics
 from mcp_server.utils.validators import validate_email
 
 logger = logging.getLogger(__name__)
@@ -45,29 +45,23 @@ async def get_user_by_email(
         raise ValueError(f"Invalid email format: {email}")
 
     try:
-        # Note: This endpoint may need to be added to Mobile API
-        # For now, we'll try to use the account retrieve endpoint if available
-        # or return a message indicating the endpoint is not available
-        response = await api_client.get(f"/account/{email}/")
-        user_data = response.data
-
-        # Use user id for correlation when available; otherwise hashed email (no PII)
-        raw_id = user_data.get("id") or user_data.get("user_id")
-        resource_id = (
-            str(raw_id)
-            if raw_id is not None
-            else f"email:{hashlib.sha256(email.encode()).hexdigest()[:12]}"
-        )
+        # The email goes in a query parameter. In the path it would end up in
+        # access logs.
+        response = await api_client.get("/admin/users/", params={"email": email})
+        matches = response.data.get("users", [])
+        if not matches:
+            return f"User with email '{email}' not found."
+        user_data = matches[0]
 
         audit_log(
             action="user.get_by_email",
             resource_type="user",
-            resource_id=resource_id,
+            resource_id=str(user_data.get("id")),
             outcome="success",
             user_profile=user_profile,
         )
 
-        return format_user(user_data)
+        return render_user(user_data)
     except NotFoundError:
         return f"User with email '{email}' not found."
     except APIError as e:
@@ -122,9 +116,8 @@ async def list_users(
         if page_size:
             params["page_size"] = page_size
 
-        # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/users/", params=params)
-        users = response.data.get("results", response.data.get("users", []))
+        users = response.data.get("users", [])
 
         audit_log(
             action="user.list",
@@ -136,7 +129,7 @@ async def list_users(
         if not users:
             return "No users found matching the criteria."
 
-        return format_user_list(users)
+        return render_users(response.data)
     except APIError as e:
         return handle_api_error(
             e,
@@ -177,13 +170,12 @@ async def get_user_details(
     try:
         # Try to get user by ID or email
         if validate_email(user_id):
-            return await get_user_by_email(ctx, user_id, api_client, user_profile)
+            # The decorator of get_user_by_email provides its own API client
+            # and profile, so only the context and the email are passed.
+            return await get_user_by_email(ctx=ctx, email=user_id)
 
-        # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get(f"/admin/users/{user_id}/")
-        user_data = response.data
-
-        return format_user(user_data)
+        return render_user(response.data.get("user", {}))
     except NotFoundError:
         return f"User with ID '{user_id}' not found."
     except APIError as e:
@@ -222,7 +214,7 @@ async def get_user_statistics(
     try:
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/users/statistics/")
-        stats = response.data
+        stats = response.data.get("statistics", response.data)
 
         return format_statistics(stats)
     except APIError as e:

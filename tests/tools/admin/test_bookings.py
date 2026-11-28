@@ -8,7 +8,6 @@ from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.tools.admin.bookings import (
     get_booking_details,
     get_booking_statistics,
-    get_payment_transactions,
     list_bookings,
 )
 from mcp_server.utils.formatters import format_booking, format_booking_list
@@ -22,7 +21,7 @@ class TestListBookings:
         self, mock_context, bypass_auth, sample_bookings
     ):
         """Test that list_bookings returns formatted booking list."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_bookings}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"bookings": sample_bookings}))
 
         result = await list_bookings(ctx=mock_context)
 
@@ -32,7 +31,7 @@ class TestListBookings:
     @pytest.mark.asyncio
     async def test_list_bookings_with_date_filter(self, mock_context, bypass_auth):
         """Test filtering bookings by date range."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"bookings": []}))
 
         await list_bookings(ctx=mock_context, start_date="2024-01-01", end_date="2024-01-31")
 
@@ -43,7 +42,7 @@ class TestListBookings:
     @pytest.mark.asyncio
     async def test_list_bookings_with_natural_language_date(self, mock_context, bypass_auth):
         """Test filtering with natural language date."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"bookings": []}))
 
         await list_bookings(ctx=mock_context, start_date="last month")
 
@@ -53,7 +52,7 @@ class TestListBookings:
     @pytest.mark.asyncio
     async def test_list_bookings_with_status_filter(self, mock_context, bypass_auth):
         """Test filtering bookings by status."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"bookings": []}))
 
         await list_bookings(ctx=mock_context, status="confirmed")
 
@@ -63,7 +62,7 @@ class TestListBookings:
     @pytest.mark.asyncio
     async def test_list_bookings_with_venue_filter(self, mock_context, bypass_auth):
         """Test filtering bookings by venue."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"bookings": []}))
 
         await list_bookings(ctx=mock_context, venue_slug="kids-party-zone")
 
@@ -73,7 +72,7 @@ class TestListBookings:
     @pytest.mark.asyncio
     async def test_list_bookings_with_customer_filter(self, mock_context, bypass_auth):
         """Test filtering bookings by customer email."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"bookings": []}))
 
         await list_bookings(ctx=mock_context, customer_email="customer@example.com")
 
@@ -83,7 +82,7 @@ class TestListBookings:
     @pytest.mark.asyncio
     async def test_list_bookings_with_pagination(self, mock_context, bypass_auth):
         """Test pagination parameters."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"bookings": []}))
 
         await list_bookings(ctx=mock_context, page=3, page_size=25)
 
@@ -94,7 +93,7 @@ class TestListBookings:
     @pytest.mark.asyncio
     async def test_list_bookings_empty_result(self, mock_context, bypass_auth):
         """Test empty booking list."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"bookings": []}))
 
         result = await list_bookings(ctx=mock_context)
 
@@ -123,7 +122,7 @@ class TestGetBookingDetails:
             "end_time": "2024-01-20T17:00:00Z",
             "status": "confirmed",
         }
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data=booking_data))
+        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"booking": booking_data}))
 
         result = await get_booking_details(ctx=mock_context, booking_id="booking-123")
 
@@ -182,66 +181,6 @@ class TestGetBookingStatistics:
         bypass_auth.get = AsyncMock(side_effect=APIError("Server error"))
 
         result = await get_booking_statistics(ctx=mock_context)
-
-        assert isinstance(result, str)
-
-
-class TestGetPaymentTransactions:
-    """Tests for get_payment_transactions tool."""
-
-    @pytest.mark.asyncio
-    async def test_get_transactions_success(self, mock_context, bypass_auth, sample_transactions):
-        """Test getting payment transactions successfully."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": sample_transactions}))
-
-        result = await get_payment_transactions(ctx=mock_context)
-
-        assert "txn-1" in result
-        assert "150.00" in result
-
-    @pytest.mark.asyncio
-    async def test_get_transactions_with_filters(self, mock_context, bypass_auth):
-        """Test filtering transactions."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
-
-        await get_payment_transactions(
-            ctx=mock_context,
-            start_date="2024-01-01",
-            end_date="2024-01-31",
-            status="successful",
-        )
-
-        call_args = bypass_auth.get.call_args
-        assert "start_date" in call_args[1]["params"]
-        assert "end_date" in call_args[1]["params"]
-        assert call_args[1]["params"]["status"] == "successful"
-
-    @pytest.mark.asyncio
-    async def test_get_transactions_with_pagination(self, mock_context, bypass_auth):
-        """Test pagination parameters."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
-
-        await get_payment_transactions(ctx=mock_context, page=2, page_size=50)
-
-        call_args = bypass_auth.get.call_args
-        assert call_args[1]["params"]["page"] == 2
-        assert call_args[1]["params"]["page_size"] == 50
-
-    @pytest.mark.asyncio
-    async def test_empty_transactions(self, mock_context, bypass_auth):
-        """Test empty transaction list."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
-
-        result = await get_payment_transactions(ctx=mock_context)
-
-        assert "No payment transactions found" in result
-
-    @pytest.mark.asyncio
-    async def test_api_error_handled(self, mock_context, bypass_auth):
-        """Test API error handling."""
-        bypass_auth.get = AsyncMock(side_effect=APIError("Server error"))
-
-        result = await get_payment_transactions(ctx=mock_context)
 
         assert isinstance(result, str)
 

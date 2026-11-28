@@ -7,6 +7,7 @@ from fastmcp import Context
 
 from mcp_server.api.client import APIError, NotFoundError
 from mcp_server.auth.permissions import UserRoles, require_role
+from mcp_server.tools.admin.rendering import render_quote_request, render_quote_requests
 from mcp_server.utils.error_handlers import handle_api_error
 from mcp_server.utils.formatters import format_statistics
 from mcp_server.utils.parsers import parse_date_param
@@ -63,22 +64,14 @@ async def list_quote_requests(
         if page_size:
             params["page_size"] = page_size
 
-        # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/quote-requests/", params=params)
-        quote_requests = response.data.get("results", response.data.get("quote_requests", []))
-
-        if not quote_requests:
+        if not response.data.get("quote_requests"):
             return "No quote requests found matching the criteria."
 
-        lines = []
-        for i, qr in enumerate(quote_requests, 1):
-            lines.append(f"{i}. Quote Request #{qr.get('id', 'N/A')}")
-            if "status" in qr:
-                lines.append(f"   Status: {qr['status']}")
-            if "created_at" in qr:
-                lines.append(f"   Created: {qr['created_at']}")
-
-        return "\n".join(lines)
+        return render_quote_requests(response.data)
+    except ValueError as e:
+        # A date the tool could not read. The message says which forms work.
+        return str(e)
     except APIError as e:
         return handle_api_error(
             e,
@@ -120,24 +113,12 @@ async def get_quote_request_details(
     try:
         # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get(f"/admin/quote-requests/{quote_request_id}/")
-        qr_data = response.data
-
-        lines = []
-        lines.append(f"**Quote Request:** #{qr_data.get('id', 'N/A')}")
-        if "status" in qr_data:
-            lines.append(f"**Status:** {qr_data['status']}")
-        if "created_at" in qr_data:
-            lines.append(f"**Created:** {qr_data['created_at']}")
-        if "customer" in qr_data:
-            customer = qr_data["customer"]
-            if isinstance(customer, dict):
-                lines.append(f"**Customer:** {customer.get('email', 'N/A')}")
-            else:
-                lines.append(f"**Customer:** {customer}")
-
-        return "\n".join(lines)
+        return render_quote_request(response.data.get("quote_request", {}))
     except NotFoundError:
         return f"Quote request with ID '{quote_request_id}' not found."
+    except ValueError as e:
+        # A date the tool could not read. The message says which forms work.
+        return str(e)
     except APIError as e:
         return handle_api_error(
             e,
@@ -182,11 +163,13 @@ async def get_quote_request_statistics(
         if end_date:
             params["end_date"] = parse_date_param(end_date)
 
-        # Note: This endpoint may need to be added to Mobile API
         response = await api_client.get("/admin/quote-requests/statistics/", params=params)
-        stats = response.data
+        stats = response.data.get("statistics", response.data)
 
         return format_statistics(stats)
+    except ValueError as e:
+        # A date the tool could not read. The message says which forms work.
+        return str(e)
     except APIError as e:
         return handle_api_error(
             e,

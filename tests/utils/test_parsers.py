@@ -415,10 +415,10 @@ class TestParseDateParam:
         assert result is not None
         assert "2024-01-15" in result
 
-    def test_invalid_returns_original(self):
-        """Test invalid date returns original string."""
-        result = parse_date_param("invalid date")
-        assert result == "invalid date"
+    def test_invalid_date_is_refused(self):
+        """Text that is not a date raises an error that says which forms work."""
+        with pytest.raises(ValueError, match="YYYY-MM-DD"):
+            parse_date_param("invalid date")
 
 
 class TestParsePriceRange:
