@@ -700,3 +700,37 @@ class TestRequireVenueAccessDecorator:
             with pytest.raises(PermissionError) as exc_info:
                 await venue_tool(venue_slug="any-venue", ctx=mock_context)
             assert "don't have permission" in str(exc_info.value)
+
+
+class TestProfileCacheIsolation:
+    """Each token must get its own cached profile."""
+
+    @pytest.mark.asyncio
+    async def test_profiles_are_cached_per_token(self):
+        """Tokens that share their first 16 characters do not share a profile.
+
+        Every HS256 JWT starts with the same encoded header, so a cache key
+        built from the token prefix is the same for all users.
+        """
+        from mcp_server.utils.cache import get_profile_cache
+
+        await get_profile_cache().clear()
+        shared_prefix = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
+        manager_profile = {"user": {"id": "manager-1"}, "roles": {"is_manager": True}}
+        customer_profile = {"user": {"id": "customer-1"}, "roles": {}}
+
+        def client_for(token, profile):
+            client = MagicMock()
+            client.access_token = token
+            client.get = AsyncMock(return_value=MagicMock(data=profile))
+            return client
+
+        manager = client_for(shared_prefix + "manager-payload.sig", manager_profile)
+        customer = client_for(shared_prefix + "customer-payload.sig", customer_profile)
+
+        assert await get_user_profile(manager) == manager_profile
+        assert await get_user_profile(customer) == customer_profile
+        # Second round is served from the cache and must stay separate.
+        assert await get_user_profile(manager) == manager_profile
+        assert await get_user_profile(customer) == customer_profile
+        await get_profile_cache().clear()

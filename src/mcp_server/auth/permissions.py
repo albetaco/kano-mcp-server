@@ -1,5 +1,6 @@
 """Permission checking and role-based access control."""
 
+import hashlib
 import logging
 import os
 from functools import wraps
@@ -21,6 +22,22 @@ class UserRoles:
     MANAGER = "manager"
     PARTNER = "partner"
     CUSTOMER = "customer"
+
+
+def profile_cache_key(token: str) -> str:
+    """
+    Build the profile cache key for a token.
+
+    The key is a hash of the whole token. A token prefix is not unique: every
+    HS256 JWT starts with the same encoded header.
+
+    Args:
+        token: Access token
+
+    Returns:
+        Cache key string
+    """
+    return cache_key("profile", hashlib.sha256(str(token).encode()).hexdigest())
 
 
 async def get_user_profile(
@@ -47,13 +64,11 @@ async def get_user_profile(
 
     try:
         if use_cache and api_client.access_token:
-            # Use token as cache key (profiles are user-specific)
-            key = cache_key("profile", api_client.access_token[:16])
             return await cached(
                 get_profile_cache(),
-                key,
+                profile_cache_key(api_client.access_token),
                 fetch_profile,
-                ttl=300,  # 5 minute cache
+                ttl=settings.cache_profile_ttl,
             )
         else:
             return await fetch_profile()
@@ -69,8 +84,7 @@ async def invalidate_profile_cache(token: str) -> None:
     Args:
         token: Access token
     """
-    key = cache_key("profile", token[:16])
-    await get_profile_cache().delete(key)
+    await get_profile_cache().delete(profile_cache_key(token))
 
 
 def extract_user_roles(profile: Dict[str, Any]) -> List[str]:
