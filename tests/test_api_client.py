@@ -244,6 +244,40 @@ class TestBaseAPIClientErrorHandling:
         assert str(exc_info.value) == "Invalid status."
         await client.close()
 
+    @pytest.mark.asyncio
+    async def test_handle_error_400_reads_a_list_of_messages(self):
+        """A message that is a list of sentences is read as sentences, not as a list."""
+        client = BaseAPIClient()
+        response = MagicMock()
+        response.status_code = 400
+        response.url = "https://api.example.com/test"
+        response.json.return_value = {
+            "errors": [{"message": ["Phone number must be 10 digits.", "Try again."]}]
+        }
+
+        with pytest.raises(InvalidRequestError) as exc_info:
+            client._handle_error(response)
+        assert str(exc_info.value) == "Phone number must be 10 digits. Try again."
+        await client.close()
+
+    @pytest.mark.asyncio
+    async def test_handle_error_400_reads_errors_keyed_by_field(self):
+        """Form endpoints answer with one list of sentences per field."""
+        client = BaseAPIClient()
+        response = MagicMock()
+        response.status_code = 400
+        response.url = "https://api.example.com/test"
+        response.json.return_value = {
+            "errors": [{"phone": ["Phone number must be 10 digits."], "first_name": ["Too long."]}]
+        }
+
+        with pytest.raises(InvalidRequestError) as exc_info:
+            client._handle_error(response)
+        assert str(exc_info.value) == (
+            "phone: Phone number must be 10 digits. first_name: Too long."
+        )
+        await client.close()
+
     async def test_handle_error_400_without_a_message_names_the_status(self):
         """A 400 in another shape still tells the caller which status came back."""
         client = BaseAPIClient()

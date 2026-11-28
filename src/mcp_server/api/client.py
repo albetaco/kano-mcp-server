@@ -93,7 +93,9 @@ class BaseAPIClient:
         """
         Read the messages of an error response.
 
-        The Mobile API puts its errors in a list of {"message": ...} objects.
+        The Mobile API puts its errors in a list of objects. Most are
+        {"message": "..."}. An endpoint that checks a form answers with one
+        list of sentences per field instead, such as {"phone": ["..."]}.
         Returns an empty string for a body in any other shape.
         """
         try:
@@ -103,11 +105,24 @@ class BaseAPIClient:
         errors = body.get("errors") if isinstance(body, dict) else None
         if not isinstance(errors, list):
             return ""
-        messages = [
-            str(error["message"])
-            for error in errors
-            if isinstance(error, dict) and error.get("message")
-        ]
+
+        def sentences(value: Any) -> str:
+            if isinstance(value, (list, tuple)):
+                return " ".join(str(item) for item in value if item)
+            return str(value)
+
+        messages = []
+        for error in errors:
+            if not isinstance(error, dict):
+                continue
+            if error.get("message"):
+                messages.append(sentences(error["message"]))
+                continue
+            messages.extend(
+                f"{field}: {sentences(value)}"
+                for field, value in error.items()
+                if isinstance(value, (list, tuple)) and value
+            )
         return " ".join(messages)
 
     def _handle_error(self, response: httpx.Response) -> None:

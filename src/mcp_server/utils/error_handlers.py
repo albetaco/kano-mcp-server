@@ -330,6 +330,12 @@ def handle_api_error(
         log.warning(f"Timeout in {endpoint_name}: {error}")
         return ERROR_MESSAGES[ErrorCode.TIMEOUT].format()
 
+    # A parameter the API refused is the caller's mistake, not a fault of
+    # this server. Logging it as an error would raise false alarms.
+    if isinstance(error, InvalidRequestError):
+        log.info(f"Request refused in {endpoint_name}: {error}")
+        return format_error_message(error)
+
     # Log and return generic error
     log.error(f"Error in {endpoint_name}: {error}")
     return format_error_message(error)

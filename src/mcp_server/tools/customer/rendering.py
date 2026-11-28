@@ -123,7 +123,9 @@ def render_venue_filters(data: Dict[str, Any]) -> str:
 
 
 def _ages(venue: Dict[str, Any]) -> Optional[str]:
-    youngest, oldest = venue.get("minimum_age"), venue.get("maximum_age")
+    # The API sends 0 for a venue that set no limit, so 0 counts as not set.
+    youngest = venue.get("minimum_age") or None
+    oldest = venue.get("maximum_age") or None
     if youngest is not None and oldest is not None:
         return f"Ages: {youngest} to {oldest}"
     if youngest is not None:
@@ -284,7 +286,16 @@ def render_availability_of_many(
         else:
             name = (payload.get("venue") or {}).get("name") or slug
             slots = fitting_slots(payload)
-            if slots:
+            # A venue that is not booked on the site has no time slot to
+            # fit. "Does not fit" would say the wrong thing about it.
+            if payload.get("phone_contact_number"):
+                lines.append(
+                    f"- {name} ({slug}): takes bookings by phone only: "
+                    f"{payload['phone_contact_number']}."
+                )
+            elif payload.get("books_online") is False:
+                lines.append(f"- {name} ({slug}): takes quote requests on the site, not bookings.")
+            elif slots:
                 fit += 1
                 lines.append(f"- {name} ({slug}): fits. {'; '.join(slots)}")
             else:

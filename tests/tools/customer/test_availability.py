@@ -221,6 +221,62 @@ class TestCheckMultipleVenuesAvailability:
         assert "1 of 2 venues" in result
 
     @pytest.mark.asyncio
+    async def test_phone_only_venue_says_how_to_book_it(self, as_customer):
+        """A venue that takes bookings by phone has no time slots to fit. Say that, with the number."""
+
+        async def answer(endpoint, params=None):
+            if "party-palace" in endpoint:
+                return MagicMock(data=availability())
+            return MagicMock(
+                data=availability(
+                    venue={"name": "Phone House", "slug": "phone-house"},
+                    books_online=False,
+                    phone_contact_number="+302105550001",
+                    spaces=[],
+                )
+            )
+
+        as_customer.get = AsyncMock(side_effect=answer)
+
+        result = await check_multiple_venues_availability(
+            ctx=MagicMock(), venue_slugs=["party-palace", "phone-house"], date="2030-01-05"
+        )
+
+        assert "Phone House (phone-house): takes bookings by phone only: +302105550001" in result
+        assert "Phone House (phone-house): does not fit" not in result
+        assert "1 of 2 venues" in result
+
+    @pytest.mark.asyncio
+    async def test_quote_only_venue_says_so(self, as_customer):
+        """A venue that is not booked on the site has no time slots to fit either."""
+        as_customer.get = answers(
+            availability(
+                venue={"name": "Far Farm", "slug": "far-farm"}, books_online=False, spaces=[]
+            )
+        )
+
+        result = await check_multiple_venues_availability(
+            ctx=MagicMock(), venue_slugs=["far-farm"], date="2030-01-05"
+        )
+
+        assert "Far Farm (far-farm): takes quote requests on the site, not bookings" in result
+
+    @pytest.mark.asyncio
+    async def test_parameter_the_api_refuses_is_not_logged_as_a_server_error(
+        self, as_customer, caplog
+    ):
+        """A date in the past is the caller's mistake. It must not raise an error alarm."""
+        as_customer.get = AsyncMock(side_effect=InvalidRequestError("date is in the past."))
+
+        with caplog.at_level("INFO"):
+            result = await check_venue_availability(
+                ctx=MagicMock(), venue_slug="party-palace", date="2020-01-01"
+            )
+
+        assert "date is in the past." in result
+        assert [record for record in caplog.records if record.levelname == "ERROR"] == []
+
+    @pytest.mark.asyncio
     async def test_venue_that_is_not_found_does_not_hide_the_others(self, as_customer):
         async def answer(endpoint, params=None):
             if "nope" in endpoint:

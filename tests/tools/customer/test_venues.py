@@ -290,6 +290,17 @@ class TestGetVenueDetails:
         assert "None" not in result
 
     @pytest.mark.asyncio
+    async def test_age_of_zero_means_no_limit_was_set(self, as_customer):
+        """The API sends 0 for a venue that set no age limit. That is not an age range."""
+        as_customer.get = answers(venue_detail(minimum_age=0, maximum_age=0))
+        unset = await get_venue_details(ctx=MagicMock(), venue_slug="party-palace")
+        as_customer.get = answers(venue_detail(minimum_age=0, maximum_age=12))
+        up_to_twelve = await get_venue_details(ctx=MagicMock(), venue_slug="party-palace")
+
+        assert "Ages" not in unset
+        assert "Ages: up to 12" in up_to_twelve
+
+    @pytest.mark.asyncio
     async def test_age_range_with_one_end(self, as_customer):
         as_customer.get = answers(venue_detail(minimum_age=4, maximum_age=None))
         from_four = await get_venue_details(ctx=MagicMock(), venue_slug="party-palace")
