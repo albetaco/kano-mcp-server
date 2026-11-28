@@ -12,9 +12,6 @@ venv/
 env/
 ENV/
 
-# Poetry
-poetry.lock
-
 # IDE
 .vscode/
 .idea/

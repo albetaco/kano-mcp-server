@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: dev
     volumes:
       - .:/app
       - poetry-cache:/root/.cache/pypoetry
