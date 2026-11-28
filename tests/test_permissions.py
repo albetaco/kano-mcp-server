@@ -79,6 +79,36 @@ class TestExtractUserRoles:
         roles = extract_user_roles(profile)
         assert roles == [UserRoles.CUSTOMER]
 
+    def test_service_token_without_scopes_has_no_role(self):
+        """A service token is a program, not a customer, whatever its scopes."""
+        profile = {
+            "user": {"id": "service-token:1"},
+            "roles": {"is_admin": False, "is_manager": False, "is_partner": False},
+            "auth": {"kind": "service_token", "scopes": []},
+        }
+
+        assert extract_user_roles(profile) == []
+
+    def test_service_token_with_admin_read_is_admin_only(self):
+        """A service token gets the admin role from its scope and nothing else."""
+        profile = {
+            "user": {"id": "service-token:1"},
+            "roles": {"is_admin": True, "is_manager": False, "is_partner": False},
+            "auth": {"kind": "service_token", "scopes": ["admin:read"]},
+        }
+
+        assert extract_user_roles(profile) == [UserRoles.ADMIN]
+
+    def test_user_without_special_roles_is_a_customer(self):
+        """A person who is neither admin, manager nor partner is a customer."""
+        profile = {
+            "user": {"id": "user-1"},
+            "roles": {"is_admin": False, "is_manager": False, "is_partner": False},
+            "auth": {"kind": "user", "scopes": []},
+        }
+
+        assert extract_user_roles(profile) == [UserRoles.CUSTOMER]
+
 
 class TestExtractTokenFromContext:
     """Tests for _extract_token_from_context function."""

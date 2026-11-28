@@ -109,8 +109,10 @@ def extract_user_roles(profile: Dict[str, Any]) -> List[str]:
     if roles_data.get("is_partner"):
         roles.append(UserRoles.PARTNER)
 
-    # If no specific roles, assume customer
-    if not roles:
+    # A person without a special role is a customer. A service token is a
+    # program: it has the roles its scopes give it and no others.
+    is_service_token = (profile.get("auth") or {}).get("kind") == "service_token"
+    if not roles and not is_service_token:
         roles.append(UserRoles.CUSTOMER)
 
     return roles
