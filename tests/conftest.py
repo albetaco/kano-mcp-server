@@ -4,6 +4,19 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from mcp_server.utils import cache
+
+
+@pytest.fixture(autouse=True)
+def fresh_caches(monkeypatch):
+    """Give every test empty profile and venue caches.
+
+    The caches are module-wide. A profile cached by one test must not answer
+    for a different caller in the next test.
+    """
+    monkeypatch.setattr(cache, "_profile_cache", None)
+    monkeypatch.setattr(cache, "_venue_cache", None)
+
 
 @pytest.fixture
 def mock_api_response():
