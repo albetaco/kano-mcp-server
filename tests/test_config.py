@@ -4,6 +4,7 @@ import os
 from unittest.mock import patch
 
 import pytest
+from pydantic import ValidationError
 
 from mcp_server.config import Settings
 
@@ -194,3 +195,40 @@ class TestGlobalSettings:
         assert isinstance(settings.server_name, str)
         assert isinstance(settings.server_version, str)
         assert isinstance(settings.log_level, str)
+
+
+class TestTransportSettings:
+    """Tests for the transport settings."""
+
+    def test_stdio_is_the_default_transport(self, monkeypatch):
+        """Without configuration the server runs over stdio, not as a hosted service."""
+        monkeypatch.delenv("KANOPARTY_TRANSPORT", raising=False)
+        settings = Settings(_env_file=None)
+
+        assert settings.transport == "stdio"
+        assert settings.is_hosted is False
+
+    def test_http_transport_means_hosted(self, monkeypatch):
+        """KANOPARTY_TRANSPORT=http switches the server to hosted mode."""
+        monkeypatch.setenv("KANOPARTY_TRANSPORT", "http")
+        settings = Settings(_env_file=None)
+
+        assert settings.transport == "http"
+        assert settings.is_hosted is True
+
+    def test_http_listener_defaults(self, monkeypatch):
+        """The hosted listener binds all interfaces on port 8080 at /mcp."""
+        for name in ("KANOPARTY_HTTP_HOST", "KANOPARTY_HTTP_PORT", "KANOPARTY_HTTP_PATH"):
+            monkeypatch.delenv(name, raising=False)
+        settings = Settings(_env_file=None)
+
+        assert settings.http_host == "0.0.0.0"
+        assert settings.http_port == 8080
+        assert settings.http_path == "/mcp"
+
+    def test_unknown_transport_is_rejected(self, monkeypatch):
+        """A typo in the transport name stops the server at startup."""
+        monkeypatch.setenv("KANOPARTY_TRANSPORT", "htpp")
+
+        with pytest.raises(ValidationError):
+            Settings(_env_file=None)
