@@ -2,452 +2,202 @@
 
 ## Overview
 
-As a Customer, you can search for venues, check availability, manage your bookings, and update your profile through the MCP server.
+As a customer you can find a venue, check when it is free, read your own bookings, ask for a booking to be cancelled and change your profile.
 
-## Available Tools
+You make a booking on the KanoParty site. Each answer about a venue has the link to its page.
 
-### Venue Discovery
+## What is not shown
 
-#### `search_venues`
-Search for venues by name, location, or features.
+- A venue's address, phone and website. The exception is a venue that takes bookings by phone only: its booking number is shown.
+- How many other guests are booked in a time slot.
+- Another user's bookings.
 
-```
-"Find venues in Athens"
-"Search for kids party venues with a pool"
-"Show me venues near Piraeus"
-```
+## Tools
 
-**Parameters:**
-- `query` (required): Search query
-- `location` (optional): Filter by location
-- `capacity` (optional): Minimum capacity
-- `venue_type` (optional): Type of venue
+### Find a venue
 
-**Example Response:**
-```
-Search Results for "kids party venues in Athens":
-Found 5 venue(s)
+#### `customer_search_venues`
 
-1. 🏠 Kids Party Zone
-   📍 123 Fun Street, Athens
-   ⭐ Rating: 4.8
-   👥 Capacity: 50
-   💰 From: €100
-
-2. 🏠 Birthday Palace
-   📍 456 Party Ave, Athens
-   ⭐ Rating: 4.6
-   👥 Capacity: 40
-   💰 From: €80
-
-3. 🏠 Fun Factory
-   📍 789 Joy Road, Athens
-   ⭐ Rating: 4.5
-   👥 Capacity: 60
-   💰 From: €120
-```
-
-#### `filter_venues`
-Filter venues by specific criteria.
+Search by text, by area, or both.
 
 ```
-"Show venues for kids aged 5-10"
-"Find venues with capacity for 30 guests"
-"Filter venues with outdoor space"
+"Find playgrounds in Kifisia"
+"Venues with a pool for 20 kids"
+"A bar for an adult party of 40 in Athens"
 ```
 
 **Parameters:**
-- `age_range` (optional): Suitable age range
-- `min_capacity` (optional): Minimum capacity
-- `max_capacity` (optional): Maximum capacity
-- `amenities` (optional): Required amenities
-- `venue_type` (optional): Type of venue
-- `price_range` (optional): Price range
+- `query`: text to look for in venue names and keywords
+- `area`: name of an area or municipality
+- `guests`: guests the venue must fit, 1 to 500
+- `audience`: `kids` (default) or `adults`
+- `venue_types`, `amenities`: names from `list_venue_filters`
+- `space_type`: one name from `list_venue_filters`
 
-#### `get_venue_details`
-Get detailed information about a specific venue.
+Give `query`, `area` or both. A search returns 10 venues at most.
 
+**Example answer:**
 ```
-"Show me details for kids-party-zone"
-"Tell me more about Birthday Palace"
-```
-
-**Parameters:**
-- `venue_slug` (required): The venue's slug identifier
-
-**Example Response:**
-```
-Kids Party Zone
-
-📍 Address: 123 Fun Street, Athens
-📞 Phone: +30 210 123 4567
-📧 Email: info@kidspartyzone.gr
-⭐ Rating: 4.8 (125 reviews)
-
-📝 Description:
-The ultimate kids party venue with indoor and outdoor spaces,
-perfect for birthday parties and celebrations.
-
-👥 Capacity: 50 guests
-🎂 Age Range: 3-12 years
-
-🏠 Available Spaces:
-  • Main Hall (30 guests) - €100/event
-  • Garden Area (20 guests) - €80/event
-  • VIP Room (15 guests) - €120/event
-
-🛎️ Services:
-  • Catering - from €15/person
-  • Photography - €150
-  • Magic Show - €100
-  • Face Painting - €50
-
-📅 Check availability: check_venue_availability('kids-party-zone', 'your-date')
+Area matched: Kifisia (area).
+Venues: showing 1. A search returns 10 at most.
+1. **Party Palace** (slug: party-palace) | Playground | space from €100.00, child menu from €12.00 | takes bookings on the site | https://www.kanoparty.gr/venues/party-palace/
 ```
 
-#### `get_venue_recommendations`
-Get personalized venue recommendations.
+A venue is booked in one of three ways:
+
+| Text in the answer | Meaning |
+|---|---|
+| takes bookings on the site | You book on the venue's page |
+| takes quote requests only | You ask the venue for a quote on its page |
+| takes bookings by phone only | You call the number in the answer |
+
+#### `list_venue_filters`
+
+Lists the venue types, space types, amenities, areas and municipalities that the search knows. The search matches a name as it is written there.
+
+#### `customer_get_venue_details`
+
+Describes one venue: description, age range, spaces with capacity and base fee, menus, services and how it is booked.
 
 ```
-"Recommend venues for a 7-year-old's birthday party"
-"Suggest venues for 25 guests in Athens"
+"Tell me about party-palace"
 ```
 
 **Parameters:**
-- `preferences` (optional): List of preferences
-- `location` (optional): Preferred location
-- `event_type` (optional): Type of event
+- `venue_slug` (required): the slug from the search
 
----
-
-### Availability Checking
+### Check availability
 
 #### `check_venue_availability`
-Check if a venue is available on a specific date.
+
+Says which spaces and time slots of a venue are free on a date.
 
 ```
-"Is kids-party-zone available on January 15th?"
-"Check if Birthday Palace has availability next Saturday"
-```
-
-**Parameters:**
-- `venue_slug` (required): The venue's slug
-- `date` (required): Date to check (ISO format or natural language)
-- `guest_count` (optional): Number of guests
-
-**Example Response:**
-```
-Availability for kids-party-zone on 2026-01-15:
-✅ Status: Available
-
-Available Time Slots:
-  • 10:00 - 13:00
-  • 14:00 - 17:00
-  • 18:00 - 21:00
-
-Available Spaces:
-  • Main Hall (capacity: 30, €100)
-  • Garden Area (capacity: 20, €80)
-
-💡 Tip: Book early as weekends fill up quickly!
-```
-
-#### `get_available_time_slots`
-Get available time slots for a venue.
-
-```
-"Show me available slots at kids-party-zone on January 15th"
-"What times are available at Birthday Palace next Saturday?"
+"Is Party Palace free on 12 December for 10 kids and 15 adults?"
 ```
 
 **Parameters:**
-- `venue_slug` (required): The venue's slug
-- `date` (required): Date to check
-- `space_id` (optional): Specific space
-- `duration_hours` (optional): Required duration
+- `venue_slug` (required)
+- `date` (required): YYYY-MM-DD or a phrase such as "tomorrow" or "next Saturday"
+- `kids`, `adults`: the size of the party
 
-#### `check_space_availability`
-Check availability for a specific space within a venue.
-
+**Example answer:**
 ```
-"Is the Main Hall at kids-party-zone available on January 15th?"
-"Check if the Garden is free on Saturday afternoon"
+**Party Palace** on 2026-12-12, for 10 children and 15 adults.
+- Main Hall: open. Time slots: 10:00-13:00 does not fit; 17:00-20:00 fits.
+- Garden: not available: closed on this date.
+The party fits 1 time slot.
+A booking is made on the site: https://www.kanoparty.gr/venues/party-palace/
 ```
 
-**Parameters:**
-- `venue_slug` (required): The venue's slug
-- `space_id` (required): The space ID
-- `date` (required): Date to check
-- `start_time` (optional): Desired start time
-- `end_time` (optional): Desired end time
+A venue sets its own time slots. You cannot ask for another start time or duration.
+
+Give the party size. Without it, "fits" means only that the slot still takes a party.
 
 #### `check_multiple_venues_availability`
-Check availability across multiple venues at once.
+
+Compares up to 10 venues on one date. A venue fits only when one of its time slots fits the party.
 
 ```
-"Check availability for kids-party-zone and birthday-palace on January 15th"
-"Which of these venues are available on Saturday?"
+"Which of party-palace, fun-factory and garden-house can take 25 kids on 12 December?"
 ```
 
-**Parameters:**
-- `venue_slugs` (required): Comma-separated venue slugs (max 10)
-- `date` (required): Date to check
-- `guest_count` (optional): Number of guests
-
-**Example Response:**
-```
-Availability Check for 2026-01-15:
-Checked 3 venue(s)
-
-✅ Available:
-  • kids-party-zone (5 time slots)
-  • fun-factory (3 time slots)
-
-❌ Not Available:
-  • birthday-palace (Fully booked)
-
-Summary: 2 available, 1 unavailable
-```
-
----
-
-### Booking Management
+### Your bookings
 
 #### `list_my_bookings`
-View all your bookings.
+
+Lists your bookings and the bookings of parties that someone shared with you.
 
 ```
-"Show me my bookings"
-"List my upcoming bookings"
-"Show my past bookings"
-```
-
-**Parameters:**
-- `status` (optional): Filter by status (confirmed, pending, cancelled, completed)
-- `upcoming_only` (optional): Show only upcoming bookings
-- `past_only` (optional): Show only past bookings
-- `page` (optional): Page number
-- `page_size` (optional): Results per page
-
-**Example Response:**
-```
-Your Upcoming Bookings:
-Total: 2 booking(s)
-
-1. ✅ Booking #BK123
-   📍 Venue: Kids Party Zone
-   📅 Date: 2026-01-15
-   🕐 Time: 14:00 - 17:00
-   📋 Status: Confirmed
-   💰 Total: €180
-
-2. ⏳ Booking #BK124
-   📍 Venue: Birthday Palace
-   📅 Date: 2026-01-22
-   🕐 Time: 11:00 - 14:00
-   📋 Status: Pending Payment
-   💰 Total: €150
-```
-
-#### `get_booking_details`
-Get detailed information about a specific booking.
-
-```
-"Show me booking BK123"
-"What are the details for my January booking?"
+"Show my upcoming bookings"
+"What did I book last year?"
 ```
 
 **Parameters:**
-- `booking_id` (required): The booking ID
+- `when`: `upcoming` or `past`
+- `status`: one state, for example `confirmed`
+- `start_date`, `end_date`: a range of dates
+- `venue_slug`: bookings at one venue
+- `page`, `page_size`: paging
 
-#### `cancel_booking`
-Cancel a booking.
+Each line shows the state as a label in your language and a code in brackets, for example `Επιβεβαιωμένη (confirmed)`.
+
+A booking that was shared with you shows no price. Payment stays with the person who booked.
+
+#### `customer_get_booking_details`
+
+Shows one booking: state, venue and time, guests, price and deposit, menus and services, your note to the venue, the policy you accepted, and whether you can still ask for a cancellation.
+
+**Parameters:**
+- `booking_id` (required): the id from `list_my_bookings`
+
+#### `request_booking_cancellation`
+
+Asks for a booking to be cancelled.
+
+This is a request. The venue or KanoParty staff confirm it afterwards. The request cancels nothing and refunds nothing.
 
 ```
-"Cancel booking BK125"
-"I need to cancel my booking for January 22nd"
+"I need to cancel my booking at Party Palace, we moved away"
 ```
 
 **Parameters:**
-- `booking_id` (required): The booking ID
-- `reason` (optional): Reason for cancellation
-- `confirm` (required): Must be true to confirm
+- `booking_id` (required)
+- `reason` (required): why you want to cancel
+- `confirm`: `true` sends the request
 
-**Example Response:**
-```
-⚠️ Cancellation requires confirmation.
+The first call sends nothing. It says what will be sent. The second call, with `confirm`, sends the request.
 
-To cancel booking 'BK125', call cancel_booking again with confirm=True.
-Note: Cancellation policies may apply. Check booking details for refund information.
-```
+A request is refused when:
 
-#### `get_booking_history`
-View your complete booking history.
+- the booking is already cancelled or rejected
+- a cancellation was already asked for
+- the booking is less than two days away
 
-```
-"Show me my booking history"
-"What venues have I booked before?"
-"Show bookings from last year"
-```
-
-**Parameters:**
-- `start_date` (optional): Start date
-- `end_date` (optional): End date
-- `venue_slug` (optional): Filter by venue
-- `page` (optional): Page number
-
-#### `get_booking_reminders`
-Get reminders for upcoming bookings.
-
-```
-"Do I have any upcoming bookings?"
-"Remind me about my next booking"
-```
-
-**Example Response:**
-```
-📅 Upcoming Booking Reminders
-
-🔔 Kids Party Zone
-   📅 2026-01-15
-   🕐 14:00
-   ⚡ In 3 days
-   🔗 Details: get_booking_details('BK123')
-
-🔔 Birthday Palace
-   📅 2026-01-22
-   🕐 11:00
-   ⚠️ Payment pending - complete your booking
-   📆 In 10 days
-```
-
----
-
-### Profile Management
+### Your profile
 
 #### `get_profile`
-View your profile information.
 
-```
-"Show me my profile"
-"What's my account information?"
-```
-
-**Example Response:**
-```
-Your Profile
-
-👤 Name: Maria Stavropoulou
-📧 Email: maria@example.com
-📞 Phone: +30 697 123 4567
-🏷️ Account Type: Customer
-
-👨‍👩‍👧‍👦 Family:
-  • Sophia (7 years)
-  • Nikos (5 years)
-
-📅 Member since: 2024-03-15
-```
+Shows your name, email, phone, how complete your profile is and your roles.
 
 #### `update_profile`
-Update your profile information.
 
-```
-"Update my phone number to +30 698 765 4321"
-"Change my email to newemail@example.com"
-```
+Changes your first name, last name or phone.
 
 **Parameters:**
-- `first_name` (optional): New first name
-- `last_name` (optional): New last name
-- `phone` (optional): New phone number
-- `email` (optional): New email address
+- `first_name`, `last_name`, `phone`: give at least one
 
-#### `get_account_settings`
-View your account settings.
+You change your email in your account on the site.
 
-```
-"Show me my account settings"
-"What are my notification preferences?"
-```
+## Common workflows
 
----
-
-### Support & Information
-
-#### `get_faq_answers`
-Get answers to frequently asked questions.
+### Find a venue and book it
 
 ```
-"How do I cancel a booking?"
-"What's the refund policy?"
-"How do I contact support?"
+1. "Find playgrounds in Kifisia for 20 kids"
+2. "Tell me about party-palace"
+3. "Is party-palace free on 12 December for 20 kids and 15 adults?"
+4. Open the venue's page from the answer and book there.
 ```
 
-**Parameters:**
-- `query` (optional): Specific question
-- `category` (optional): Category (bookings, payments, account)
-
-#### `get_contact_information`
-Get platform contact information.
+### Compare venues
 
 ```
-"How can I contact support?"
-"What's the customer service number?"
+1. "Which of party-palace, fun-factory and garden-house fit 20 kids on 12 December?"
+2. "Tell me about the ones that fit"
 ```
 
-#### `get_platform_information`
-Get platform policies and information.
+### Ask for a cancellation
 
 ```
-"Show me the terms of service"
-"What's the privacy policy?"
+1. "Show my upcoming bookings"
+2. "Show the booking at Party Palace"
+3. "Ask to cancel it, we moved away"
+4. Confirm when the assistant asks.
 ```
-
-**Parameters:**
-- `info_type` (optional): Type (terms, privacy, about)
-
----
-
-## Common Workflows
-
-### Finding and Booking a Venue
-```
-1. "Search for kids party venues in Athens"
-2. "Show me details for kids-party-zone"
-3. "Check if kids-party-zone is available on January 15th"
-4. "Book the 2pm slot"  # (via website after checking)
-```
-
-### Comparing Venues
-```
-1. "Check availability for kids-party-zone, birthday-palace, and fun-factory on January 15th"
-2. "Show me details for the available ones"
-3. "Compare prices and capacity"
-```
-
-### Managing Upcoming Events
-```
-1. "Show me my upcoming bookings"
-2. "Get booking reminders"
-3. "Show details for my next booking"
-```
-
-### Last-Minute Changes
-```
-1. "Show me booking BK123"
-2. "Can I cancel this booking?"
-3. "Cancel booking BK123" (with confirm=True)
-```
-
----
 
 ## Tips
 
-- Use natural language dates: "next Saturday", "January 15th", "this weekend"
-- Check multiple venues at once to save time
-- Book popular venues early, especially for weekends
-- Set up your profile with family information for faster bookings
-- Check booking reminders regularly
-- Read venue details carefully for included services and policies
-
+- Dates can be written as YYYY-MM-DD or as a phrase such as "tomorrow", "next Saturday" or "12 December".
+- Read `list_venue_filters` before a search that filters by type or amenity.
+- Give the number of children and adults when you check availability.

@@ -304,7 +304,7 @@ class TestToolListByRole:
             assert {"list_my_venues", "update_booking_status"} <= names
             assert "list_users" not in names
             assert "accept_quote_request" not in names
-            assert "cancel_booking" not in names
+            assert "request_booking_cancellation" not in names
 
     async def test_admin_service_token_sees_admin_tools_only(self, hosted):
         """A token whose only role is admin is shown admin tools and nothing that writes."""
@@ -315,7 +315,7 @@ class TestToolListByRole:
             assert "list_my_venues" not in names
             assert "update_booking_status" not in names
             assert "create_service" not in names
-            assert "cancel_booking" not in names
+            assert "request_booking_cancellation" not in names
 
     async def test_partner_sees_partner_tools_only(self, hosted):
         """A partner is shown the quote and service tools."""

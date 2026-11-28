@@ -610,3 +610,15 @@ Before submitting your new tool:
 - [ ] `make lint` passes
 - [ ] `make test` passes
 
+## Check a tool against a live API
+
+Unit tests mock the Mobile API, so they pass when a tool and the API disagree about a route or a field name. Before you release a change to a customer tool, run it against a real API:
+
+```bash
+LIVE_CHECK_PASSWORD=... python scripts/live_check.py \
+    --email parent@example.com --venue party-palace --date 2026-12-05
+```
+
+`scripts/live_check.py` signs in to a running MCP server the way an MCP client does, with OAuth, and calls every customer tool. It prints each answer. Read the answers: the script does not judge them.
+
+Use a local or test stack and a test user with a password. The script types that password into the site's sign-in pages. With `--write` it also updates the profile and sends a cancellation request. `--other-booking` takes the id of another user's booking and shows that it cannot be read.
