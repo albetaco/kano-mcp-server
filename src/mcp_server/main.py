@@ -19,7 +19,6 @@ from mcp_server.tools.admin import analytics, bookings, quotes, users, venues
 from mcp_server.tools.customer import availability as customer_availability
 from mcp_server.tools.customer import bookings as customer_bookings
 from mcp_server.tools.customer import profile as customer_profile
-from mcp_server.tools.customer import support as customer_support
 from mcp_server.tools.customer import venues as customer_venues
 from mcp_server.tools.manager import bookings as manager_bookings
 from mcp_server.tools.manager import calendar as manager_calendar
@@ -237,16 +236,15 @@ mcp.tool(name="partner_mark_notification_read", tags={"partner"})(
 )
 
 # Register customer tools (use unique names for tools that exist in other roles)
+# Each customer tool calls an endpoint of the Mobile API that exists. A tool
+# without one is not registered.
 # Customer Venue Discovery Tools
 mcp.tool(name="customer_search_venues", tags={"customer"})(
     trace_tool("customer_search_venues")(customer_venues.search_venues)
 )
-mcp.tool(tags={"customer"})(trace_tool("filter_venues")(customer_venues.filter_venues))
+mcp.tool(tags={"customer"})(trace_tool("list_venue_filters")(customer_venues.list_venue_filters))
 mcp.tool(name="customer_get_venue_details", tags={"customer"})(
     trace_tool("customer_get_venue_details")(customer_venues.get_venue_details)
-)
-mcp.tool(tags={"customer"})(
-    trace_tool("get_venue_recommendations")(customer_venues.get_venue_recommendations)
 )
 
 # Customer Availability Checking Tools
@@ -254,45 +252,23 @@ mcp.tool(tags={"customer"})(
     trace_tool("check_venue_availability")(customer_availability.check_venue_availability)
 )
 mcp.tool(tags={"customer"})(
-    trace_tool("get_available_time_slots")(customer_availability.get_available_time_slots)
-)
-mcp.tool(tags={"customer"})(
-    trace_tool("check_space_availability")(customer_availability.check_space_availability)
-)
-mcp.tool(tags={"customer"})(
     trace_tool("check_multiple_venues_availability")(
         customer_availability.check_multiple_venues_availability
     )
 )
 
-# Customer Booking Management Tools
+# Customer Booking Tools
 mcp.tool(tags={"customer"})(trace_tool("list_my_bookings")(customer_bookings.list_my_bookings))
 mcp.tool(name="customer_get_booking_details", tags={"customer"})(
     trace_tool("customer_get_booking_details")(customer_bookings.get_booking_details)
 )
-mcp.tool(tags={"customer"})(trace_tool("cancel_booking")(customer_bookings.cancel_booking))
 mcp.tool(tags={"customer"})(
-    trace_tool("get_booking_history")(customer_bookings.get_booking_history)
-)
-mcp.tool(tags={"customer"})(
-    trace_tool("get_booking_reminders")(customer_bookings.get_booking_reminders)
+    trace_tool("request_booking_cancellation")(customer_bookings.request_booking_cancellation)
 )
 
-# Customer Profile Management Tools
+# Customer Profile Tools
 mcp.tool(tags={"customer"})(trace_tool("get_profile")(customer_profile.get_profile))
 mcp.tool(tags={"customer"})(trace_tool("update_profile")(customer_profile.update_profile))
-mcp.tool(tags={"customer"})(
-    trace_tool("get_account_settings")(customer_profile.get_account_settings)
-)
-
-# Customer Support & Information Tools
-mcp.tool(tags={"customer"})(trace_tool("get_faq_answers")(customer_support.get_faq_answers))
-mcp.tool(tags={"customer"})(
-    trace_tool("get_contact_information")(customer_support.get_contact_information)
-)
-mcp.tool(tags={"customer"})(
-    trace_tool("get_platform_information")(customer_support.get_platform_information)
-)
 
 
 def build_http_app() -> Starlette:

@@ -11,7 +11,7 @@ The MCP server exposes tools organized by user role:
 | Admin | 18 | `tools/admin/` |
 | Manager | 17 | `tools/manager/` |
 | Partner | 8 | `tools/partner/` |
-| Customer | 16 | `tools/customer/` |
+| Customer | 10 | `tools/customer/` |
 
 ---
 
@@ -668,247 +668,140 @@ Mark notification as read.
 
 ## Customer Tools
 
-### Venue Discovery
+A signed-in user finds a venue, checks when it is free and reads their own bookings. Each tool calls one endpoint of the Mobile API. A tool returns text.
 
-#### `search_venues` (Customer)
-Search for venues.
+A venue's address, phone and website are not shown, except the booking number of a venue that takes bookings by phone only. A booking or a quote request is made on the venue's page on the site. The link is in each answer.
+
+### Venues
+
+#### `customer_search_venues`
+Search venues by text, by area, or both. Returns at most 10 venues. With an area, venues near it are listed separately when few are inside it.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `query` | string | Yes | Search query |
-| `location` | string | No | Location filter |
-| `capacity` | integer | No | Minimum capacity |
-| `venue_type` | string | No | Venue type |
+| `query` | string | No | Text to look for in venue names and keywords. Give `query`, `area` or both |
+| `area` | string | No | Name of an area or municipality |
+| `guests` | integer | No | Guests the venue must fit, 1 to 500 |
+| `audience` | string | No | `kids` (default) or `adults` |
+| `venue_types` | list[string] | No | Venue type names from `list_venue_filters` |
+| `amenities` | list[string] | No | Amenity names from `list_venue_filters` |
+| `space_type` | string | No | One space type name from `list_venue_filters` |
 
-**Returns:** Matching venues.
+**Returns:** Each venue with its slug, types, lowest prices, how it is booked and its page on the site.
 
 ---
 
-#### `filter_venues`
-Filter venues by criteria.
+#### `list_venue_filters`
+List the names that `customer_search_venues` filters by. The search matches a name as it is written here.
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `age_range` | string | No | Suitable age range |
-| `min_capacity` | integer | No | Minimum capacity |
-| `max_capacity` | integer | No | Maximum capacity |
-| `amenities` | list[string] | No | Required amenities |
-| `venue_type` | string | No | Venue type |
-| `price_range` | string | No | Price range |
+**Parameters:** None
 
-**Returns:** Filtered venues.
+**Returns:** Venue types, space types, amenities, areas and municipalities.
 
 ---
 
-#### `get_venue_details` (Customer)
-Get venue details.
+#### `customer_get_venue_details`
+Describe one venue.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `venue_slug` | string | Yes | Venue's slug |
+| `venue_slug` | string | Yes | Venue slug from `customer_search_venues` |
 
-**Returns:** Detailed venue information.
-
----
-
-#### `get_venue_recommendations`
-Get venue recommendations.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `preferences` | list[string] | No | User preferences |
-| `location` | string | No | Preferred location |
-| `event_type` | string | No | Event type |
-
-**Returns:** Recommended venues.
+**Returns:** Description, age range, spaces with capacity and base fee, menus, services, photo count and how the venue is booked.
 
 ---
 
 ### Availability
 
 #### `check_venue_availability`
-Check venue availability.
+Check which spaces and time slots of a venue are free on a date. Time slots are fixed by the venue. The answer does not say how many other guests are booked.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `venue_slug` | string | Yes | Venue's slug |
-| `date` | string | Yes | Date to check |
-| `guest_count` | integer | No | Expected guests |
+| `venue_slug` | string | Yes | Venue slug |
+| `date` | string | Yes | YYYY-MM-DD or a phrase such as "tomorrow". Not in the past |
+| `kids` | integer | No | Children in the party, 0 to 500 |
+| `adults` | integer | No | Adults in the party, 0 to 500 |
 
-**Returns:** Availability status and time slots.
-
----
-
-#### `get_available_time_slots`
-Get available time slots.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `venue_slug` | string | Yes | Venue's slug |
-| `date` | string | Yes | Date to check |
-| `space_slug` | string | No | Specific space |
-| `duration_hours` | integer | No | Required duration |
-
-**Returns:** Available time slots.
-
----
-
-#### `check_space_availability`
-Check specific space availability.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `venue_slug` | string | Yes | Venue's slug |
-| `space_slug` | string | Yes | Space's slug |
-| `date` | string | Yes | Date to check |
-| `start_time` | string | No | Desired start time |
-| `end_time` | string | No | Desired end time |
-
-**Returns:** Space availability.
+**Returns:** Each space, whether it takes parties that day, and whether the party fits each time slot. Without a party size, "fits" means only that the slot still takes a party.
 
 ---
 
 #### `check_multiple_venues_availability`
-Check multiple venues at once.
+Compare up to 10 venues on one date. A venue counts as fitting only when one of its time slots fits the party.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `venue_slugs` | string | Yes | Comma-separated slugs (max 10) |
-| `date` | string | Yes | Date to check |
-| `guest_count` | integer | No | Expected guests |
+| `venue_slugs` | list[string] | Yes | 1 to 10 venue slugs |
+| `date` | string | Yes | YYYY-MM-DD or a phrase such as "tomorrow" |
+| `kids` | integer | No | Children in the party |
+| `adults` | integer | No | Adults in the party |
 
-**Returns:** Availability for all venues.
+**Returns:** For each venue whether the party fits, and in which time slots.
 
 ---
 
-### Booking Management
+### Bookings
 
 #### `list_my_bookings`
-List your bookings.
+List the signed-in user's own bookings, and the bookings of parties that someone shared with them. A checkout that was never finished is not listed.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `status` | string | No | Filter by status |
-| `upcoming_only` | boolean | No | Only upcoming |
-| `past_only` | boolean | No | Only past |
+| `when` | string | No | `upcoming` (soonest first) or `past` (latest first) |
+| `status` | string | No | One of `pending_approval`, `approved_awaiting_payment`, `confirmed`, `rejected`, `requested_cancellation`, `cancelled`, `proposals_sent`, `capture_failed` |
+| `start_date` | string | No | First date |
+| `end_date` | string | No | Last date |
+| `venue_slug` | string | No | Bookings at one venue |
 | `page` | integer | No | Page number |
-| `page_size` | integer | No | Results per page |
+| `page_size` | integer | No | 20 by default, 100 at most |
 
-**Returns:** Your bookings.
+**Returns:** Each booking with date and time, venue and space, state, guests, price and id. The state is a label in the user's language with a stable code in brackets. A shared booking shows no price.
 
 ---
 
-#### `get_booking_details` (Customer)
-Get booking details.
+#### `customer_get_booking_details`
+Show one of the user's bookings.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `booking_id` | string | Yes | Booking ID |
+| `booking_id` | string | Yes | Booking id from `list_my_bookings` |
 
-**Returns:** Detailed booking information.
+**Returns:** State, venue and time, guests, price and deposit, menus and services, the note to the venue, the policy that was accepted, the page on the site, and whether a cancellation can still be asked for.
 
 ---
 
-#### `cancel_booking`
-Cancel a booking.
+#### `request_booking_cancellation`
+Ask for a booking to be cancelled. This is a request: the venue or KanoParty staff confirm it afterwards. The call cancels nothing and refunds nothing.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `booking_id` | string | Yes | Booking ID |
-| `reason` | string | No | Cancellation reason |
-| `confirm` | boolean | Yes | Must be true |
+| `booking_id` | string | Yes | Booking id from `list_my_bookings` |
+| `reason` | string | Yes | Why the user wants to cancel, at most 2000 characters |
+| `confirm` | boolean | No | `true` sends the request. Without it the tool only says what it will send |
 
-**Returns:** Cancellation confirmation and refund info.
-
----
-
-#### `get_booking_history`
-Get booking history.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `start_date` | string | No | Start date |
-| `end_date` | string | No | End date |
-| `venue_slug` | string | No | Filter by venue |
-| `page` | integer | No | Page number |
-| `page_size` | integer | No | Results per page |
-
-**Returns:** Booking history with statistics.
+**Returns:** Confirmation that the request was sent, or the reason it was refused. A request is refused when the booking is already cancelled or rejected, when a cancellation was already asked for, or when the booking is less than two days away.
 
 ---
 
-#### `get_booking_reminders`
-Get upcoming booking reminders.
-
-**Parameters:** None
-
-**Returns:** Reminders for upcoming bookings.
-
----
-
-### Profile Management
+### Profile
 
 #### `get_profile`
-Get your profile.
+Show the signed-in user's profile.
 
 **Parameters:** None
 
-**Returns:** Your profile information.
+**Returns:** Name, email, phone, profile completion and roles.
 
 ---
 
 #### `update_profile`
-Update your profile.
+Change the first name, last name or phone. The email cannot be changed here.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `first_name` | string | No | New first name |
 | `last_name` | string | No | New last name |
-| `phone` | string | No | New phone |
-| `email` | string | No | New email |
+| `phone` | string | No | New phone number. An empty string clears it |
 
-**Returns:** Updated profile.
-
----
-
-#### `get_account_settings`
-Get account settings.
-
-**Parameters:** None
-
-**Returns:** Account settings.
-
----
-
-### Support
-
-#### `get_faq_answers`
-Get FAQ answers.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `query` | string | No | Question or keyword |
-| `category` | string | No | FAQ category |
-
-**Returns:** Relevant FAQ answers.
-
----
-
-#### `get_contact_information`
-Get support contact info.
-
-**Parameters:** None
-
-**Returns:** Contact information.
-
----
-
-#### `get_platform_information`
-Get platform policies.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `info_type` | string | No | Type (terms, privacy, about) |
-
-**Returns:** Requested information.
-
+**Returns:** The profile after the change.

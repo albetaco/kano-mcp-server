@@ -649,7 +649,7 @@ async def list_my_venues(
 - Create MCP tools for customer booking operations:
   - `list_my_bookings` - List user's bookings
   - `get_booking_details` - Get booking information
-  - `cancel_booking` - Cancel bookings (if allowed)
+  - `request_booking_cancellation` - Ask for a booking to be cancelled (the venue or staff confirm it)
 - Note: May require customer-facing booking endpoints in Mobile API
 - Implement permission checks (users can only access their own bookings)
 

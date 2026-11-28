@@ -96,7 +96,7 @@ src/mcp_server/
 │       ├── availability.py
 │       ├── bookings.py
 │       ├── profile.py
-│       └── support.py
+│       └── rendering.py
 │
 └── utils/               # Shared utilities
     ├── __init__.py

@@ -49,7 +49,7 @@ def audit_log(
     Emit a structured audit event (no PII).
 
     Use for sensitive or mutating operations: booking status change, quote
-    accept/reject, cancel_booking, admin user lookup, etc.
+    accept/reject, request_booking_cancellation, admin user lookup, etc.
 
     Args:
         action: Action type (e.g. "booking.status_change", "quote.accept").

@@ -1,599 +1,311 @@
-"""Tests for customer venue discovery tools."""
+"""Tests for the customer venue tools."""
 
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from mcp_server.tools.customer.venues import (
-    filter_venues,
-    format_venue_details,
-    format_venue_filter_results,
-    format_venue_recommendations,
-    format_venue_search_results,
-    get_venue_details,
-    get_venue_recommendations,
-    search_venues,
+from mcp_server.api.client import APIError, InvalidRequestError, NotFoundError
+from mcp_server.tools.customer.venues import get_venue_details, list_venue_filters, search_venues
+from tests.tools.customer.samples import (
+    answers,
+    venue_detail,
+    venue_filters,
+    venue_search,
+    venue_summary,
 )
 
 
 class TestSearchVenues:
-    """Tests for search_venues tool."""
+    """customer_search_venues finds venues by text and by area."""
 
     @pytest.mark.asyncio
-    async def test_returns_venue_list(self, bypass_auth):
-        """Test search_venues returns formatted venue list."""
-        venues = [
-            {"name": "Kids Party Zone", "slug": "kids-party-zone"},
-            {"name": "Birthday Palace", "slug": "birthday-palace"},
-        ]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": venues}))
+    async def test_text_goes_to_the_api_as_q(self, as_customer):
+        as_customer.get = answers(venue_search())
 
-        result = await search_venues(ctx=MagicMock())
+        await search_venues(ctx=MagicMock(), query="party")
 
-        assert "Kids Party Zone" in result
-        assert "Birthday Palace" in result
-        bypass_auth.get.assert_called_once_with("/venues/", params={})
+        as_customer.get.assert_called_once_with("/venues/", params={"q": "party"})
 
     @pytest.mark.asyncio
-    async def test_returns_message_when_no_venues(self, bypass_auth):
-        """Test search_venues returns message when no venues found."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
+    async def test_every_filter_reaches_the_api_under_its_own_name(self, as_customer):
+        as_customer.get = answers(venue_search())
 
-        result = await search_venues(ctx=MagicMock())
-
-        assert "No venues found" in result
-
-    @pytest.mark.asyncio
-    async def test_with_query_parameter(self, bypass_auth):
-        """Test search_venues with search query."""
-        venues = [{"name": "Kids Party Zone", "slug": "kids"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": venues}))
-
-        result = await search_venues(ctx=MagicMock(), query="kids")
-
-        bypass_auth.get.assert_called_once_with("/venues/", params={"search": "kids"})
-
-    @pytest.mark.asyncio
-    async def test_with_location_parameter(self, bypass_auth):
-        """Test search_venues with location filter."""
-        venues = [{"name": "Athens Venue", "slug": "athens"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": venues}))
-
-        result = await search_venues(ctx=MagicMock(), location="Athens")
-
-        bypass_auth.get.assert_called_once_with("/venues/", params={"location": "Athens"})
-
-    @pytest.mark.asyncio
-    async def test_with_venue_type_parameter(self, bypass_auth):
-        """Test search_venues with venue type filter."""
-        venues = [{"name": "Corporate Event Hall", "slug": "corporate"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": venues}))
-
-        result = await search_venues(ctx=MagicMock(), venue_type="corporate")
-
-        bypass_auth.get.assert_called_once_with("/venues/", params={"venue_type": "corporate"})
-
-    @pytest.mark.asyncio
-    async def test_with_pagination(self, bypass_auth):
-        """Test search_venues with pagination."""
-        venues = [{"name": "Test Venue", "slug": "test"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": venues}))
-
-        result = await search_venues(ctx=MagicMock(), page=2, page_size=10)
-
-        bypass_auth.get.assert_called_once_with("/venues/", params={"page": 2, "page_size": 10})
-
-    @pytest.mark.asyncio
-    async def test_with_all_parameters(self, bypass_auth):
-        """Test search_venues with all parameters."""
-        venues = [{"name": "Test", "slug": "test"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": venues}))
-
-        result = await search_venues(
+        await search_venues(
             ctx=MagicMock(),
             query="party",
-            location="Athens",
-            venue_type="kids_party",
-            page=1,
-            page_size=20,
+            area="Kifisia",
+            guests=20,
+            audience="adults",
+            venue_types=["Bar", "Playground"],
+            amenities=["Pool", "Parking"],
+            space_type="Garden",
         )
 
-        bypass_auth.get.assert_called_once_with(
+        as_customer.get.assert_called_once_with(
             "/venues/",
             params={
-                "search": "party",
-                "location": "Athens",
-                "venue_type": "kids_party",
-                "page": 1,
-                "page_size": 20,
+                "q": "party",
+                "area": "Kifisia",
+                "guests": 20,
+                "audience": "adults",
+                "venue_types": "Bar,Playground",
+                "amenities": "Pool,Parking",
+                "space_type": "Garden",
             },
         )
 
     @pytest.mark.asyncio
-    async def test_handles_alternative_data_key(self, bypass_auth):
-        """Test search_venues handles 'venues' key."""
-        venues = [{"name": "Alt Key Venue", "slug": "alt"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"venues": venues}))
+    async def test_search_for_nothing_is_not_sent(self, as_customer):
+        """The API needs a text or an area. The tool says so without a call."""
+        result = await search_venues(ctx=MagicMock(), guests=20)
 
-        result = await search_venues(ctx=MagicMock())
-
-        assert "Alt Key Venue" in result
+        as_customer.get.assert_not_called()
+        assert "query" in result and "area" in result
 
     @pytest.mark.asyncio
-    async def test_handles_api_error(self, bypass_auth):
-        """Test search_venues handles API errors gracefully."""
-        from mcp_server.api.client import APIError
+    async def test_result_shows_what_a_person_picks_a_venue_by(self, as_customer):
+        as_customer.get = answers(venue_search())
 
-        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
+        result = await search_venues(ctx=MagicMock(), query="party")
 
-        result = await search_venues(ctx=MagicMock())
-
-        assert "error" in result.lower()
-
-    @pytest.mark.asyncio
-    async def test_handles_unexpected_exception(self, bypass_auth):
-        """Test search_venues handles unexpected exceptions."""
-        bypass_auth.get = AsyncMock(side_effect=Exception("Unexpected error"))
-
-        result = await search_venues(ctx=MagicMock())
-
-        assert "error" in result.lower()
-
-
-class TestFilterVenues:
-    """Tests for filter_venues tool."""
+        assert "Party Palace" in result
+        assert "party-palace" in result
+        assert "Playground" in result
+        assert "€100.00" in result
+        assert "€12.00" in result
+        assert "takes bookings on the site" in result
+        assert "https://www.kanoparty.gr/venues/party-palace/" in result
 
     @pytest.mark.asyncio
-    async def test_returns_filtered_venues(self, bypass_auth):
-        """Test filter_venues returns filtered venue list."""
-        venues = [{"name": "Large Venue", "capacity": 100, "slug": "large"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": venues}))
+    async def test_venue_that_is_no_partner_takes_quote_requests_only(self, as_customer):
+        as_customer.get = answers(venue_search(venues=[venue_summary(is_registered=False)]))
 
-        result = await filter_venues(ctx=MagicMock(), min_capacity=50)
+        result = await search_venues(ctx=MagicMock(), query="party")
 
-        assert "Large Venue" in result
-        bypass_auth.get.assert_called_once_with("/venues/", params={"min_capacity": 50})
+        assert "takes quote requests only" in result
+        assert "takes bookings on the site" not in result
 
     @pytest.mark.asyncio
-    async def test_with_capacity_filters(self, bypass_auth):
-        """Test filter_venues with capacity filters."""
-        venues = [{"name": "Medium Venue", "slug": "medium"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": venues}))
+    async def test_phone_only_venue_shows_its_booking_number(self, as_customer):
+        venue = venue_summary(
+            is_registered=False, phone_contact_only=True, phone_contact_number="+302105550001"
+        )
+        as_customer.get = answers(venue_search(venues=[venue]))
 
-        result = await filter_venues(ctx=MagicMock(), min_capacity=20, max_capacity=50)
+        result = await search_venues(ctx=MagicMock(), query="party")
 
-        bypass_auth.get.assert_called_once_with(
-            "/venues/", params={"min_capacity": 20, "max_capacity": 50}
+        assert "by phone only" in result
+        assert "+302105550001" in result
+
+    @pytest.mark.asyncio
+    async def test_price_that_is_zero_is_left_out(self, as_customer):
+        """A venue without a price on record shows no price, not a price of zero."""
+        venue = venue_summary(base_fee="0", child_menu_price="0", price_label="")
+        as_customer.get = answers(venue_search(venues=[venue]))
+
+        result = await search_venues(ctx=MagicMock(), query="party")
+
+        assert "€0" not in result
+
+    @pytest.mark.asyncio
+    async def test_matched_area_and_nearby_venues_are_told_apart(self, as_customer):
+        nearby = venue_summary(name="Near Farm", slug="near-farm")
+        as_customer.get = answers(
+            venue_search(
+                matched_area={"name": "Kifisia", "slug": "kifisia", "kind": "area"},
+                adjacent_venues=[nearby],
+            )
         )
 
-    @pytest.mark.asyncio
-    async def test_with_age_filters(self, bypass_auth):
-        """Test filter_venues with age filters."""
-        venues = [{"name": "Kids Venue", "slug": "kids"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": venues}))
+        result = await search_venues(ctx=MagicMock(), area="Kifisia")
 
-        result = await filter_venues(ctx=MagicMock(), min_age=3, max_age=12)
-
-        bypass_auth.get.assert_called_once_with("/venues/", params={"min_age": 3, "max_age": 12})
+        assert "Kifisia" in result
+        assert result.index("Party Palace") < result.index("Near") < result.index("Near Farm")
 
     @pytest.mark.asyncio
-    async def test_with_amenities_filter(self, bypass_auth):
-        """Test filter_venues with amenities filter."""
-        venues = [{"name": "Amenities Venue", "slug": "amenities"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": venues}))
+    async def test_no_venue_says_so_and_still_lists_nearby_ones(self, as_customer):
+        nearby = venue_summary(name="Near Farm", slug="near-farm")
+        as_customer.get = answers(
+            venue_search(
+                venues=[],
+                count=0,
+                matched_area={"name": "Kifisia", "slug": "kifisia", "kind": "area"},
+                adjacent_venues=[nearby],
+            )
+        )
 
-        result = await filter_venues(ctx=MagicMock(), amenities="parking,wifi")
-
-        bypass_auth.get.assert_called_once_with("/venues/", params={"amenities": "parking,wifi"})
-
-    @pytest.mark.asyncio
-    async def test_with_price_range_filter(self, bypass_auth):
-        """Test filter_venues with price range filter."""
-        venues = [{"name": "Budget Venue", "slug": "budget"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": venues}))
-
-        result = await filter_venues(ctx=MagicMock(), price_range="budget")
-
-        bypass_auth.get.assert_called_once_with("/venues/", params={"price_range": "budget"})
-
-    @pytest.mark.asyncio
-    async def test_returns_message_when_no_venues(self, bypass_auth):
-        """Test filter_venues returns message when no venues match."""
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": []}))
-
-        result = await filter_venues(ctx=MagicMock(), min_capacity=1000)
+        result = await search_venues(ctx=MagicMock(), area="Kifisia")
 
         assert "No venues found" in result
+        assert "Near Farm" in result
 
     @pytest.mark.asyncio
-    async def test_handles_api_error(self, bypass_auth):
-        """Test filter_venues handles API errors gracefully."""
-        from mcp_server.api.client import APIError
+    async def test_result_says_what_it_leaves_out(self, as_customer):
+        """The model must not look for an address or a phone that is not there."""
+        as_customer.get = answers(venue_search())
 
-        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
+        result = await search_venues(ctx=MagicMock(), query="party")
 
-        result = await filter_venues(ctx=MagicMock())
+        assert "address" in result.lower()
+        assert "not shown" in result.lower()
+
+    @pytest.mark.asyncio
+    async def test_refusal_of_the_api_reaches_the_model(self, as_customer):
+        """The API says which values a parameter takes. That is the answer."""
+        as_customer.get = AsyncMock(
+            side_effect=InvalidRequestError("Invalid guests. Use a whole number from 1 to 500.")
+        )
+
+        result = await search_venues(ctx=MagicMock(), query="party", guests=900)
+
+        assert "Use a whole number from 1 to 500" in result
+
+
+class TestListVenueFilters:
+    """list_venue_filters lists the names the search filters by."""
+
+    @pytest.mark.asyncio
+    async def test_reads_the_filters_endpoint(self, as_customer):
+        as_customer.get = answers(venue_filters())
+
+        await list_venue_filters(ctx=MagicMock())
+
+        as_customer.get.assert_called_once_with("/venues/filters/")
+
+    @pytest.mark.asyncio
+    async def test_lists_every_kind_of_name(self, as_customer):
+        as_customer.get = answers(venue_filters())
+
+        result = await list_venue_filters(ctx=MagicMock())
+
+        for name in ("Bar", "Playground", "Garden", "Hall", "Parking", "Pool", "Kifisia", "Athens"):
+            assert name in result
+        for heading in ("Venue types", "Space types", "Amenities", "Areas", "Municipalities"):
+            assert heading in result
+
+    @pytest.mark.asyncio
+    async def test_empty_list_says_none(self, as_customer):
+        filters = venue_filters()
+        filters["amenities"] = []
+        as_customer.get = answers(filters)
+
+        result = await list_venue_filters(ctx=MagicMock())
+
+        assert "Amenities: none" in result
+
+    @pytest.mark.asyncio
+    async def test_failure_of_the_api_is_reported(self, as_customer):
+        as_customer.get = AsyncMock(side_effect=APIError("API request failed: 500"))
+
+        result = await list_venue_filters(ctx=MagicMock())
 
         assert "error" in result.lower()
+        assert "Venue types" not in result
 
 
 class TestGetVenueDetails:
-    """Tests for get_venue_details tool."""
+    """customer_get_venue_details describes one venue."""
 
     @pytest.mark.asyncio
-    async def test_returns_venue_details(self, bypass_auth):
-        """Test get_venue_details returns formatted venue details."""
-        venue = {
-            "name": "Paradise Party Hall",
-            "slug": "paradise-party-hall",
-            "address": "123 Main St",
-            "rating": 4.8,
-        }
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data=venue))
+    async def test_reads_the_venue_by_slug(self, as_customer):
+        as_customer.get = answers(venue_detail())
 
-        result = await get_venue_details(ctx=MagicMock(), venue_slug="paradise-party-hall")
+        await get_venue_details(ctx=MagicMock(), venue_slug="party-palace")
 
-        assert "Paradise Party Hall" in result
-        assert "123 Main St" in result
-        bypass_auth.get.assert_called_once_with("/venues/paradise-party-hall/")
+        as_customer.get.assert_called_once_with("/venues/party-palace/")
 
     @pytest.mark.asyncio
-    async def test_venue_not_found(self, bypass_auth):
-        """Test get_venue_details handles not found."""
-        from mcp_server.api.client import NotFoundError
+    async def test_describes_the_venue(self, as_customer):
+        as_customer.get = answers(venue_detail())
 
-        bypass_auth.get = AsyncMock(side_effect=NotFoundError("Not found"))
+        result = await get_venue_details(ctx=MagicMock(), venue_slug="party-palace")
 
-        result = await get_venue_details(ctx=MagicMock(), venue_slug="nonexistent")
-
-        assert "not found" in result.lower()
-
-    @pytest.mark.asyncio
-    async def test_handles_api_error(self, bypass_auth):
-        """Test get_venue_details handles API errors gracefully."""
-        from mcp_server.api.client import APIError
-
-        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
-
-        result = await get_venue_details(ctx=MagicMock(), venue_slug="test")
-
-        assert "error" in result.lower() or "not found" in result.lower()
-
-
-class TestGetVenueRecommendations:
-    """Tests for get_venue_recommendations tool."""
+        assert "Party Palace" in result
+        assert "A big hall with a garden." in result
+        assert "3 to 10" in result
+        assert "Main Hall" in result and "20 children" in result and "30 adults" in result
+        assert "€100.00" in result
+        assert "Garden" in result and "€80.00" in result
+        assert "Clown" in result and "€50.00" in result
+        assert "Cleaning" in result and "required" in result
+        assert "12" in result
 
     @pytest.mark.asyncio
-    async def test_returns_recommendations(self, bypass_auth):
-        """Test get_venue_recommendations returns recommendations."""
-        recommendations = [
-            {"name": "Perfect Venue", "slug": "perfect", "match_reason": "Great location"},
-        ]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": recommendations}))
+    async def test_menus_are_listed_once(self, as_customer):
+        """The API repeats the venue's menus under each space."""
+        as_customer.get = answers(venue_detail())
 
-        result = await get_venue_recommendations(ctx=MagicMock(), event_type="birthday")
+        result = await get_venue_details(ctx=MagicMock(), venue_slug="party-palace")
 
-        assert "Perfect Venue" in result
-        bypass_auth.get.assert_called_once_with(
-            "/venues/recommendations/", params={"event_type": "birthday"}
+        assert result.count("Kids menu") == 1
+        assert result.count("Buffet") == 1
+        assert "€12.00" in result and "€18.00" in result
+
+    @pytest.mark.asyncio
+    async def test_venue_that_books_online_points_to_its_page(self, as_customer):
+        as_customer.get = answers(venue_detail())
+
+        result = await get_venue_details(ctx=MagicMock(), venue_slug="party-palace")
+
+        assert "can be booked on the site" in result
+        assert "https://www.kanoparty.gr/venues/party-palace/" in result
+
+    @pytest.mark.asyncio
+    async def test_venue_that_does_not_book_online_takes_quote_requests(self, as_customer):
+        as_customer.get = answers(venue_detail(books_online=False))
+
+        result = await get_venue_details(ctx=MagicMock(), venue_slug="party-palace")
+
+        assert "quote requests" in result
+        assert "can be booked on the site" not in result
+
+    @pytest.mark.asyncio
+    async def test_phone_only_venue_says_how_to_reach_it(self, as_customer):
+        as_customer.get = answers(
+            venue_detail(
+                books_online=False,
+                phone_contact_only=True,
+                phone_contact_number="+302105550001",
+                phone_contact_hours="Mon to Fri, 10:00 to 18:00",
+                phone_contact_instructions="Ask for Maria.",
+            )
         )
 
-    @pytest.mark.asyncio
-    async def test_with_all_parameters(self, bypass_auth):
-        """Test get_venue_recommendations with all parameters."""
-        recommendations = [{"name": "Test", "slug": "test"}]
-        bypass_auth.get = AsyncMock(return_value=MagicMock(data={"results": recommendations}))
+        result = await get_venue_details(ctx=MagicMock(), venue_slug="phone-house")
 
-        result = await get_venue_recommendations(
-            ctx=MagicMock(),
-            event_type="birthday",
-            guest_count=30,
-            child_age=8,
-            location="Athens",
-            budget="moderate",
-        )
-
-        bypass_auth.get.assert_called_once_with(
-            "/venues/recommendations/",
-            params={
-                "event_type": "birthday",
-                "guest_count": 30,
-                "child_age": 8,
-                "location": "Athens",
-                "budget": "moderate",
-            },
-        )
+        assert "by phone only" in result
+        assert "+302105550001" in result
+        assert "Mon to Fri, 10:00 to 18:00" in result
+        assert "Ask for Maria." in result
 
     @pytest.mark.asyncio
-    async def test_fallback_to_regular_search(self, bypass_auth):
-        """Test fallback to regular search when recommendations empty."""
-        # First call returns empty, second returns venues
-        bypass_auth.get = AsyncMock(
-            side_effect=[
-                MagicMock(data={"results": []}),
-                MagicMock(data={"venues": [{"name": "Fallback", "slug": "fallback"}]}),
-            ]
+    async def test_venue_without_ages_or_extras_still_renders(self, as_customer):
+        as_customer.get = answers(
+            venue_detail(minimum_age=None, maximum_age=None, services=[], spaces=[], photo_count=0)
         )
 
-        result = await get_venue_recommendations(ctx=MagicMock())
+        result = await get_venue_details(ctx=MagicMock(), venue_slug="party-palace")
 
-        assert "Fallback" in result
-        assert bypass_auth.get.call_count == 2
+        assert "Party Palace" in result
+        assert "None" not in result
 
     @pytest.mark.asyncio
-    async def test_no_recommendations_message(self, bypass_auth):
-        """Test message when no recommendations found."""
-        bypass_auth.get = AsyncMock(
-            side_effect=[
-                MagicMock(data={"results": []}),
-                MagicMock(data={"results": []}),
-            ]
+    async def test_age_range_with_one_end(self, as_customer):
+        as_customer.get = answers(venue_detail(minimum_age=4, maximum_age=None))
+        from_four = await get_venue_details(ctx=MagicMock(), venue_slug="party-palace")
+        as_customer.get = answers(venue_detail(minimum_age=None, maximum_age=12))
+        up_to_twelve = await get_venue_details(ctx=MagicMock(), venue_slug="party-palace")
+
+        assert "Ages: from 4" in from_four
+        assert "Ages: up to 12" in up_to_twelve
+
+    @pytest.mark.asyncio
+    async def test_unknown_venue_is_not_found(self, as_customer):
+        as_customer.get = AsyncMock(
+            side_effect=NotFoundError("Resource not found: https://api/venues/nope/")
         )
 
-        result = await get_venue_recommendations(ctx=MagicMock())
+        result = await get_venue_details(ctx=MagicMock(), venue_slug="nope")
 
-        assert "No venue recommendations found" in result
-
-    @pytest.mark.asyncio
-    async def test_handles_api_error(self, bypass_auth):
-        """Test get_venue_recommendations handles API errors gracefully."""
-        from mcp_server.api.client import APIError
-
-        bypass_auth.get = AsyncMock(side_effect=APIError("API error", 500))
-
-        result = await get_venue_recommendations(ctx=MagicMock())
-
-        assert "error" in result.lower()
-
-
-class TestFormatVenueSearchResults:
-    """Tests for format_venue_search_results function."""
-
-    def test_empty_results(self):
-        """Test formatting empty search results."""
-        result = format_venue_search_results([], query="test", location=None)
-        assert "Search Results" in result
-        assert "Found 0 venue(s)" in result
-        assert "test" in result
-
-    def test_single_venue(self):
-        """Test formatting single venue result."""
-        venues = [
-            {
-                "name": "Kids Party Zone",
-                "address": "123 Fun Street",
-                "venue_type": "kids_party",
-                "capacity": 50,
-                "rating": 4.5,
-                "slug": "kids-party-zone",
-            }
-        ]
-        result = format_venue_search_results(venues, query=None, location="Athens")
-        assert "Kids Party Zone" in result
-        assert "123 Fun Street" in result
-        assert "kids_party" in result
-        assert "50" in result
-        assert "4.5" in result
-        assert "kids-party-zone" in result
-        assert "Athens" in result
-
-    def test_multiple_venues(self):
-        """Test formatting multiple venue results."""
-        venues = [
-            {"name": "Venue A", "slug": "venue-a"},
-            {"name": "Venue B", "slug": "venue-b"},
-            {"name": "Venue C", "slug": "venue-c"},
-        ]
-        result = format_venue_search_results(venues, query=None, location=None)
-        assert "Found 3 venue(s)" in result
-        assert "Venue A" in result
-        assert "Venue B" in result
-        assert "Venue C" in result
-
-    def test_with_price_range(self):
-        """Test formatting venue with price range."""
-        venues = [{"name": "Test", "slug": "test", "price_range": "moderate"}]
-        result = format_venue_search_results(venues, query=None, location=None)
-        assert "moderate" in result
-
-
-class TestFormatVenueFilterResults:
-    """Tests for format_venue_filter_results function."""
-
-    def test_with_capacity_filter(self):
-        """Test formatting with capacity filter."""
-        venues = [{"name": "Test Venue", "capacity": 30}]
-        filters = {"min_capacity": 20, "max_capacity": 40}
-        result = format_venue_filter_results(venues, filters)
-        assert "Filtered Venues" in result
-        assert "20-40 guests" in result
-
-    def test_with_venue_type_filter(self):
-        """Test formatting with venue type filter."""
-        venues = [{"name": "Test", "slug": "test"}]
-        filters = {"venue_type": "corporate"}
-        result = format_venue_filter_results(venues, filters)
-        assert "corporate" in result
-
-    def test_with_location_filter(self):
-        """Test formatting with location filter."""
-        venues = [{"name": "Test", "slug": "test"}]
-        filters = {"location": "Athens"}
-        result = format_venue_filter_results(venues, filters)
-        assert "Athens" in result
-
-    def test_with_amenities(self):
-        """Test formatting venues with amenities."""
-        venues = [
-            {
-                "name": "Deluxe Venue",
-                "amenities": ["parking", "wifi", "catering", "playground", "ac"],
-            }
-        ]
-        result = format_venue_filter_results(venues, {})
-        assert "parking" in result
-        assert "wifi" in result
-
-    def test_with_address(self):
-        """Test formatting venues with address."""
-        venues = [{"name": "Test", "slug": "test", "address": "123 Test St"}]
-        result = format_venue_filter_results(venues, {})
-        assert "123 Test St" in result
-
-
-class TestFormatVenueDetails:
-    """Tests for format_venue_details function."""
-
-    def test_basic_details(self):
-        """Test basic venue details formatting."""
-        venue = {
-            "name": "Paradise Party Hall",
-            "address": "456 Main Ave",
-            "phone": "+30 210 1234567",
-            "email": "info@paradise.gr",
-            "rating": 4.8,
-        }
-        result = format_venue_details(venue)
-        assert "Paradise Party Hall" in result
-        assert "456 Main Ave" in result
-        assert "+30 210 1234567" in result
-        assert "info@paradise.gr" in result
-        assert "4.8" in result
-
-    def test_with_website(self):
-        """Test venue details with website."""
-        venue = {"name": "Test", "website": "https://example.com"}
-        result = format_venue_details(venue)
-        assert "https://example.com" in result
-
-    def test_with_capacity_and_age(self):
-        """Test venue details with capacity and age range."""
-        venue = {
-            "name": "Test",
-            "capacity": 100,
-            "min_age": 3,
-            "max_age": 12,
-        }
-        result = format_venue_details(venue)
-        assert "100" in result
-        assert "3-12" in result
-
-    def test_with_spaces(self):
-        """Test venue details with spaces."""
-        venue = {
-            "name": "Multi-Space Venue",
-            "spaces": [
-                {"name": "Main Hall", "capacity": 50, "price": "100"},
-                {"name": "Garden", "capacity": 30, "price": "75"},
-            ],
-        }
-        result = format_venue_details(venue)
-        assert "Main Hall" in result
-        assert "Garden" in result
-        assert "50" in result
-        assert "30" in result
-
-    def test_with_services(self):
-        """Test venue details with services."""
-        venue = {
-            "name": "Full Service Venue",
-            "services": [
-                {"name": "Catering", "price": "25"},
-                {"name": "Photography", "price": "100"},
-            ],
-        }
-        result = format_venue_details(venue)
-        assert "Catering" in result
-        assert "Photography" in result
-
-    def test_description_truncation(self):
-        """Test long description is truncated."""
-        venue = {
-            "name": "Test",
-            "description": "A" * 500,  # Long description
-        }
-        result = format_venue_details(venue)
-        assert "..." in result
-        # Should be truncated to ~400 chars + ...
-        assert len(venue["description"]) > 400
-
-    def test_availability_hint(self):
-        """Test availability hint is included."""
-        venue = {"name": "Test", "slug": "test-venue"}
-        result = format_venue_details(venue)
-        assert "check_venue_availability" in result
-        assert "test-venue" in result
-
-    def test_with_amenities_list(self):
-        """Test venue details with amenities list."""
-        venue = {"name": "Test", "amenities": ["pool", "wifi", "parking"]}
-        result = format_venue_details(venue)
-        assert "pool" in result
-        assert "wifi" in result
-
-    def test_with_pricing(self):
-        """Test venue details with pricing info."""
-        venue = {"name": "Test", "price_range": "premium", "base_price": 200}
-        result = format_venue_details(venue)
-        assert "premium" in result
-        assert "200" in result
-
-
-class TestFormatVenueRecommendations:
-    """Tests for format_venue_recommendations function."""
-
-    def test_empty_recommendations(self):
-        """Test formatting empty recommendations."""
-        result = format_venue_recommendations([], {})
-        assert "Recommended Venues" in result
-        assert "Top 0" in result
-
-    def test_with_preferences(self):
-        """Test recommendations with preferences shown."""
-        venues = [{"name": "Test", "slug": "test"}]
-        preferences = {
-            "event_type": "birthday",
-            "guest_count": 20,
-            "location": "Athens",
-        }
-        result = format_venue_recommendations(venues, preferences)
-        assert "birthday" in result
-        assert "20" in result
-        assert "Athens" in result
-
-    def test_with_match_reason(self):
-        """Test recommendations with match reason."""
-        venues = [
-            {
-                "name": "Perfect Match",
-                "match_reason": "Great for kids parties with playground",
-                "slug": "perfect-match",
-            }
-        ]
-        result = format_venue_recommendations(venues, {})
-        assert "Perfect Match" in result
-        assert "Great for kids parties" in result
-
-    def test_with_rating(self):
-        """Test recommendations with rating."""
-        venues = [{"name": "Test", "slug": "test", "rating": 4.9}]
-        result = format_venue_recommendations(venues, {})
-        assert "4.9" in result
-
-    def test_with_capacity(self):
-        """Test recommendations with capacity."""
-        venues = [{"name": "Test", "slug": "test", "capacity": 50}]
-        result = format_venue_recommendations(venues, {})
-        assert "50" in result
-
-    def test_with_address(self):
-        """Test recommendations with address."""
-        venues = [{"name": "Test", "slug": "test", "address": "123 Test St"}]
-        result = format_venue_recommendations(venues, {})
-        assert "123 Test St" in result
-
-    def test_with_price_range(self):
-        """Test recommendations with price range."""
-        venues = [{"name": "Test", "slug": "test", "price_range": "budget"}]
-        result = format_venue_recommendations(venues, {})
-        assert "budget" in result
+        assert "Venue 'nope' not found" in result
+        assert "Mobile API endpoints" not in result
