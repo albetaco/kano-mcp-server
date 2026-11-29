@@ -5,6 +5,7 @@ from typing import Optional
 
 from fastmcp import FastMCP
 from fastmcp.server.auth import AuthProvider, RemoteAuthProvider
+from mcp.types import ToolAnnotations
 from pydantic import AnyHttpUrl
 from starlette.applications import Starlette
 from starlette.requests import Request
@@ -90,6 +91,18 @@ def build_auth() -> Optional[AuthProvider]:
 
 
 # Initialize FastMCP server
+
+# What each tool does to its environment. MCP clients read these hints to
+# decide whether a call needs a person's approval, so a tool that only reads
+# says so, and a tool that changes something never claims to only read.
+READS = ToolAnnotations(
+    readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
+)
+WRITES_SAFE = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
+# Writes that cannot be taken back by the caller: a rejection, a deletion, a
+# status change or a cancellation request.
+WRITES_DESTRUCTIVE = ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=False)
+
 mcp = FastMCP(settings.server_name, auth=build_auth())
 mcp.add_middleware(RoleToolFilter())
 
@@ -105,7 +118,7 @@ async def health(request: Request) -> JSONResponse:
     return JSONResponse({"status": "ok"})
 
 
-@mcp.tool(tags={PUBLIC})
+@mcp.tool(tags={PUBLIC}, annotations=READS)
 @trace_tool("health_check")
 async def health_check() -> str:
     """
@@ -122,116 +135,172 @@ async def health_check() -> str:
 
 # Register admin tools
 # User Management Tools
-mcp.tool(tags={"admin"})(trace_tool("get_user_by_email")(users.get_user_by_email))
-mcp.tool(tags={"admin"})(trace_tool("list_users")(users.list_users))
-mcp.tool(tags={"admin"})(trace_tool("get_user_details")(users.get_user_details))
-mcp.tool(tags={"admin"})(trace_tool("get_user_statistics")(users.get_user_statistics))
+mcp.tool(tags={"admin"}, annotations=READS)(
+    trace_tool("get_user_by_email")(users.get_user_by_email)
+)
+mcp.tool(tags={"admin"}, annotations=READS)(trace_tool("list_users")(users.list_users))
+mcp.tool(tags={"admin"}, annotations=READS)(trace_tool("get_user_details")(users.get_user_details))
+mcp.tool(tags={"admin"}, annotations=READS)(
+    trace_tool("get_user_statistics")(users.get_user_statistics)
+)
 
 # Venue Management Tools
-mcp.tool(tags={"admin"})(trace_tool("list_venues")(venues.list_venues))
-mcp.tool(tags={"admin"})(trace_tool("get_venue_details")(venues.get_venue_details))
-mcp.tool(tags={"admin"})(trace_tool("get_venue_statistics")(venues.get_venue_statistics))
-mcp.tool(tags={"admin"})(trace_tool("search_venues")(venues.search_venues))
+mcp.tool(tags={"admin"}, annotations=READS)(trace_tool("list_venues")(venues.list_venues))
+mcp.tool(tags={"admin"}, annotations=READS)(
+    trace_tool("get_venue_details")(venues.get_venue_details)
+)
+mcp.tool(tags={"admin"}, annotations=READS)(
+    trace_tool("get_venue_statistics")(venues.get_venue_statistics)
+)
+mcp.tool(tags={"admin"}, annotations=READS)(trace_tool("search_venues")(venues.search_venues))
 
 # Booking Management Tools
-mcp.tool(tags={"admin"})(trace_tool("list_bookings")(bookings.list_bookings))
-mcp.tool(tags={"admin"})(trace_tool("get_booking_details")(bookings.get_booking_details))
-mcp.tool(tags={"admin"})(trace_tool("get_booking_statistics")(bookings.get_booking_statistics))
+mcp.tool(tags={"admin"}, annotations=READS)(trace_tool("list_bookings")(bookings.list_bookings))
+mcp.tool(tags={"admin"}, annotations=READS)(
+    trace_tool("get_booking_details")(bookings.get_booking_details)
+)
+mcp.tool(tags={"admin"}, annotations=READS)(
+    trace_tool("get_booking_statistics")(bookings.get_booking_statistics)
+)
 
 # System Health & Analytics Tools
-mcp.tool(tags={"admin"})(trace_tool("check_system_health")(analytics.check_system_health))
-mcp.tool(tags={"admin"})(trace_tool("get_platform_statistics")(analytics.get_platform_statistics))
+mcp.tool(tags={"admin"}, annotations=READS)(
+    trace_tool("check_system_health")(analytics.check_system_health)
+)
+mcp.tool(tags={"admin"}, annotations=READS)(
+    trace_tool("get_platform_statistics")(analytics.get_platform_statistics)
+)
 
 # Quote Request Management Tools
-mcp.tool(tags={"admin"})(trace_tool("list_quote_requests")(quotes.list_quote_requests))
-mcp.tool(tags={"admin"})(trace_tool("get_quote_request_details")(quotes.get_quote_request_details))
-mcp.tool(tags={"admin"})(
+mcp.tool(tags={"admin"}, annotations=READS)(
+    trace_tool("list_quote_requests")(quotes.list_quote_requests)
+)
+mcp.tool(tags={"admin"}, annotations=READS)(
+    trace_tool("get_quote_request_details")(quotes.get_quote_request_details)
+)
+mcp.tool(tags={"admin"}, annotations=READS)(
     trace_tool("get_quote_request_statistics")(quotes.get_quote_request_statistics)
 )
 
 # Register manager tools (use unique names for tools that exist in other roles)
 # Manager Venue Tools
-mcp.tool(tags={"manager"})(trace_tool("list_my_venues")(manager_venues.list_my_venues))
-mcp.tool(name="manager_get_venue_details", tags={"manager"})(
+mcp.tool(tags={"manager"}, annotations=READS)(
+    trace_tool("list_my_venues")(manager_venues.list_my_venues)
+)
+mcp.tool(name="manager_get_venue_details", tags={"manager"}, annotations=READS)(
     trace_tool("manager_get_venue_details")(manager_venues.get_venue_details)
 )
-mcp.tool(tags={"manager"})(trace_tool("update_venue")(manager_venues.update_venue))
-mcp.tool(name="manager_get_venue_statistics", tags={"manager"})(
+mcp.tool(tags={"manager"}, annotations=WRITES_SAFE)(
+    trace_tool("update_venue")(manager_venues.update_venue)
+)
+mcp.tool(name="manager_get_venue_statistics", tags={"manager"}, annotations=READS)(
     trace_tool("manager_get_venue_statistics")(manager_venues.get_venue_statistics)
 )
-mcp.tool(tags={"manager"})(trace_tool("list_venue_spaces")(manager_venues.list_venue_spaces))
-mcp.tool(tags={"manager"})(trace_tool("list_venue_services")(manager_venues.list_venue_services))
+mcp.tool(tags={"manager"}, annotations=READS)(
+    trace_tool("list_venue_spaces")(manager_venues.list_venue_spaces)
+)
+mcp.tool(tags={"manager"}, annotations=READS)(
+    trace_tool("list_venue_services")(manager_venues.list_venue_services)
+)
 
 # Manager Booking Tools
-mcp.tool(name="manager_list_bookings", tags={"manager"})(
+mcp.tool(name="manager_list_bookings", tags={"manager"}, annotations=READS)(
     trace_tool("manager_list_bookings")(manager_bookings.list_bookings)
 )
-mcp.tool(name="manager_get_booking_details", tags={"manager"})(
+mcp.tool(name="manager_get_booking_details", tags={"manager"}, annotations=READS)(
     trace_tool("manager_get_booking_details")(manager_bookings.get_booking_details)
 )
-mcp.tool(tags={"manager"})(
+mcp.tool(tags={"manager"}, annotations=WRITES_DESTRUCTIVE)(
     trace_tool("update_booking_status")(manager_bookings.update_booking_status)
 )
-mcp.tool(tags={"manager"})(
+mcp.tool(tags={"manager"}, annotations=WRITES_SAFE)(
     trace_tool("create_quick_booking")(manager_bookings.create_quick_booking)
 )
-mcp.tool(tags={"manager"})(trace_tool("search_bookings")(manager_bookings.search_bookings))
+mcp.tool(tags={"manager"}, annotations=READS)(
+    trace_tool("search_bookings")(manager_bookings.search_bookings)
+)
 
 # Manager Calendar & Availability Tools
-mcp.tool(tags={"manager"})(trace_tool("get_calendar_events")(manager_calendar.get_calendar_events))
-mcp.tool(tags={"manager"})(trace_tool("check_availability")(manager_calendar.check_availability))
-mcp.tool(tags={"manager"})(trace_tool("add_closure")(manager_calendar.add_closure))
-mcp.tool(tags={"manager"})(trace_tool("list_discounts")(manager_calendar.list_discounts))
+mcp.tool(tags={"manager"}, annotations=READS)(
+    trace_tool("get_calendar_events")(manager_calendar.get_calendar_events)
+)
+mcp.tool(tags={"manager"}, annotations=READS)(
+    trace_tool("check_availability")(manager_calendar.check_availability)
+)
+mcp.tool(tags={"manager"}, annotations=WRITES_SAFE)(
+    trace_tool("add_closure")(manager_calendar.add_closure)
+)
+mcp.tool(tags={"manager"}, annotations=READS)(
+    trace_tool("list_discounts")(manager_calendar.list_discounts)
+)
 
 # Manager Revenue & Statistics Tools
-mcp.tool(tags={"manager"})(trace_tool("get_revenue")(manager_revenue.get_revenue))
-mcp.tool(tags={"manager"})(trace_tool("get_statistics")(manager_revenue.get_statistics))
-mcp.tool(tags={"manager"})(
+mcp.tool(tags={"manager"}, annotations=READS)(
+    trace_tool("get_revenue")(manager_revenue.get_revenue)
+)
+mcp.tool(tags={"manager"}, annotations=READS)(
+    trace_tool("get_statistics")(manager_revenue.get_statistics)
+)
+mcp.tool(tags={"manager"}, annotations=READS)(
     trace_tool("analyze_venue_performance")(manager_revenue.analyze_venue_performance)
 )
 
 # Manager Notification Tools
-mcp.tool(name="manager_list_notifications", tags={"manager"})(
+mcp.tool(name="manager_list_notifications", tags={"manager"}, annotations=READS)(
     trace_tool("manager_list_notifications")(manager_notifications.list_notifications)
 )
-mcp.tool(name="manager_mark_notification_read", tags={"manager"})(
+mcp.tool(name="manager_mark_notification_read", tags={"manager"}, annotations=WRITES_SAFE)(
     trace_tool("manager_mark_notification_read")(manager_notifications.mark_notification_read)
 )
 
 # Manager Quote Request Tools
-mcp.tool(name="manager_list_quote_requests", tags={"manager"})(
+mcp.tool(name="manager_list_quote_requests", tags={"manager"}, annotations=READS)(
     trace_tool("manager_list_quote_requests")(manager_quotes.list_quote_requests)
 )
-mcp.tool(name="manager_get_quote_request_details", tags={"manager"})(
+mcp.tool(name="manager_get_quote_request_details", tags={"manager"}, annotations=READS)(
     trace_tool("manager_get_quote_request_details")(manager_quotes.get_quote_request_details)
 )
 
 # Register partner tools (use unique names for tools that exist in other roles)
 # Partner Quote Request Management Tools
-mcp.tool(name="partner_list_quote_requests", tags={"partner"})(
+mcp.tool(name="partner_list_quote_requests", tags={"partner"}, annotations=READS)(
     trace_tool("partner_list_quote_requests")(partner_quotes.list_quote_requests)
 )
-mcp.tool(name="partner_get_quote_request_details", tags={"partner"})(
+mcp.tool(name="partner_get_quote_request_details", tags={"partner"}, annotations=READS)(
     trace_tool("partner_get_quote_request_details")(partner_quotes.get_quote_request_details)
 )
-mcp.tool(tags={"partner"})(trace_tool("accept_quote_request")(partner_quotes.accept_quote_request))
-mcp.tool(tags={"partner"})(trace_tool("reject_quote_request")(partner_quotes.reject_quote_request))
-mcp.tool(name="partner_get_quote_request_statistics", tags={"partner"})(
+mcp.tool(tags={"partner"}, annotations=WRITES_SAFE)(
+    trace_tool("accept_quote_request")(partner_quotes.accept_quote_request)
+)
+mcp.tool(tags={"partner"}, annotations=WRITES_DESTRUCTIVE)(
+    trace_tool("reject_quote_request")(partner_quotes.reject_quote_request)
+)
+mcp.tool(name="partner_get_quote_request_statistics", tags={"partner"}, annotations=READS)(
     trace_tool("partner_get_quote_request_statistics")(partner_quotes.get_quote_request_statistics)
 )
 
 # Partner Service Management Tools
-mcp.tool(tags={"partner"})(trace_tool("list_services")(partner_services.list_services))
-mcp.tool(tags={"partner"})(trace_tool("get_service_details")(partner_services.get_service_details))
-mcp.tool(tags={"partner"})(trace_tool("create_service")(partner_services.create_service))
-mcp.tool(tags={"partner"})(trace_tool("update_service")(partner_services.update_service))
-mcp.tool(tags={"partner"})(trace_tool("delete_service")(partner_services.delete_service))
+mcp.tool(tags={"partner"}, annotations=READS)(
+    trace_tool("list_services")(partner_services.list_services)
+)
+mcp.tool(tags={"partner"}, annotations=READS)(
+    trace_tool("get_service_details")(partner_services.get_service_details)
+)
+mcp.tool(tags={"partner"}, annotations=WRITES_SAFE)(
+    trace_tool("create_service")(partner_services.create_service)
+)
+mcp.tool(tags={"partner"}, annotations=WRITES_SAFE)(
+    trace_tool("update_service")(partner_services.update_service)
+)
+mcp.tool(tags={"partner"}, annotations=WRITES_DESTRUCTIVE)(
+    trace_tool("delete_service")(partner_services.delete_service)
+)
 
 # Partner Notification Tools
-mcp.tool(name="partner_list_notifications", tags={"partner"})(
+mcp.tool(name="partner_list_notifications", tags={"partner"}, annotations=READS)(
     trace_tool("partner_list_notifications")(partner_notifications.list_notifications)
 )
-mcp.tool(name="partner_mark_notification_read", tags={"partner"})(
+mcp.tool(name="partner_mark_notification_read", tags={"partner"}, annotations=WRITES_SAFE)(
     trace_tool("partner_mark_notification_read")(partner_notifications.mark_notification_read)
 )
 
@@ -239,36 +308,44 @@ mcp.tool(name="partner_mark_notification_read", tags={"partner"})(
 # Each customer tool calls an endpoint of the Mobile API that exists. A tool
 # without one is not registered.
 # Customer Venue Discovery Tools
-mcp.tool(name="customer_search_venues", tags={"customer"})(
+mcp.tool(name="customer_search_venues", tags={"customer"}, annotations=READS)(
     trace_tool("customer_search_venues")(customer_venues.search_venues)
 )
-mcp.tool(tags={"customer"})(trace_tool("list_venue_filters")(customer_venues.list_venue_filters))
-mcp.tool(name="customer_get_venue_details", tags={"customer"})(
+mcp.tool(tags={"customer"}, annotations=READS)(
+    trace_tool("list_venue_filters")(customer_venues.list_venue_filters)
+)
+mcp.tool(name="customer_get_venue_details", tags={"customer"}, annotations=READS)(
     trace_tool("customer_get_venue_details")(customer_venues.get_venue_details)
 )
 
 # Customer Availability Checking Tools
-mcp.tool(tags={"customer"})(
+mcp.tool(tags={"customer"}, annotations=READS)(
     trace_tool("check_venue_availability")(customer_availability.check_venue_availability)
 )
-mcp.tool(tags={"customer"})(
+mcp.tool(tags={"customer"}, annotations=READS)(
     trace_tool("check_multiple_venues_availability")(
         customer_availability.check_multiple_venues_availability
     )
 )
 
 # Customer Booking Tools
-mcp.tool(tags={"customer"})(trace_tool("list_my_bookings")(customer_bookings.list_my_bookings))
-mcp.tool(name="customer_get_booking_details", tags={"customer"})(
+mcp.tool(tags={"customer"}, annotations=READS)(
+    trace_tool("list_my_bookings")(customer_bookings.list_my_bookings)
+)
+mcp.tool(name="customer_get_booking_details", tags={"customer"}, annotations=READS)(
     trace_tool("customer_get_booking_details")(customer_bookings.get_booking_details)
 )
-mcp.tool(tags={"customer"})(
+mcp.tool(tags={"customer"}, annotations=WRITES_DESTRUCTIVE)(
     trace_tool("request_booking_cancellation")(customer_bookings.request_booking_cancellation)
 )
 
 # Customer Profile Tools
-mcp.tool(tags={"customer"})(trace_tool("get_profile")(customer_profile.get_profile))
-mcp.tool(tags={"customer"})(trace_tool("update_profile")(customer_profile.update_profile))
+mcp.tool(tags={"customer"}, annotations=READS)(
+    trace_tool("get_profile")(customer_profile.get_profile)
+)
+mcp.tool(tags={"customer"}, annotations=WRITES_SAFE)(
+    trace_tool("update_profile")(customer_profile.update_profile)
+)
 
 
 def build_http_app() -> Starlette:

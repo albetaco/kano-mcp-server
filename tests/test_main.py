@@ -332,3 +332,62 @@ class TestVersionInfo:
 
         settings = Settings()
         assert __version__ == settings.server_version
+
+
+# Tools that change something. Every other tool only reads.
+WRITE_TOOLS = {
+    "update_venue": False,
+    "update_booking_status": True,
+    "create_quick_booking": False,
+    "add_closure": False,
+    "manager_mark_notification_read": False,
+    "partner_mark_notification_read": False,
+    "accept_quote_request": False,
+    "reject_quote_request": True,
+    "create_service": False,
+    "update_service": False,
+    "delete_service": True,
+    "request_booking_cancellation": True,
+    "update_profile": False,
+}
+
+
+class TestToolAnnotations:
+    """Clients decide from these hints whether a call needs a person's approval."""
+
+    def tools(self):
+        # Read synchronously: asyncio.run would close the event loop that the
+        # hosted-mode tests share.
+        from mcp_server.main import mcp
+
+        return mcp._tool_manager._tools
+
+    def test_every_tool_says_whether_it_reads_or_writes(self):
+        """A tool without a read-only hint is treated as a write by careful clients."""
+        missing = [
+            name
+            for name, tool in self.tools().items()
+            if tool.annotations is None or tool.annotations.readOnlyHint is None
+        ]
+
+        assert missing == []
+
+    def test_read_tools_are_marked_read_only(self):
+        """A lookup must not wait for approval or be simulated."""
+        wrongly_writing = [
+            name
+            for name, tool in self.tools().items()
+            if name not in WRITE_TOOLS and tool.annotations.readOnlyHint is not True
+        ]
+
+        assert wrongly_writing == []
+
+    def test_write_tools_are_marked_as_writes(self):
+        """A tool that changes something must never claim to be read-only."""
+        tools = self.tools()
+
+        assert set(WRITE_TOOLS) <= set(tools)
+        for name, destructive in WRITE_TOOLS.items():
+            annotations = tools[name].annotations
+            assert annotations.readOnlyHint is False, name
+            assert annotations.destructiveHint is destructive, name
